@@ -14,6 +14,8 @@ export type ChromeCopy = {
   footerBrandTagline: string;
   footerSecureCheckout: string;
   footerPaymentsLabel: string;
+  /** Mega-menu footer CTA → collections index. */
+  megaMenuShopAll: string;
 };
 
 export const CHROME_COPY: Record<AppLocale, ChromeCopy> = {
@@ -25,6 +27,7 @@ export const CHROME_COPY: Record<AppLocale, ChromeCopy> = {
     footerBrandTagline: "Premium boards and gear for every mountain.",
     footerSecureCheckout: "Secure checkout powered by Shopify",
     footerPaymentsLabel: "Accepted payment methods",
+    megaMenuShopAll: "Shop all",
   },
   pt: {
     announcementFreeShippingTemplate: "Frete grátis a partir de {amount}",
@@ -35,6 +38,7 @@ export const CHROME_COPY: Record<AppLocale, ChromeCopy> = {
     footerBrandTagline: "Pranchas e equipamento premium para cada montanha.",
     footerSecureCheckout: "Checkout seguro com Shopify",
     footerPaymentsLabel: "Formas de pagamento aceitas",
+    megaMenuShopAll: "Ver todas as pranchas",
   },
   es: {
     announcementFreeShippingTemplate: "Envío gratis desde {amount}",
@@ -44,6 +48,7 @@ export const CHROME_COPY: Record<AppLocale, ChromeCopy> = {
     footerBrandTagline: "Tablas y equipo premium para cada montaña.",
     footerSecureCheckout: "Pago seguro con Shopify",
     footerPaymentsLabel: "Métodos de pago aceptados",
+    megaMenuShopAll: "Ver todas las tablas",
   },
 };
 

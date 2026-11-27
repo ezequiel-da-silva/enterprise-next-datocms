@@ -25,6 +25,16 @@ export type CatalogFiltersCopy = {
   openFiltersLabel: string;
   /** Close control for the mobile filter drawer. */
   closeFiltersLabel: string;
+  /** Accessible name for the grid/list view toggle group. */
+  viewModeLabel: string;
+  viewGrid: string;
+  viewList: string;
+  /** Accessible name for the pagination nav. */
+  paginationNavLabel: string;
+  paginationPrevious: string;
+  paginationNext: string;
+  /** Template with `{page}` and `{pageCount}`. */
+  paginationStatusTemplate: string;
 };
 
 const EN: CatalogFiltersCopy = {
@@ -44,6 +54,13 @@ const EN: CatalogFiltersCopy = {
   filtersLabel: "Filters",
   openFiltersLabel: "Filter",
   closeFiltersLabel: "Close filters",
+  viewModeLabel: "Product layout",
+  viewGrid: "Grid",
+  viewList: "List",
+  paginationNavLabel: "Pagination",
+  paginationPrevious: "Previous page",
+  paginationNext: "Next page",
+  paginationStatusTemplate: "Page {page} of {pageCount}",
 };
 
 const PT: CatalogFiltersCopy = {
@@ -63,6 +80,13 @@ const PT: CatalogFiltersCopy = {
   filtersLabel: "Filtros",
   openFiltersLabel: "Filtrar",
   closeFiltersLabel: "Fechar filtros",
+  viewModeLabel: "Disposição dos produtos",
+  viewGrid: "Grelha",
+  viewList: "Lista",
+  paginationNavLabel: "Paginação",
+  paginationPrevious: "Página anterior",
+  paginationNext: "Página seguinte",
+  paginationStatusTemplate: "Página {page} de {pageCount}",
 };
 
 const ES: CatalogFiltersCopy = {
@@ -82,6 +106,13 @@ const ES: CatalogFiltersCopy = {
   filtersLabel: "Filtros",
   openFiltersLabel: "Filtrar",
   closeFiltersLabel: "Cerrar filtros",
+  viewModeLabel: "Disposición de productos",
+  viewGrid: "Cuadrícula",
+  viewList: "Lista",
+  paginationNavLabel: "Paginación",
+  paginationPrevious: "Página anterior",
+  paginationNext: "Página siguiente",
+  paginationStatusTemplate: "Página {page} de {pageCount}",
 };
 
 export const CATALOG_FILTERS_COPY: Record<AppLocale, CatalogFiltersCopy> = {
@@ -96,4 +127,12 @@ export function catalogFiltersCopy(locale: AppLocale): CatalogFiltersCopy {
 
 export function resolveCatalogResultsLabel(template: string, count: number): string {
   return interpolate(template, { count: String(count) });
+}
+
+export function resolveCatalogPaginationStatus(
+  template: string,
+  page: number,
+  pageCount: number,
+): string {
+  return interpolate(template, { page: String(page), pageCount: String(pageCount) });
 }

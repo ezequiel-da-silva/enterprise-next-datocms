@@ -186,6 +186,13 @@ export const CATALOG_FILTERS_FIELDS = {
   filtersLabel: "catalogFiltersLabel",
   openFiltersLabel: "catalogOpenFilters",
   closeFiltersLabel: "catalogCloseFilters",
+  viewModeLabel: "catalogViewModeLabel",
+  viewGrid: "catalogViewGrid",
+  viewList: "catalogViewList",
+  paginationNavLabel: "catalogPaginationNav",
+  paginationPrevious: "catalogPaginationPrevious",
+  paginationNext: "catalogPaginationNext",
+  paginationStatusTemplate: "catalogPaginationStatus",
 } as const satisfies Record<keyof CatalogFiltersCopy, string>;
 
 /** `{amount}` template for the header announcement free-shipping line. */
@@ -197,6 +204,7 @@ export const CHROME_FIELDS = {
   footerBrandTagline: "footerBrandTagline",
   footerSecureCheckout: "footerSecureCheckout",
   footerPaymentsLabel: "footerPaymentsLabel",
+  megaMenuShopAll: "chromeMegaMenuShopAll",
 } as const satisfies Record<
   Exclude<keyof ChromeCopy, "announcementFreeShippingTemplate" | "announcementCdcCoolingOff">,
   string

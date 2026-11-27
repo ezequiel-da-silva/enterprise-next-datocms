@@ -9,6 +9,7 @@ import {
   productInPriceBand,
   countCatalogFacetOptions,
   filterAndSortCatalogProducts,
+  paginateCatalogProducts,
   parseCatalogSearchParams,
   type CatalogFilters,
 } from "@/lib/catalog/catalog-filters";
@@ -39,6 +40,8 @@ const base: CatalogFilters = {
   price: null,
   inStock: false,
   sort: "relevance",
+  page: 1,
+  view: "grid",
 };
 
 describe("parseCatalogSearchParams", () => {
@@ -64,7 +67,18 @@ describe("parseCatalogSearchParams", () => {
       price: "500-1000",
       inStock: true,
       sort: "price_asc",
+      page: 1,
+      view: "grid",
     });
+  });
+
+  it("parses page and list view", () => {
+    expect(parseCatalogSearchParams({ page: "3", view: "list" })).toEqual({
+      ...base,
+      page: 3,
+      view: "list",
+    });
+    expect(parseCatalogSearchParams({ page: "0", view: "gallery" })).toEqual(base);
   });
 
   it("ignores unknown values and uses the first array entry", () => {
@@ -84,6 +98,8 @@ describe("parseCatalogSearchParams", () => {
       price: null,
       inStock: false,
       sort: "relevance",
+      page: 1,
+      view: "grid",
     });
   });
 });
@@ -230,10 +246,37 @@ describe("catalogHref", () => {
       price: null,
       inStock: true,
       sort: "price_desc",
+      page: 1,
+      view: "grid",
     };
     expect(catalogHref("/pt/shop", current, { sort: "relevance", profile: "camber" })).toBe(
       "/pt/shop?terrain=freestyle&profile=camber&inStock=1",
     );
+  });
+
+  it("resets page on facet change but preserves view", () => {
+    const current: CatalogFilters = { ...base, page: 4, view: "list", terrain: "powder" };
+    expect(catalogHref("/en/shop", current, { terrain: "freestyle" })).toBe(
+      "/en/shop?terrain=freestyle&view=list",
+    );
+    expect(catalogHref("/en/shop", current, { page: 2 })).toBe("/en/shop?terrain=powder&page=2&view=list");
+    expect(catalogHref("/en/shop", current, { view: "grid" })).toBe("/en/shop?terrain=powder&page=4");
+  });
+});
+
+describe("paginateCatalogProducts", () => {
+  const handles = Array.from({ length: 25 }, (_, i) => product({ handle: `p${i + 1}` }));
+
+  it("slices by page size and clamps out-of-range pages", () => {
+    const first = paginateCatalogProducts(handles, 1, 12);
+    expect(first.items.map((p) => p.handle)).toEqual(handles.slice(0, 12).map((p) => p.handle));
+    expect(first).toMatchObject({ page: 1, pageCount: 3, total: 25 });
+
+    const last = paginateCatalogProducts(handles, 99, 12);
+    expect(last.page).toBe(3);
+    expect(last.items).toHaveLength(1);
+
+    expect(paginateCatalogProducts([], 3, 12)).toEqual({ items: [], page: 1, pageCount: 1, total: 0 });
   });
 });
 

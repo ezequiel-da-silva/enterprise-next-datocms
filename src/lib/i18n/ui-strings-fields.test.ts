@@ -32,6 +32,7 @@ describe("ui_string field map", () => {
       "1791900000_catalogSizePriceFacetUiStrings.ts",
       "1792000000_cartFreeShippingUiStrings.ts",
       "1792100000_chromeFooterUiStrings.ts",
+      "1792200000_catalogViewPaginationChromeShopAllUiStrings.ts",
     ];
     const apiKeys = migrationFiles
       .flatMap((file) =>

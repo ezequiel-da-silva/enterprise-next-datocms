@@ -97,10 +97,11 @@ export default async function CollectionPlpPage({ params, searchParams }: Collec
   const enrichedProducts = storefront
     ? enrichCatalogProducts(storefront.products, pages)
     : [];
+  const filteredProducts = filterAndSortCatalogProducts(enrichedProducts, filters);
   const enrichedStorefront = storefront
     ? {
         ...storefront,
-        products: filterAndSortCatalogProducts(enrichedProducts, filters),
+        products: filteredProducts,
       }
     : null;
   const quickAdd = resolveCatalogQuickAdd(locale, addToCart, cartCopy);
@@ -114,6 +115,7 @@ export default async function CollectionPlpPage({ params, searchParams }: Collec
       catalogLabel={collectionsIndexLabel(catalog)}
       storefront={enrichedStorefront}
       catalogProducts={enrichedProducts}
+      filteredProducts={filteredProducts}
       emptyLabel={collectionCopy.empty}
       filters={filters}
       filtersCopy={filtersCopy}

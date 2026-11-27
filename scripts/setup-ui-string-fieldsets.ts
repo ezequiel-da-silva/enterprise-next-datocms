@@ -68,6 +68,7 @@ const GROUPS: FieldsetSpec[] = [
       "chrome_announcement_free_shipping",
       "chrome_announcement_free_shipping_flat",
       "chrome_announcement_returns",
+      "chrome_mega_menu_shop_all",
       "footer_brand_tagline",
       "footer_payments_label",
       "footer_secure_checkout",
