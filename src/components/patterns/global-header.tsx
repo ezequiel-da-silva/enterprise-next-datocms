@@ -41,6 +41,9 @@ type GlobalHeaderProps = {
   /** Accessible names of the icon links (CMS `ui_string` over the built-in copy). */
   cartLinkLabel?: string;
   accountLinkLabel?: string;
+  /** Mega-menu shop-all CTA (collections index). */
+  shopAllHref?: string | null;
+  shopAllLabel?: string | null;
 };
 
 export function GlobalHeader({
@@ -54,6 +57,8 @@ export function GlobalHeader({
   accountSignedIn,
   cartLinkLabel = "",
   accountLinkLabel = "",
+  shopAllHref = null,
+  shopAllLabel = null,
 }: GlobalHeaderProps) {
   const logo = data?.logo;
   const showTheme = data?.showThemeToggle === true;
@@ -148,6 +153,8 @@ export function GlobalHeader({
               searchBlock={searchBlock}
               localeSwitcher={localeSwitcher}
               localeSwitcherDrawer={localeSwitcherDrawer}
+              shopAllHref={shopAllHref}
+              shopAllLabel={shopAllLabel}
               accountBlock={
                 typeof accountSignedIn === "boolean" ? (
                   <AccountLink

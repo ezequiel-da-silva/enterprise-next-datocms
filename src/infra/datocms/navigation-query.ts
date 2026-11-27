@@ -73,6 +73,13 @@ const NAV_MENU_ROOT = `
       ... on NavMegaMenuCategoryRecord {
         id
         title
+        image {
+          url
+          alt
+          width
+          height
+          blurUpThumb
+        }
         links {
           ${NAV_LINK_FIELDS}
         }

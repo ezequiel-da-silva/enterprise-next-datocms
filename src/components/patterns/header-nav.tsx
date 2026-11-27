@@ -271,6 +271,9 @@ type HeaderNavProps = {
   localeSwitcherDrawer: ReactNode;
   /** Link de conta em largura total no drawer móvel. */
   accountBlock?: ReactNode;
+  /** Mega-menu “Shop all” footer → collections index. */
+  shopAllHref?: string | null;
+  shopAllLabel?: string | null;
 };
 
 export function HeaderNav({
@@ -282,7 +285,13 @@ export function HeaderNav({
   localeSwitcher,
   localeSwitcherDrawer,
   accountBlock,
+  shopAllHref = null,
+  shopAllLabel = null,
 }: HeaderNavProps) {
+  const shopAll =
+    shopAllHref?.trim() && shopAllLabel?.trim()
+      ? { href: shopAllHref.trim(), label: shopAllLabel.trim() }
+      : null;
   const panelId = useId();
   const dialogTitleId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -314,7 +323,7 @@ export function HeaderNav({
             {orderedLinks.map((item) => (
               <li key={item.id} className="relative shrink-0">
                 {isNavigationMegaMenu(item) ? (
-                  <DesktopMegaMenu item={item} locale={locale} />
+                  <DesktopMegaMenu item={item} locale={locale} shopAll={shopAll} />
                 ) : (
                   <DesktopMenuBranch item={item} locale={locale} level={0} pathname={pathname} />
                 )}
@@ -402,7 +411,12 @@ export function HeaderNav({
                       {orderedLinks.map((item) => (
                         <li key={item.id}>
                           {isNavigationMegaMenu(item) ? (
-                            <MobileMegaMenu item={item} locale={locale} onNavigate={handleClose} />
+                            <MobileMegaMenu
+                              item={item}
+                              locale={locale}
+                              onNavigate={handleClose}
+                              shopAll={shopAll}
+                            />
                           ) : (
                             <MobileNavBranch item={item} locale={locale} depth={0} pathname={pathname} />
                           )}

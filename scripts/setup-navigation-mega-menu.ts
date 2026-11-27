@@ -142,6 +142,18 @@ export default async function setupNavigationMegaMenu(client: Client): Promise<v
     appearance: { editor: "single_line", parameters: { heading: false }, addons: [] },
   });
 
+  await ensureField(client, category.id, "nav_mega_menu_category::image", "image", {
+    label: "Image",
+    hint: "Miniatura opcional da coluna (recomendado ~240×240).",
+    field_type: "file",
+    localized: false,
+    validators: {
+      extension: { extensions: ["jpg", "jpeg", "png", "webp", "avif", "gif"] },
+      required_alt_title: { alt: true, title: false },
+    },
+    appearance: { editor: "file", parameters: {}, addons: [] },
+  });
+
   await ensureField(client, category.id, "nav_mega_menu_category::links", "links", {
     label: "Links",
     hint: "Use blocos Link com Type content = Collection para PLPs estáveis.",

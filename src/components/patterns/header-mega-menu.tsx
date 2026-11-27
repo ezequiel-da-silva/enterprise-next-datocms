@@ -60,6 +60,7 @@ function CampaignColumn({
   onNavigate?: () => void;
 }) {
   const cta = campaign.cta[0] ?? null;
+  const blur = campaign.image?.blurUpThumb?.trim();
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-3">
       {campaign.image?.url ? (
@@ -71,6 +72,7 @@ function CampaignColumn({
             height={campaign.image.height ?? 500}
             sizes="240px"
             className="h-full w-full object-cover"
+            {...(blur ? { placeholder: "blur" as const, blurDataURL: blur } : {})}
           />
         </div>
       ) : null}
@@ -101,12 +103,29 @@ function CategoryColumn({
   locale: AppLocale;
   onNavigate?: () => void;
 }) {
+  const title = category.title?.trim() || "";
+  const image = category.image;
+  const blur = image?.blurUpThumb?.trim();
+
   return (
     <div className="min-w-0 space-y-2">
-      {category.title?.trim() ? (
-        <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
-          {category.title.trim()}
-        </p>
+      <div className="relative aspect-square w-full max-w-[7.5rem] overflow-hidden rounded-lg bg-muted">
+        {image?.url ? (
+          <Image
+            src={image.url}
+            alt={image.alt?.trim() || title}
+            width={image.width ?? 120}
+            height={image.height ?? 120}
+            sizes="120px"
+            className="h-full w-full object-cover"
+            {...(blur ? { placeholder: "blur" as const, blurDataURL: blur } : {})}
+          />
+        ) : (
+          <span className="block h-full w-full bg-muted" aria-hidden />
+        )}
+      </div>
+      {title ? (
+        <p className="text-xs font-semibold uppercase tracking-wide text-foreground">{title}</p>
       ) : null}
       <ul className="m-0 space-y-0.5 p-0">
         {category.links.map((link) => (
@@ -119,12 +138,40 @@ function CategoryColumn({
   );
 }
 
+function ShopAllFooter({
+  href,
+  label,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div className="border-t border-border pt-3">
+      <Link
+        href={href}
+        onClick={onNavigate}
+        className="touch-target-text inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {label}
+      </Link>
+    </div>
+  );
+}
+
+type MegaShopAll = {
+  href: string;
+  label: string;
+};
+
 type DesktopMegaMenuProps = {
   item: NavigationMegaMenuRecord;
   locale: AppLocale;
+  shopAll?: MegaShopAll | null;
 };
 
-export function DesktopMegaMenu({ item, locale }: DesktopMegaMenuProps) {
+export function DesktopMegaMenu({ item, locale, shopAll = null }: DesktopMegaMenuProps) {
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [hoverOpen, setHoverOpen] = useState(false);
@@ -188,21 +235,33 @@ export function DesktopMegaMenu({ item, locale }: DesktopMegaMenuProps) {
           <div
             id={menuId}
             className={cn(
-              "rounded-xl border border-border bg-background p-4 shadow-lg ring-1 ring-border/50",
-              campaign ? "grid w-[min(90vw,48rem)] gap-6 sm:grid-cols-[1fr_12rem]" : "w-[min(90vw,36rem)]",
+              "space-y-4 rounded-xl border border-border bg-background p-4 shadow-lg ring-1 ring-border/50",
+              campaign ? "w-[min(90vw,48rem)]" : "w-[min(90vw,36rem)]",
             )}
           >
             <div
               className={cn(
                 "grid gap-6",
-                categories.length >= 3 ? "sm:grid-cols-3" : categories.length === 2 ? "sm:grid-cols-2" : "grid-cols-1",
+                campaign ? "sm:grid-cols-[1fr_12rem]" : "grid-cols-1",
               )}
             >
-              {categories.map((category) => (
-                <CategoryColumn key={category.id} category={category} locale={locale} />
-              ))}
+              <div
+                className={cn(
+                  "grid gap-6",
+                  categories.length >= 3
+                    ? "sm:grid-cols-3"
+                    : categories.length === 2
+                      ? "sm:grid-cols-2"
+                      : "grid-cols-1",
+                )}
+              >
+                {categories.map((category) => (
+                  <CategoryColumn key={category.id} category={category} locale={locale} />
+                ))}
+              </div>
+              {campaign ? <CampaignColumn campaign={campaign} locale={locale} /> : null}
             </div>
-            {campaign ? <CampaignColumn campaign={campaign} locale={locale} /> : null}
+            {shopAll ? <ShopAllFooter href={shopAll.href} label={shopAll.label} /> : null}
           </div>
         </div>
       ) : null}
@@ -214,9 +273,10 @@ type MobileMegaMenuProps = {
   item: NavigationMegaMenuRecord;
   locale: AppLocale;
   onNavigate?: () => void;
+  shopAll?: MegaShopAll | null;
 };
 
-export function MobileMegaMenu({ item, locale, onNavigate }: MobileMegaMenuProps) {
+export function MobileMegaMenu({ item, locale, onNavigate, shopAll = null }: MobileMegaMenuProps) {
   const [open, setOpen] = useState(false);
   const label = item.label?.trim() || "Menu";
   const campaign = item.campaign[0] ?? null;
@@ -255,6 +315,9 @@ export function MobileMegaMenu({ item, locale, onNavigate }: MobileMegaMenuProps
           ))}
           {campaign ? (
             <CampaignColumn campaign={campaign} locale={locale} onNavigate={onNavigate} />
+          ) : null}
+          {shopAll ? (
+            <ShopAllFooter href={shopAll.href} label={shopAll.label} onNavigate={onNavigate} />
           ) : null}
         </div>
       ) : null}

@@ -20,6 +20,10 @@ import { THEME_COOKIE_NAME, isThemeMode } from "@/constants/theme";
 import { getEmptyStateCollections } from "@/infra/datocms/get-empty-state-collections";
 import { pickNavigationData, getNavigation } from "@/infra/datocms/get-navigation";
 import {
+  collectionsIndexPath,
+  getCollectionsIndexPage,
+} from "@/infra/datocms/get-collections-index-page";
+import {
   getProductsIndexPage,
   productsIndexPath,
 } from "@/infra/datocms/get-products-index-page";
@@ -166,7 +170,7 @@ export default async function RootLayout({
   const marketCountry = shopifyCountryFromLocale(appLocale);
   const { isEnabled: includeDrafts } = await draftMode();
   const cartEnabled = isCartEnabled();
-  const [privacyPolicyUrl, consentCopy, cartCopy, accountCopy, chromeCopy, marketPolicy, productsIndex, suggestedCollections] =
+  const [privacyPolicyUrl, consentCopy, cartCopy, accountCopy, chromeCopy, marketPolicy, productsIndex, suggestedCollections, collectionsIndex] =
     await Promise.all([
       getShopPrivacyPolicyUrl(),
       getConsentCopy(appLocale),
@@ -176,6 +180,7 @@ export default async function RootLayout({
       getMarketPolicy(marketCountry),
       cartEnabled ? getProductsIndexPage(appLocale, includeDrafts) : Promise.resolve(null),
       cartEnabled ? getEmptyStateCollections(appLocale, includeDrafts) : Promise.resolve([]),
+      getCollectionsIndexPage(appLocale, includeDrafts),
     ]);
   const marketCurrencyCode = currencyForShopifyCountry(marketCountry);
   const cartShopPath = productsIndexPath(appLocale, productsIndex);
@@ -216,6 +221,8 @@ export default async function RootLayout({
           accountSignedIn={accountEnabled ? customerSession !== null : null}
           cartLinkLabel={cartCopy.linkLabel(cartCount ?? 0)}
           accountLinkLabel={accountCopy.linkLabel(customerSession !== null)}
+          shopAllHref={collectionsIndexPath(appLocale, collectionsIndex)}
+          shopAllLabel={chromeCopy.megaMenuShopAll}
         />
       </div>
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
