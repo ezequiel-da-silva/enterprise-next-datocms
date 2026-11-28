@@ -3389,6 +3389,9 @@ input MarketPolicyModelFilter {
   handlingDaysMax: IntegerFilter
   handlingDaysMin: IntegerFilter
   id: ItemIdFilter
+  installmentCount: IntegerFilter
+  installmentMultiplier: FloatFilter
+  pixDiscountPercent: IntegerFilter
   returnDays: IntegerFilter
   returnFees: StringFilter
   shippingRate: FloatFilter
@@ -3423,6 +3426,12 @@ enum MarketPolicyModelOrderBy {
   handlingDaysMin_DESC
   id_ASC
   id_DESC
+  installmentCount_ASC
+  installmentCount_DESC
+  installmentMultiplier_ASC
+  installmentMultiplier_DESC
+  pixDiscountPercent_ASC
+  pixDiscountPercent_DESC
   returnDays_ASC
   returnDays_DESC
   returnFees_ASC
@@ -3458,6 +3467,9 @@ type MarketPolicyRecord implements RecordInterface {
   handlingDaysMax: IntType
   handlingDaysMin: IntType
   id: ItemId!
+  installmentCount: IntType
+  installmentMultiplier: FloatType
+  pixDiscountPercent: IntType
   returnDays: IntType
   returnFees: String
   shippingRate: FloatType
@@ -3552,6 +3564,81 @@ type NavItemSimpleRecordListListNonNullMultiLocaleField {
   value: [NavItemSimpleRecord!]!
 }
 
+"""Block of type Mega menu campaign (nav_mega_menu_campaign)"""
+type NavMegaMenuCampaignRecord implements RecordInterface {
+  _createdAt: DateTime!
+  """Editing URL"""
+  _editingUrl: String
+  _firstPublishedAt: DateTime!
+  _isValid: BooleanType!
+  _modelApiKey: String!
+  _publicationScheduledAt: DateTime
+  _publishedAt: DateTime!
+  """Generates SEO and Social card meta tags to be used in your frontend"""
+  _seoMetaTags(
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): [Tag!]!
+  _status: ItemStatus!
+  _unpublishingScheduledAt: DateTime
+  _updatedAt: DateTime!
+  cta: [LinkRecord!]!
+  description(
+    """Process content as markdown"""
+    markdown: Boolean
+  ): String
+  id: ItemId!
+  image: FileField
+  title: String
+}
+
+"""Block of type Mega menu category (nav_mega_menu_category)"""
+type NavMegaMenuCategoryRecord implements RecordInterface {
+  _createdAt: DateTime!
+  """Editing URL"""
+  _editingUrl: String
+  _firstPublishedAt: DateTime!
+  _isValid: BooleanType!
+  _modelApiKey: String!
+  _publicationScheduledAt: DateTime
+  _publishedAt: DateTime!
+  """Generates SEO and Social card meta tags to be used in your frontend"""
+  _seoMetaTags(
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): [Tag!]!
+  _status: ItemStatus!
+  _unpublishingScheduledAt: DateTime
+  _updatedAt: DateTime!
+  id: ItemId!
+  links: [LinkRecord!]!
+  title: String
+}
+
+"""Block of type Navigation mega menu (navigation_mega_menu)"""
+type NavigationMegaMenuRecord implements RecordInterface {
+  _createdAt: DateTime!
+  """Editing URL"""
+  _editingUrl: String
+  _firstPublishedAt: DateTime!
+  _isValid: BooleanType!
+  _modelApiKey: String!
+  _publicationScheduledAt: DateTime
+  _publishedAt: DateTime!
+  """Generates SEO and Social card meta tags to be used in your frontend"""
+  _seoMetaTags(
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): [Tag!]!
+  _status: ItemStatus!
+  _unpublishingScheduledAt: DateTime
+  _updatedAt: DateTime!
+  campaign: [NavMegaMenuCampaignRecord!]!
+  categories: [NavMegaMenuCategoryRecord!]!
+  id: ItemId!
+  label: String
+}
+
 type NavigationModelCopyrightTextField {
   blocks: [String!]!
   inlineBlocks: [String!]!
@@ -3562,6 +3649,13 @@ type NavigationModelCopyrightTextField {
 type NavigationModelCopyrightTextFieldMultiLocaleField {
   locale: SiteLocale
   value: NavigationModelCopyrightTextField
+}
+
+union NavigationModelMenuLinksField = NavItemModularRecord | NavigationMegaMenuRecord
+
+type NavigationModelMenuLinksFieldListListNonNullMultiLocaleField {
+  locale: SiteLocale
+  value: [NavigationModelMenuLinksField!]!
 }
 
 """Record of type ⛓️ Navigation (navigation)"""
@@ -3601,7 +3695,7 @@ type NavigationRecord implements RecordInterface {
     If you want to fallback to a default translation when a translation has not been found
     """
     fallbackLocales: [SiteLocale!]
-  ): [NavItemModularRecordListListNonNullMultiLocaleField!]
+  ): [NavigationModelMenuLinksFieldListListNonNullMultiLocaleField!]
   _allSocialLinksLocales(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -3676,7 +3770,7 @@ type NavigationRecord implements RecordInterface {
     fallbackLocales: [SiteLocale!]
     """The locale to use to fetch the field's content"""
     locale: SiteLocale
-  ): [NavItemModularRecord!]!
+  ): [NavigationModelMenuLinksField!]!
   showHeaderSearch: BooleanType!
   showThemeToggle: BooleanType!
   socialLinks(
@@ -5986,6 +6080,30 @@ type UiStringRecord implements RecordInterface {
     """
     fallbackLocales: [SiteLocale!]
   ): [StringMultiLocaleField!]
+  _allCatalogPaginationNavLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allCatalogPaginationNextLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allCatalogPaginationPreviousLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allCatalogPaginationStatusLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
   _allCatalogPriceLabelLocales(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -6040,6 +6158,48 @@ type UiStringRecord implements RecordInterface {
     """
     fallbackLocales: [SiteLocale!]
   ): [StringMultiLocaleField!]
+  _allCatalogViewGridLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allCatalogViewListLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allCatalogViewModeLabelLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allChromeAnnouncementFreeShippingFlatLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allChromeAnnouncementFreeShippingLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allChromeAnnouncementReturnsLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allChromeMegaMenuShopAllLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
   _allCollectionEmptyLocales(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -6085,6 +6245,24 @@ type UiStringRecord implements RecordInterface {
     fallbackLocales: [SiteLocale!]
   ): [StringMultiLocaleField!]
   _allCookiesTitleLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allFooterBrandTaglineLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allFooterPaymentsLabelLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
+  _allFooterSecureCheckoutLocales(
     """
     If you want to fallback to a default translation when a translation has not been found
     """
@@ -6695,6 +6873,38 @@ type UiStringRecord implements RecordInterface {
     """The locale to use to fetch the field's content"""
     locale: SiteLocale
   ): String
+  catalogPaginationNav(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  catalogPaginationNext(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  catalogPaginationPrevious(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  catalogPaginationStatus(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
   catalogPriceLabel(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -6767,6 +6977,62 @@ type UiStringRecord implements RecordInterface {
     """The locale to use to fetch the field's content"""
     locale: SiteLocale
   ): String
+  catalogViewGrid(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  catalogViewList(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  catalogViewModeLabel(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  chromeAnnouncementFreeShipping(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  chromeAnnouncementFreeShippingFlat(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  chromeAnnouncementReturns(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  chromeMegaMenuShopAll(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
   collectionEmpty(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -6826,6 +7092,30 @@ type UiStringRecord implements RecordInterface {
     locale: SiteLocale
   ): String
   cookiesTitle(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  footerBrandTagline(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  footerPaymentsLabel(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+  ): String
+  footerSecureCheckout(
     """
     If you want to fallback to a default translation when a translation has not been found
     """

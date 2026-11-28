@@ -112,6 +112,12 @@ type TextSectionMediaBlocks_NavItemModularRecord_Fragment = { __typename: 'NavIt
 
 type TextSectionMediaBlocks_NavItemSimpleRecord_Fragment = { __typename: 'NavItemSimpleRecord', id: string };
 
+type TextSectionMediaBlocks_NavMegaMenuCampaignRecord_Fragment = { __typename: 'NavMegaMenuCampaignRecord', id: string };
+
+type TextSectionMediaBlocks_NavMegaMenuCategoryRecord_Fragment = { __typename: 'NavMegaMenuCategoryRecord', id: string };
+
+type TextSectionMediaBlocks_NavigationMegaMenuRecord_Fragment = { __typename: 'NavigationMegaMenuRecord', id: string };
+
 type TextSectionMediaBlocks_NavigationRecord_Fragment = { __typename: 'NavigationRecord', id: string };
 
 type TextSectionMediaBlocks_PageRecord_Fragment = { __typename: 'PageRecord', id: string };
@@ -191,6 +197,9 @@ export type TextSectionMediaBlocksFragment =
   | TextSectionMediaBlocks_MarketPolicyRecord_Fragment
   | TextSectionMediaBlocks_NavItemModularRecord_Fragment
   | TextSectionMediaBlocks_NavItemSimpleRecord_Fragment
+  | TextSectionMediaBlocks_NavMegaMenuCampaignRecord_Fragment
+  | TextSectionMediaBlocks_NavMegaMenuCategoryRecord_Fragment
+  | TextSectionMediaBlocks_NavigationMegaMenuRecord_Fragment
   | TextSectionMediaBlocks_NavigationRecord_Fragment
   | TextSectionMediaBlocks_PageRecord_Fragment
   | TextSectionMediaBlocks_PostRecord_Fragment
