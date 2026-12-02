@@ -109,8 +109,8 @@ function CategoryColumn({
 
   return (
     <div className="min-w-0 space-y-2">
-      <div className="relative aspect-square w-full max-w-[7.5rem] overflow-hidden rounded-lg bg-muted">
-        {image?.url ? (
+      {image?.url ? (
+        <div className="relative aspect-square w-full max-w-[7.5rem] overflow-hidden rounded-lg bg-muted">
           <Image
             src={image.url}
             alt={image.alt?.trim() || title}
@@ -120,10 +120,8 @@ function CategoryColumn({
             className="h-full w-full object-cover"
             {...(blur ? { placeholder: "blur" as const, blurDataURL: blur } : {})}
           />
-        ) : (
-          <span className="block h-full w-full bg-muted" aria-hidden />
-        )}
-      </div>
+        </div>
+      ) : null}
       {title ? (
         <p className="text-xs font-semibold uppercase tracking-wide text-foreground">{title}</p>
       ) : null}
