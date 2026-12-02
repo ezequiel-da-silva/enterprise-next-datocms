@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.64.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.63.2...next-dato-v0.64.0) (2026-12-02)
+
+
+### Features
+
+* **nav:** enhance header components with responsive spacing and category image handling in queries ([f46f4e8](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/f46f4e835b6b786180b2007938afc275759a8dff))
+
+
+### Chores
+
+* **docs,nav:** fix SHOPIFY.md scope note, hide empty mega-menu image box and sync schema ([6bc580d](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/6bc580dfde745c0533c7693a98752b5aced19aa9))
+
 ## [0.63.2](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.63.1...next-dato-v0.63.2) (2026-11-27)
 
 
