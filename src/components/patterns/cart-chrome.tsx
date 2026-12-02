@@ -24,6 +24,8 @@ type CartChromeProps = {
   shopPath: string;
   /** Suggested collections for the empty drawer (same source as cart page). */
   suggestedCollections?: EmptyStateCollection[];
+  freeGiftVariantId?: string | null;
+  prepareCheckoutUrl?: (locale: AppLocale) => Promise<string | null>;
   loadCartSnapshot: (locale: AppLocale) => Promise<CartSnapshot | null>;
   lineActions: CartDrawerLineActions;
   children: ReactNode;
@@ -39,6 +41,8 @@ export function CartChrome({
   shippingRate = null,
   shopPath,
   suggestedCollections = [],
+  freeGiftVariantId = null,
+  prepareCheckoutUrl,
   loadCartSnapshot,
   lineActions,
   children,
@@ -53,6 +57,8 @@ export function CartChrome({
       shippingRate={shippingRate}
       shopPath={shopPath}
       suggestedCollections={suggestedCollections}
+      freeGiftVariantId={freeGiftVariantId}
+      prepareCheckoutUrl={prepareCheckoutUrl}
       loadCartSnapshot={loadCartSnapshot}
       lineActions={lineActions}
     >

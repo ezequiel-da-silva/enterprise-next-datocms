@@ -73,6 +73,9 @@ Nunca `NEXT_PUBLIC_SHOPIFY_*`. Na Vercel: Environment Variables **sem** “Expos
 | `SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` | Headless → Customer Account API | Login de clientes (ver [Conta de cliente](#conta-de-cliente)) |
 | `SHOPIFY_CUSTOMER_SESSION_SECRET` | Gerada por ti (≥ 32 caracteres) | Cifra o cookie `nd-customer`. Trocar desloga todos |
 | `SHOPIFY_STOREFRONT_PUBLIC_TOKEN` | Headless → API Storefront → **token público** | Opcional. Única exceção que chega ao browser: sincroniza o banner de cookies com a Customer Privacy API (ver [Consentimento de cookies](#consentimento-de-cookies)) |
+| `SHOPIFY_WEBHOOK_SECRET` | Opcional (signing secret dedicado) | Se definido, substitui `SHOPIFY_API_SECRET_KEY` na validação HMAC de `/api/webhooks/shopify/products` e `/orders-paid` |
+| `SHOPIFY_FREE_GIFT_VARIANT_ID` | Opcional (`gid://shopify/ProductVariant/…`) | Variante adicionada automaticamente com quantidade travada em `1` ao atingir R$ 219,00 no carrinho |
+| `NEXT_PUBLIC_WHATSAPP_B2B_PHONE` | Opcional (somente dígitos, ex. `5511999999999`) | Liga o seletor de volume e o CTA WhatsApp B2B (15+ unidades) na PDP |
 
 O cliente Storefront envia `Shopify-Storefront-Private-Token` se o valor começar por `shpat_`; senão `X-Shopify-Storefront-Access-Token` (token público hex). Preferir o **privado** no servidor.
 

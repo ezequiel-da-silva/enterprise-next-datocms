@@ -8,13 +8,14 @@ import { CheckoutTrustStrip } from "@/components/patterns/checkout-trust-strip";
 import { EmptyStateCollectionGrid } from "@/components/patterns/empty-state-collection-grid";
 import { FreeShippingMeter } from "@/components/patterns/free-shipping-meter";
 import { RecentlyViewedSection } from "@/components/patterns/recently-viewed-section";
+import { computeCartGamification } from "@/core/use-cases/cart-gamification";
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
 import { resolveFreeShippingRemaining, resolveItemCountLabel } from "@/lib/i18n/cart-copy";
 import { chromeCopy } from "@/lib/i18n/chrome-copy";
 import { computeFreeShippingProgress } from "@/lib/shopify/free-shipping-progress";
 import { formatStorefrontMoney } from "@/lib/shopify/format-money";
 import Link from "next/link";
-import { useId, useRef } from "react";
+import { useId, useRef, useTransition } from "react";
 import { createPortal } from "react-dom";
 
 export function CartDrawer() {
@@ -30,6 +31,8 @@ export function CartDrawer() {
     cartHref,
     shopPath,
     suggestedCollections,
+    freeGiftVariantId,
+    prepareCheckoutUrl,
     lineActions,
     close,
     returnFocusRef,
@@ -37,6 +40,7 @@ export function CartDrawer() {
   } = useCartDrawer();
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const [checkoutPending, startCheckoutTransition] = useTransition();
 
   useModalDialog({
     open,
@@ -81,6 +85,29 @@ export function CartDrawer() {
       ? resolveItemCountLabel(copy.itemCountOne, copy.itemCountOther, cart.totalQuantity)
       : null;
 
+  const paidLines = (cart?.lines ?? []).filter(
+    (line) => !freeGiftVariantId || line.variantId !== freeGiftVariantId,
+  );
+  const paidSubtotal = paidLines.reduce((acc, line) => acc + (Number(line.total.amount) || 0), 0);
+  const paidItemCount = paidLines.reduce((acc, line) => acc + line.quantity, 0);
+  const gamification = computeCartGamification(paidSubtotal, paidItemCount);
+  const gamificationCurrency = subtotal?.currencyCode ?? marketCurrencyCode ?? "BRL";
+  const showGamifiedBar = Boolean(
+    cart && cart.lines.length > 0 && (freeGiftVariantId || gamificationCurrency === "BRL"),
+  );
+
+  function handleLocalizedCheckout() {
+    if (!prepareCheckoutUrl) {
+      if (checkoutUrl) window.location.assign(checkoutUrl);
+      return;
+    }
+    startCheckoutTransition(async () => {
+      const freshUrl = await prepareCheckoutUrl(locale);
+      const target = freshUrl ?? checkoutUrl;
+      if (target) window.location.assign(target);
+    });
+  }
+
   return createPortal(
     <div className="fixed inset-0 z-[70]" role="presentation">
       <button
@@ -120,6 +147,63 @@ export function CartDrawer() {
           </button>
         </header>
 
+        {showGamifiedBar ? (
+          <div className="shrink-0 space-y-2 border-b border-border bg-muted/30 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 text-xs font-medium text-foreground">
+              <span>
+                {gamification.nextMilestone
+                  ? `Faltam ${formatStorefrontMoney(
+                      locale,
+                      gamification.nextMilestone.remainingBrl.toFixed(2),
+                      gamificationCurrency,
+                    )} para ${
+                      gamification.nextMilestone.kind === "freeShipping"
+                        ? "Frete Grátis"
+                        : gamification.nextMilestone.kind === "freeGift"
+                          ? "Brinde Exclusivo"
+                          : "Pontos em Dobro (2x)"
+                    }`
+                  : "Todas as recompensas desbloqueadas!"}
+              </span>
+              {gamification.doublePointsUnlocked ? (
+                <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+                  2x Pontos
+                </span>
+              ) : null}
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Progresso de recompensas do carrinho"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={gamification.progressPercent}
+              className="h-2 w-full overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-300"
+                style={{ width: `${gamification.progressPercent}%` }}
+              />
+            </div>
+            <div className="grid grid-cols-3 text-[11px] text-muted-foreground">
+              <span className={gamification.freeShippingUnlocked ? "font-semibold text-foreground" : ""}>
+                R$ 149 · Frete Grátis
+              </span>
+              <span className={`text-center ${gamification.freeGiftUnlocked ? "font-semibold text-foreground" : ""}`}>
+                R$ 219 · Brinde
+              </span>
+              <span className={`text-right ${gamification.doublePointsUnlocked ? "font-semibold text-foreground" : ""}`}>
+                R$ 299 · 2x Pontos
+              </span>
+            </div>
+            {gamification.showMultiPackageNotice ? (
+              <p className="rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
+                Para agilizar a entrega e evitar atrasos alfandegários, pedidos com múltiplos itens
+                podem ser enviados em pacotes separados sem custo extra de frete.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
           {!cart || cart.lines.length === 0 ? (
             <div className="space-y-6">
@@ -152,6 +236,7 @@ export function CartDrawer() {
                   locale={locale}
                   copy={copy}
                   lineActions={lineActions}
+                  isFreeGift={Boolean(freeGiftVariantId && line.variantId === freeGiftVariantId)}
                   onApplySnapshot={applyCartSnapshot}
                   onNavigateProduct={close}
                 />
@@ -174,12 +259,24 @@ export function CartDrawer() {
           ) : null}
           {trustNote?.trim() ? <p className="text-xs text-muted-foreground">{trustNote.trim()}</p> : null}
           {checkoutUrl && cart ? (
-            <CartCheckoutLink
-              checkoutUrl={checkoutUrl}
-              label={copy.checkout}
-              cart={cart}
-              className="w-full"
-            />
+            prepareCheckoutUrl ? (
+              <Button
+                type="button"
+                variant="primary"
+                className="w-full"
+                disabled={checkoutPending}
+                onClick={handleLocalizedCheckout}
+              >
+                {checkoutPending ? "..." : copy.checkout}
+              </Button>
+            ) : (
+              <CartCheckoutLink
+                checkoutUrl={checkoutUrl}
+                label={copy.checkout}
+                cart={cart}
+                className="w-full"
+              />
+            )
           ) : (
             <Button type="button" variant="primary" className="w-full" disabled>
               {copy.checkoutUnavailable}

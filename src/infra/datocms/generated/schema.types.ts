@@ -4257,17 +4257,25 @@ export type ProductPageModelFilter = {
   _updatedAt?: InputMaybe<UpdatedAtFilter>;
   badge?: InputMaybe<StringFilter>;
   baseImage?: InputMaybe<FileFilter>;
+  cicloRecompraDias?: InputMaybe<IntegerFilter>;
+  cogsUsd?: InputMaybe<FloatFilter>;
   coreMaterial?: InputMaybe<StringFilter>;
   description?: InputMaybe<TextFilter>;
   flex?: InputMaybe<IntegerFilter>;
   id?: InputMaybe<ItemIdFilter>;
+  objecoesBelfortJson?: InputMaybe<JsonFilter>;
+  ofertaHormoziJson?: InputMaybe<JsonFilter>;
+  pontosResgate?: InputMaybe<IntegerFilter>;
+  primaryCollectionHandle?: InputMaybe<StringFilter>;
   profile?: InputMaybe<StringFilter>;
   questions?: InputMaybe<LinksFilter>;
+  redirectToCollectionOnArchive?: InputMaybe<BooleanFilter>;
   reviews?: InputMaybe<LinksFilter>;
   riderLevel?: InputMaybe<StringFilter>;
   seo?: InputMaybe<SeoFilter>;
   shopifyHandle?: InputMaybe<SlugFilter>;
   shopifyProductId?: InputMaybe<StringFilter>;
+  shopifyStatus?: InputMaybe<StringFilter>;
   sizeChart?: InputMaybe<JsonFilter>;
   terrain?: InputMaybe<StringFilter>;
   title?: InputMaybe<StringFilter>;
@@ -4292,18 +4300,30 @@ export type ProductPageModelOrderBy =
   | '_updatedAt_DESC'
   | 'badge_ASC'
   | 'badge_DESC'
+  | 'cicloRecompraDias_ASC'
+  | 'cicloRecompraDias_DESC'
+  | 'cogsUsd_ASC'
+  | 'cogsUsd_DESC'
   | 'coreMaterial_ASC'
   | 'coreMaterial_DESC'
   | 'flex_ASC'
   | 'flex_DESC'
   | 'id_ASC'
   | 'id_DESC'
+  | 'pontosResgate_ASC'
+  | 'pontosResgate_DESC'
+  | 'primaryCollectionHandle_ASC'
+  | 'primaryCollectionHandle_DESC'
   | 'profile_ASC'
   | 'profile_DESC'
+  | 'redirectToCollectionOnArchive_ASC'
+  | 'redirectToCollectionOnArchive_DESC'
   | 'riderLevel_ASC'
   | 'riderLevel_DESC'
   | 'shopifyProductId_ASC'
   | 'shopifyProductId_DESC'
+  | 'shopifyStatus_ASC'
+  | 'shopifyStatus_DESC'
   | 'terrain_ASC'
   | 'terrain_DESC'
   | 'title_ASC'
@@ -4332,17 +4352,25 @@ export type ProductPageRecord = RecordInterface & {
   _updatedAt: Scalars['DateTime']['output'];
   badge?: Maybe<Scalars['String']['output']>;
   baseImage?: Maybe<FileField>;
+  cicloRecompraDias?: Maybe<Scalars['IntType']['output']>;
+  cogsUsd?: Maybe<Scalars['FloatType']['output']>;
   coreMaterial?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   flex?: Maybe<Scalars['IntType']['output']>;
   id: Scalars['ItemId']['output'];
+  objecoesBelfortJson?: Maybe<Scalars['JsonField']['output']>;
+  ofertaHormoziJson?: Maybe<Scalars['JsonField']['output']>;
+  pontosResgate?: Maybe<Scalars['IntType']['output']>;
+  primaryCollectionHandle?: Maybe<Scalars['String']['output']>;
   profile?: Maybe<Scalars['String']['output']>;
   questions: Array<ProductQuestionRecord>;
+  redirectToCollectionOnArchive: Scalars['BooleanType']['output'];
   reviews: Array<ProductReviewRecord>;
   riderLevel?: Maybe<Scalars['String']['output']>;
   seo?: Maybe<SeoField>;
   shopifyHandle?: Maybe<Scalars['String']['output']>;
   shopifyProductId?: Maybe<Scalars['String']['output']>;
+  shopifyStatus?: Maybe<Scalars['String']['output']>;
   sizeChart?: Maybe<Scalars['JsonField']['output']>;
   terrain?: Maybe<Scalars['String']['output']>;
   title?: Maybe<Scalars['String']['output']>;

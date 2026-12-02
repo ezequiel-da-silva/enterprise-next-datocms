@@ -3,6 +3,7 @@ import { DraftChrome, DraftContentLink } from "@/components/patterns/draft-chrom
 import { SkipLink } from "@/components/patterns/skip-link";
 import {
   getCartSnapshot,
+  prepareLocalizedCheckoutUrl,
   removeCartLineForDrawer,
   stampGaClientIdOnExistingCart,
   updateCartLineForDrawer,
@@ -274,6 +275,8 @@ export default async function RootLayout({
               shippingRate={marketPolicy?.shippingRate ?? null}
               shopPath={cartShopPath}
               suggestedCollections={suggestedCollections}
+              freeGiftVariantId={process.env.SHOPIFY_FREE_GIFT_VARIANT_ID?.trim() || null}
+              prepareCheckoutUrl={prepareLocalizedCheckoutUrl}
               loadCartSnapshot={getCartSnapshot}
               lineActions={{ updateLine: updateCartLineForDrawer, removeLine: removeCartLineForDrawer }}
             >

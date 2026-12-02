@@ -13,12 +13,16 @@ import {
 import {
   addCartLines,
   createCart,
+  getCart,
   getCartFromCookie,
   removeCartLines,
+  syncCartLocaleContext,
   updateCartAttributes,
   updateCartLines,
   type CartMutationResult,
+  type StorefrontCart,
 } from "@/infra/shopify/cart";
+import { CART_TIER_THRESHOLDS_BRL } from "@/core/use-cases/cart-gamification";
 import { logError } from "@/infra/observability/log-error";
 import { getCartCopy } from "@/infra/datocms/get-ui-strings";
 import { GA_CLIENT_ID_CART_ATTR, GA_CLIENT_ID_COOKIE, isValidGaClientId } from "@/lib/analytics/ga-client-id";
@@ -77,21 +81,101 @@ export async function stampGaClientIdOnExistingCart(locale: AppLocale): Promise<
   }
 }
 
+function getFreeGiftVariantId(): string | null {
+  const id = process.env.SHOPIFY_FREE_GIFT_VARIANT_ID?.trim();
+  return id && id.startsWith("gid://shopify/ProductVariant/") ? id : null;
+}
+
+/**
+ * Reconciles the automatic free gift (Meta 2: R$ 219,00) on paid subtotal:
+ * - paidSubtotal >= 219 -> ensures gift line exists with quantity locked at 1
+ * - paidSubtotal < 219  -> removes gift line automatically
+ */
+async function reconcileFreeGift(
+  cart: StorefrontCart,
+  locale: AppLocale,
+): Promise<StorefrontCart> {
+  const giftVariantId = getFreeGiftVariantId();
+  if (!giftVariantId) return cart;
+
+  const giftLine = cart.lines.find((line) => line.variantId === giftVariantId);
+  const paidSubtotal = cart.lines
+    .filter((line) => line.variantId !== giftVariantId)
+    .reduce((acc, line) => acc + (Number(line.total.amount) || 0), 0);
+
+  const eligible = paidSubtotal >= CART_TIER_THRESHOLDS_BRL.freeGift;
+
+  if (eligible && !giftLine) {
+    const added = await addCartLines(
+      cart.id,
+      [{ merchandiseId: giftVariantId, quantity: 1 }],
+      locale,
+    );
+    return added.ok ? added.cart : cart;
+  }
+
+  if (eligible && giftLine && giftLine.quantity !== 1) {
+    const fixed = await updateCartLines(cart.id, [{ id: giftLine.id, quantity: 1 }], locale);
+    return fixed.ok ? fixed.cart : cart;
+  }
+
+  if (!eligible && giftLine) {
+    const removed = await removeCartLines(cart.id, [giftLine.id], locale);
+    return removed.ok ? removed.cart : cart;
+  }
+
+  return cart;
+}
+
+async function isGiftLineId(
+  cartId: string,
+  lineId: string,
+  locale: AppLocale,
+): Promise<boolean> {
+  const giftVariantId = getFreeGiftVariantId();
+  if (!giftVariantId) return false;
+  const current = await getCart(cartId, locale);
+  return Boolean(
+    current?.lines.some((line) => line.id === lineId && line.variantId === giftVariantId),
+  );
+}
+
+/**
+ * Syncs country + language context (`@inContext(country, language)`) before opening Shopify checkout.
+ */
+export async function prepareLocalizedCheckoutUrl(locale: AppLocale): Promise<string | null> {
+  if (!isCartEnabled() || !isAppLocale(locale)) return null;
+  const cookieStore = await cookies();
+  const cartId = await readCartId();
+  if (!cartId) return null;
+
+  const session = readCustomerSession(cookieStore.get(CUSTOMER_COOKIE)?.value);
+  const synced = await syncCartLocaleContext(cartId, locale, activeAccessToken(session));
+  if (!synced.ok) return null;
+
+  const reconciled = await reconcileFreeGift(synced.cart, locale);
+  return reconciled.checkoutUrl;
+}
+
 async function persist(
   result: CartMutationResult,
   action: string,
   opts?: { locale?: AppLocale; /** Skip when createCart already sent `ga_client_id`. */ skipGaStamp?: boolean },
-): Promise<void> {
+): Promise<StorefrontCart | null> {
   if (!result.ok) {
     logError("action.cart", "Cart mutation failed", { context: { action } });
-    return;
+    return null;
   }
-  if (opts?.locale && !opts.skipGaStamp) await ensureGaClientIdAttribute(result.cart.id, opts.locale);
+  const finalCart = opts?.locale
+    ? await reconcileFreeGift(result.cart, opts.locale)
+    : result.cart;
+  if (opts?.locale && !opts.skipGaStamp) await ensureGaClientIdAttribute(finalCart.id, opts.locale);
   const jar = await cookies();
   const options = cartCookieOptions();
-  jar.set(CART_COOKIE, result.cart.id, options);
-  jar.set(CART_COUNT_COOKIE, String(result.cart.totalQuantity), options);
+  jar.set(CART_COOKIE, finalCart.id, options);
+  jar.set(CART_COUNT_COOKIE, String(finalCart.totalQuantity), options);
   refresh();
+  return finalCart;
 }
 
 /** Flag + rate limit shared by every cart action. */
@@ -129,12 +213,13 @@ export async function addToCart(_prev: CartActionState, formData: FormData): Pro
     return { status: "error", message: copy.errorGeneric };
   }
 
-  await persist(result, "add", { locale, skipGaStamp: stampedGaOnCreate });
+  const finalCart = await persist(result, "add", { locale, skipGaStamp: stampedGaOnCreate });
+  const cartForResponse = finalCart ?? result.cart;
   return {
     status: "success",
     message: copy.added,
-    totalQuantity: result.cart.totalQuantity,
-    cart: toCartSnapshot(result.cart),
+    totalQuantity: cartForResponse.totalQuantity,
+    cart: toCartSnapshot(cartForResponse),
   };
 }
 
@@ -209,12 +294,16 @@ async function updateCartLineMutation(formData: FormData): Promise<CartSnapshot 
   const cartId = await readCartId();
   if (!input.success || !cartId) return null;
   const locale = readLocale(formData);
+  if (await isGiftLineId(cartId, input.data.lineId, locale)) {
+    const current = await getCart(cartId, locale);
+    return current ? toCartSnapshot(current) : null;
+  }
   const result =
     input.data.quantity === 0
       ? await removeCartLines(cartId, [input.data.lineId], locale)
       : await updateCartLines(cartId, [{ id: input.data.lineId, quantity: input.data.quantity }], locale);
-  await persist(result, input.data.quantity === 0 ? "remove" : "update", { locale });
-  return result.ok ? toCartSnapshot(result.cart) : null;
+  const finalCart = await persist(result, input.data.quantity === 0 ? "remove" : "update", { locale });
+  return finalCart ? toCartSnapshot(finalCart) : null;
 }
 
 async function removeCartLineMutation(formData: FormData): Promise<CartSnapshot | null> {
@@ -223,9 +312,13 @@ async function removeCartLineMutation(formData: FormData): Promise<CartSnapshot 
   const cartId = await readCartId();
   if (!input.success || !cartId) return null;
   const locale = readLocale(formData);
+  if (await isGiftLineId(cartId, input.data.lineId, locale)) {
+    const current = await getCart(cartId, locale);
+    return current ? toCartSnapshot(current) : null;
+  }
   const result = await removeCartLines(cartId, [input.data.lineId], locale);
-  await persist(result, "remove", { locale });
-  return result.ok ? toCartSnapshot(result.cart) : null;
+  const finalCart = await persist(result, "remove", { locale });
+  return finalCart ? toCartSnapshot(finalCart) : null;
 }
 
 export async function updateCartLine(formData: FormData): Promise<void> {

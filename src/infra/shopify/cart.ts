@@ -12,7 +12,7 @@ import {
   type StorefrontSelectedOption,
 } from "@/infra/shopify/storefront";
 import { safeCheckoutUrl } from "@/lib/shopify/checkout-url";
-import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
+import { shopifyCountryFromLocale, shopifyLanguageFromLocale } from "@/lib/shopify/locale-map";
 
 export type StorefrontCartLine = {
   id: string;
@@ -72,13 +72,15 @@ const CART_FIELDS = `
 `;
 
 const CART_QUERY = /* GraphQL */ `
-  query Cart($id: ID!, $country: CountryCode!) @inContext(country: $country) {
+  query Cart($id: ID!, $country: CountryCode!, $language: LanguageCode!)
+  @inContext(country: $country, language: $language) {
     cart(id: $id) { ${CART_FIELDS} }
   }
 `;
 
 const CART_CREATE = /* GraphQL */ `
-  mutation CartCreate($input: CartInput!, $country: CountryCode!) @inContext(country: $country) {
+  mutation CartCreate($input: CartInput!, $country: CountryCode!, $language: LanguageCode!)
+  @inContext(country: $country, language: $language) {
     cartCreate(input: $input) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -87,8 +89,12 @@ const CART_CREATE = /* GraphQL */ `
 `;
 
 const CART_LINES_ADD = /* GraphQL */ `
-  mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!, $country: CountryCode!)
-  @inContext(country: $country) {
+  mutation CartLinesAdd(
+    $cartId: ID!
+    $lines: [CartLineInput!]!
+    $country: CountryCode!
+    $language: LanguageCode!
+  ) @inContext(country: $country, language: $language) {
     cartLinesAdd(cartId: $cartId, lines: $lines) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -97,8 +103,12 @@ const CART_LINES_ADD = /* GraphQL */ `
 `;
 
 const CART_LINES_UPDATE = /* GraphQL */ `
-  mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!, $country: CountryCode!)
-  @inContext(country: $country) {
+  mutation CartLinesUpdate(
+    $cartId: ID!
+    $lines: [CartLineUpdateInput!]!
+    $country: CountryCode!
+    $language: LanguageCode!
+  ) @inContext(country: $country, language: $language) {
     cartLinesUpdate(cartId: $cartId, lines: $lines) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -107,8 +117,12 @@ const CART_LINES_UPDATE = /* GraphQL */ `
 `;
 
 const CART_LINES_REMOVE = /* GraphQL */ `
-  mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!, $country: CountryCode!)
-  @inContext(country: $country) {
+  mutation CartLinesRemove(
+    $cartId: ID!
+    $lineIds: [ID!]!
+    $country: CountryCode!
+    $language: LanguageCode!
+  ) @inContext(country: $country, language: $language) {
     cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -117,8 +131,12 @@ const CART_LINES_REMOVE = /* GraphQL */ `
 `;
 
 const CART_ATTRIBUTES_UPDATE = /* GraphQL */ `
-  mutation CartAttributesUpdate($cartId: ID!, $attributes: [AttributeInput!]!, $country: CountryCode!)
-  @inContext(country: $country) {
+  mutation CartAttributesUpdate(
+    $cartId: ID!
+    $attributes: [AttributeInput!]!
+    $country: CountryCode!
+    $language: LanguageCode!
+  ) @inContext(country: $country, language: $language) {
     cartAttributesUpdate(cartId: $cartId, attributes: $attributes) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -127,8 +145,12 @@ const CART_ATTRIBUTES_UPDATE = /* GraphQL */ `
 `;
 
 const CART_BUYER_IDENTITY_UPDATE = /* GraphQL */ `
-  mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!, $country: CountryCode!)
-  @inContext(country: $country) {
+  mutation CartBuyerIdentityUpdate(
+    $cartId: ID!
+    $buyerIdentity: CartBuyerIdentityInput!
+    $country: CountryCode!
+    $language: LanguageCode!
+  ) @inContext(country: $country, language: $language) {
     cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -209,13 +231,17 @@ export async function getCart(
   customerAccessToken?: string | null,
 ): Promise<StorefrontCart | null> {
   const country = shopifyCountryFromLocale(locale);
-  const json = await storefrontGraphql(CART_QUERY, { id: cartId, country });
+  const language = shopifyLanguageFromLocale(locale);
+  const json = await storefrontGraphql(CART_QUERY, { id: cartId, country, language });
   const cart = mapCart(asRecord(json?.data)?.cart);
   if (!cart || !cart.countryCode || cart.countryCode === country) return cart;
   const synced = await runMutation("cartBuyerIdentityUpdate", CART_BUYER_IDENTITY_UPDATE, {
     cartId,
-    buyerIdentity: customerAccessToken ? { countryCode: country, customerAccessToken } : { countryCode: country },
+    buyerIdentity: customerAccessToken
+      ? { countryCode: country, customerAccessToken }
+      : { countryCode: country },
     country,
+    language,
   });
   return synced.ok ? synced.cart : cart;
 }
@@ -240,10 +266,31 @@ export function createCart(
   attributes?: CartAttributeInput[],
 ): Promise<CartMutationResult> {
   const country = shopifyCountryFromLocale(locale);
-  const buyerIdentity = customerAccessToken ? { countryCode: country, customerAccessToken } : { countryCode: country };
+  const language = shopifyLanguageFromLocale(locale);
+  const buyerIdentity = customerAccessToken
+    ? { countryCode: country, customerAccessToken }
+    : { countryCode: country };
   const input: Record<string, unknown> = { lines, buyerIdentity };
   if (attributes && attributes.length > 0) input.attributes = attributes;
-  return runMutation("cartCreate", CART_CREATE, { input, country });
+  return runMutation("cartCreate", CART_CREATE, { input, country, language });
+}
+
+/** Syncs both country (Market/currency) and language so `checkoutUrl` opens in the header locale. */
+export function syncCartLocaleContext(
+  cartId: string,
+  locale: AppLocale,
+  customerAccessToken?: string | null,
+): Promise<CartMutationResult> {
+  const country = shopifyCountryFromLocale(locale);
+  const language = shopifyLanguageFromLocale(locale);
+  return runMutation("cartBuyerIdentityUpdate", CART_BUYER_IDENTITY_UPDATE, {
+    cartId,
+    buyerIdentity: customerAccessToken
+      ? { countryCode: country, customerAccessToken }
+      : { countryCode: country },
+    country,
+    language,
+  });
 }
 
 /** Idempotent cart note attributes (e.g. `ga_client_id` for Measurement Protocol stitching). */
@@ -256,6 +303,7 @@ export function updateCartAttributes(
     cartId,
     attributes,
     country: shopifyCountryFromLocale(locale),
+    language: shopifyLanguageFromLocale(locale),
   });
 }
 
@@ -266,10 +314,12 @@ export function linkCartToCustomer(
   locale: AppLocale,
 ): Promise<CartMutationResult> {
   const country = shopifyCountryFromLocale(locale);
+  const language = shopifyLanguageFromLocale(locale);
   return runMutation("cartBuyerIdentityUpdate", CART_BUYER_IDENTITY_UPDATE, {
     cartId,
     buyerIdentity: { countryCode: country, customerAccessToken },
     country,
+    language,
   });
 }
 
@@ -278,7 +328,12 @@ export function addCartLines(
   lines: { merchandiseId: string; quantity: number }[],
   locale: AppLocale,
 ): Promise<CartMutationResult> {
-  return runMutation("cartLinesAdd", CART_LINES_ADD, { cartId, lines, country: shopifyCountryFromLocale(locale) });
+  return runMutation("cartLinesAdd", CART_LINES_ADD, {
+    cartId,
+    lines,
+    country: shopifyCountryFromLocale(locale),
+    language: shopifyLanguageFromLocale(locale),
+  });
 }
 
 export function updateCartLines(
@@ -286,9 +341,23 @@ export function updateCartLines(
   lines: { id: string; quantity: number }[],
   locale: AppLocale,
 ): Promise<CartMutationResult> {
-  return runMutation("cartLinesUpdate", CART_LINES_UPDATE, { cartId, lines, country: shopifyCountryFromLocale(locale) });
+  return runMutation("cartLinesUpdate", CART_LINES_UPDATE, {
+    cartId,
+    lines,
+    country: shopifyCountryFromLocale(locale),
+    language: shopifyLanguageFromLocale(locale),
+  });
 }
 
-export function removeCartLines(cartId: string, lineIds: string[], locale: AppLocale): Promise<CartMutationResult> {
-  return runMutation("cartLinesRemove", CART_LINES_REMOVE, { cartId, lineIds, country: shopifyCountryFromLocale(locale) });
+export function removeCartLines(
+  cartId: string,
+  lineIds: string[],
+  locale: AppLocale,
+): Promise<CartMutationResult> {
+  return runMutation("cartLinesRemove", CART_LINES_REMOVE, {
+    cartId,
+    lineIds,
+    country: shopifyCountryFromLocale(locale),
+    language: shopifyLanguageFromLocale(locale),
+  });
 }
