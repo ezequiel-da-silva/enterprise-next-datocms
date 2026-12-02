@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.65.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.64.0...next-dato-v0.65.0) (2026-12-02)
+
+
+### Features
+
+* **shopify:** add new environment variables, implement hybrid commerce fields in product pages, and enhance cart functionality with free gift logic ([113b762](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/113b762774267719a184b65114024f3442ba8bf0))
+
+
+### Chores
+
+* **codegen:** regenerate schema after productPageHybridCommerceFields ([e39e9b8](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/e39e9b88d8dccdc3d7d6a7a718b68d862a39bb09))
+
 ## [0.64.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.63.2...next-dato-v0.64.0) (2026-12-02)
 
 

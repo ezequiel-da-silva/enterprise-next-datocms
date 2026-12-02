@@ -1,6 +1,6 @@
 {
   "name": "next-dato",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
