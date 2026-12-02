@@ -4,6 +4,7 @@ import type { StorefrontCart, StorefrontCartLine } from "@/infra/shopify/cart";
 function mapLine(line: StorefrontCartLine): CartSnapshotLine {
   return {
     id: line.id,
+    variantId: line.variantId,
     quantity: line.quantity,
     productTitle: line.productTitle,
     productHandle: line.productHandle,

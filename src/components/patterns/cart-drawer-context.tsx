@@ -30,6 +30,8 @@ type CartDrawerContextValue = {
   cartHref: string;
   shopPath: string;
   suggestedCollections: EmptyStateCollection[];
+  freeGiftVariantId: string | null;
+  prepareCheckoutUrl?: (locale: AppLocale) => Promise<string | null>;
   lineActions: CartDrawerLineActions;
   returnFocusRef: RefObject<HTMLElement | null>;
   openWithCart: (cart: CartSnapshot, returnFocus?: HTMLElement | null) => void;
@@ -62,6 +64,8 @@ type CartDrawerProviderProps = {
   shippingRate?: string | null;
   shopPath: string;
   suggestedCollections?: EmptyStateCollection[];
+  freeGiftVariantId?: string | null;
+  prepareCheckoutUrl?: (locale: AppLocale) => Promise<string | null>;
   loadCartSnapshot: LoadCartSnapshot;
   lineActions: CartDrawerLineActions;
   children: ReactNode;
@@ -76,6 +80,8 @@ export function CartDrawerProvider({
   shippingRate = null,
   shopPath,
   suggestedCollections = [],
+  freeGiftVariantId = null,
+  prepareCheckoutUrl,
   loadCartSnapshot,
   lineActions,
   children,
@@ -127,6 +133,8 @@ export function CartDrawerProvider({
       cartHref: cartPath(locale),
       shopPath,
       suggestedCollections,
+      freeGiftVariantId,
+      prepareCheckoutUrl,
       lineActions,
       returnFocusRef,
       openWithCart,
@@ -146,6 +154,8 @@ export function CartDrawerProvider({
       shippingRate,
       shopPath,
       suggestedCollections,
+      freeGiftVariantId,
+      prepareCheckoutUrl,
       lineActions,
       openWithCart,
       openFromServer,

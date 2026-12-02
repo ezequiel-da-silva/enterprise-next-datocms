@@ -31,6 +31,7 @@ export type CartSnapshotMoney = { amount: string; currencyCode: string };
 
 export type CartSnapshotLine = {
   id: string;
+  variantId?: string;
   quantity: number;
   productTitle: string;
   productHandle: string;

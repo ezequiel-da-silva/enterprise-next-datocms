@@ -1,5 +1,6 @@
 import { buildClient, type Client } from "@datocms/cma-client-node";
 import { logError } from "@/infra/observability/log-error";
+import type { AdminProductFullSnapshot } from "@/infra/shopify/admin-product-metafields";
 import { readShopifyProductTranslations } from "@/infra/shopify/admin-product-title";
 import { readDatoCmsEnvironment } from "@/lib/datocms/environment";
 import type { ShopifyProductWebhook } from "@/lib/shopify/parse-product-webhook";
@@ -158,6 +159,69 @@ export async function syncProductPageFromShopify(
     return { ok: true, id, created };
   } catch (err) {
     logError("cms.sync-product-page", "CMA upsert failed", { error: err });
+    return { ok: false, reason: "transport_error" };
+  }
+}
+
+/**
+ * Upsert + publish de `product_page` a partir do snapshot completo da Admin API
+ * (status, coleção principal e os 5 metafields `custom.*`). Mantém o registro publicado
+ * mesmo em `ARCHIVED`/`DRAFT` para evitar erro 404 na PDP.
+ */
+export async function syncProductSnapshotToDato(
+  snapshot: AdminProductFullSnapshot,
+): Promise<SyncProductPageResult> {
+  const base = await syncProductPageFromShopify({
+    id: snapshot.id,
+    handle: snapshot.handle,
+    title: snapshot.title,
+    description: snapshot.description,
+  });
+  if (!base.ok) return base;
+
+  const client = getClient();
+  if (!client) return base;
+
+  try {
+    const itemTypeId = await resolveProductPageItemTypeId(client);
+    const fields = await client.fields.list(itemTypeId);
+    const existingKeys = new Set(fields.map((f) => f.api_key));
+
+    const metaPayload: Record<string, unknown> = {};
+    if (existingKeys.has("shopify_status")) {
+      metaPayload.shopify_status = snapshot.status;
+    }
+    if (existingKeys.has("primary_collection_handle")) {
+      metaPayload.primary_collection_handle = snapshot.primaryCollectionHandle;
+    }
+    if (existingKeys.has("oferta_hormozi_json")) {
+      metaPayload.oferta_hormozi_json = snapshot.metafields.ofertaHormozi
+        ? JSON.stringify(snapshot.metafields.ofertaHormozi)
+        : null;
+    }
+    if (existingKeys.has("objecoes_belfort_json")) {
+      metaPayload.objecoes_belfort_json =
+        snapshot.metafields.objecoesBelfort.length > 0
+          ? JSON.stringify(snapshot.metafields.objecoesBelfort)
+          : null;
+    }
+    if (existingKeys.has("cogs_usd")) {
+      metaPayload.cogs_usd = snapshot.metafields.cogsUsd;
+    }
+    if (existingKeys.has("ciclo_recompra_dias")) {
+      metaPayload.ciclo_recompra_dias = snapshot.metafields.cicloRecompraDias;
+    }
+    if (existingKeys.has("pontos_resgate")) {
+      metaPayload.pontos_resgate = snapshot.metafields.pontosResgate;
+    }
+
+    if (Object.keys(metaPayload).length > 0) {
+      await client.items.update(base.id, metaPayload);
+      await client.items.publish(base.id);
+    }
+    return base;
+  } catch (err) {
+    logError("cms.sync-product-page", "CMA metafields update failed", { error: err });
     return { ok: false, reason: "transport_error" };
   }
 }

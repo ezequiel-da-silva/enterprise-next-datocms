@@ -1,11 +1,13 @@
 import { submitBackInStock } from "@/app/actions/back-in-stock";
 import { addToCart, buyNow } from "@/app/actions/cart";
+import { ArchivedProductFallback } from "@/components/patterns/archived-product-fallback";
 import { ProductPageArticle } from "@/components/patterns/product-page-article";
 import type { ProductQuestionItem } from "@/components/patterns/product-qa-section";
 import type { ProductReviewItem } from "@/components/patterns/product-reviews-section";
 import type { AppLocale } from "@/constants/i18n";
 import { isAppLocale } from "@/constants/i18n";
 import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
+import { getProductCommerceMeta } from "@/infra/datocms/get-product-commerce-meta";
 import { getProductPageByHandle } from "@/infra/datocms/get-product-page";
 import { getCartCopy, getPdpCopy } from "@/infra/datocms/get-ui-strings";
 import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
@@ -20,7 +22,7 @@ import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { draftMode } from "next/headers";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 type ProductPdpProps = {
   params: Promise<{ slug: string; handle: string }>;
@@ -71,20 +73,41 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
   }
   const locale = slug as AppLocale;
   const { isEnabled } = await draftMode();
-  const [result, catalog, storefront, cartCopy, pdpCopy, marketPolicy] = await Promise.all([
-    getProductPageByHandle(locale, handle, isEnabled),
-    getProductsIndexPage(locale, isEnabled),
-    getStorefrontProductByHandle(handle, locale),
-    getCartCopy(locale),
-    getPdpCopy(locale),
-    getMarketPolicy(shopifyCountryFromLocale(locale)),
-  ]);
+  const [result, catalog, storefront, cartCopy, pdpCopy, marketPolicy, commerceMeta] =
+    await Promise.all([
+      getProductPageByHandle(locale, handle, isEnabled),
+      getProductsIndexPage(locale, isEnabled),
+      getStorefrontProductByHandle(handle, locale),
+      getCartCopy(locale),
+      getPdpCopy(locale),
+      getMarketPolicy(shopifyCountryFromLocale(locale)),
+      getProductCommerceMeta(handle, isEnabled),
+    ]);
 
   if ("errors" in result || !result.data.productPage) {
     notFound();
   }
 
   const page = result.data.productPage;
+  const shopifyStatus = commerceMeta?.shopifyStatus ?? "ACTIVE";
+  if (shopifyStatus === "ARCHIVED" || shopifyStatus === "DRAFT") {
+    const primaryCollection = commerceMeta?.primaryCollectionHandle;
+    if (commerceMeta?.redirectToCollectionOnArchive && primaryCollection) {
+      permanentRedirect(`/${locale}/collections/${primaryCollection}`);
+    }
+    return (
+      <ArchivedProductFallback
+        locale={locale}
+        productTitle={page.title?.trim() || handle}
+        collectionPath={
+          primaryCollection
+            ? `/${locale}/collections/${primaryCollection}`
+            : productsIndexPath(locale, catalog)
+        }
+        similarProducts={[]}
+      />
+    );
+  }
   const reviews: ProductReviewItem[] = (page.reviews ?? [])
     .filter((row): row is NonNullable<typeof row> => Boolean(row?.id))
     .map((row) => ({
@@ -137,6 +160,9 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       sizeChart={page.sizeChart}
       reviews={reviews}
       questions={questions}
+      hormoziOffer={commerceMeta?.ofertaHormozi ?? null}
+      belfortObjections={commerceMeta?.objecoesBelfort ?? []}
+      whatsappB2bPhone={process.env.NEXT_PUBLIC_WHATSAPP_B2B_PHONE?.trim() || null}
     />
   );
 }

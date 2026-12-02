@@ -18,6 +18,7 @@ type CartDrawerLineItemProps = {
   locale: AppLocale;
   copy: CartDrawerCopy;
   lineActions: CartDrawerLineActions;
+  isFreeGift?: boolean;
   onApplySnapshot: (snapshot: CartSnapshot) => void;
   onNavigateProduct: () => void;
 };
@@ -27,6 +28,7 @@ export function CartDrawerLineItem({
   locale,
   copy,
   lineActions,
+  isFreeGift = false,
   onApplySnapshot,
   onNavigateProduct,
 }: CartDrawerLineItemProps) {
@@ -79,51 +81,57 @@ export function CartDrawerLineItem({
             >
               {line.productTitle}
             </Link>
-            <form
-              action={removeAction}
-              className="shrink-0"
-              onSubmit={() => {
-                const unit = Number(line.unitPrice.amount) || 0;
-                trackRemoveFromCart({
-                  currency: line.unitPrice.currencyCode,
-                  value: unit * line.quantity,
-                  items: [
-                    {
-                      item_id: line.productHandle,
-                      item_name: line.productTitle,
-                      price: unit,
-                      quantity: line.quantity,
-                      item_variant: line.variantTitle ?? undefined,
-                    },
-                  ],
-                });
-              }}
-            >
-              <input type="hidden" name="lineId" value={line.id} />
-              <input type="hidden" name="locale" value={locale} />
-              <button
-                type="submit"
-                disabled={pending}
-                aria-label={`${copy.remove} ${line.productTitle}`}
-                title={copy.remove}
-                className="touch-target -mr-1.5 -mt-1 rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-destructive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40"
+            {isFreeGift ? (
+              <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                {locale === "pt" ? "Brinde" : locale === "es" ? "Regalo" : "Free gift"}
+              </span>
+            ) : (
+              <form
+                action={removeAction}
+                className="shrink-0"
+                onSubmit={() => {
+                  const unit = Number(line.unitPrice.amount) || 0;
+                  trackRemoveFromCart({
+                    currency: line.unitPrice.currencyCode,
+                    value: unit * line.quantity,
+                    items: [
+                      {
+                        item_id: line.productHandle,
+                        item_name: line.productTitle,
+                        price: unit,
+                        quantity: line.quantity,
+                        item_variant: line.variantTitle ?? undefined,
+                      },
+                    ],
+                  });
+                }}
               >
-                <svg
-                  aria-hidden
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                <input type="hidden" name="lineId" value={line.id} />
+                <input type="hidden" name="locale" value={locale} />
+                <button
+                  type="submit"
+                  disabled={pending}
+                  aria-label={`${copy.remove} ${line.productTitle}`}
+                  title={copy.remove}
+                  className="touch-target -mr-1.5 -mt-1 rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-destructive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40"
                 >
-                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  <line x1="10" y1="11" x2="10" y2="17" />
-                  <line x1="14" y1="11" x2="14" y2="17" />
-                </svg>
-              </button>
-            </form>
+                  <svg
+                    aria-hidden
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <line x1="10" y1="11" x2="10" y2="17" />
+                    <line x1="14" y1="11" x2="14" y2="17" />
+                  </svg>
+                </button>
+              </form>
+            )}
           </div>
           {line.variantTitle ? (
             <p className="mt-0.5 text-xs text-muted-foreground">{line.variantTitle}</p>
@@ -135,62 +143,68 @@ export function CartDrawerLineItem({
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-3">
-          <form
-            action={updateAction}
-            className="inline-flex items-center rounded-lg border border-border bg-background shadow-xs"
-          >
-            <input type="hidden" name="lineId" value={line.id} />
-            <input type="hidden" name="locale" value={locale} />
-            <button
-              type="submit"
-              name="quantity"
-              value={line.quantity - 1}
-              disabled={pending || line.quantity <= 1}
-              aria-label={`${decreaseLabel}: ${line.productTitle}`}
-              className="touch-target rounded-l-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-            </button>
-            <span
-              className="min-w-7 px-1 text-center text-xs font-semibold tabular-nums text-foreground"
-              aria-live="polite"
-            >
-              {line.quantity}
+          {isFreeGift ? (
+            <span className="rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+              {locale === "pt" ? "Qtd: 1 (travado)" : locale === "es" ? "Cant: 1 (fijo)" : "Qty: 1 (locked)"}
             </span>
-            <button
-              type="submit"
-              name="quantity"
-              value={line.quantity + 1}
-              disabled={pending || line.quantity >= CART_MAX_QUANTITY}
-              aria-label={`${increaseLabel}: ${line.productTitle}`}
-              className="touch-target rounded-r-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-30"
+          ) : (
+            <form
+              action={updateAction}
+              className="inline-flex items-center rounded-lg border border-border bg-background shadow-xs"
             >
-              <svg
-                className="h-3.5 w-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
+              <input type="hidden" name="lineId" value={line.id} />
+              <input type="hidden" name="locale" value={locale} />
+              <button
+                type="submit"
+                name="quantity"
+                value={line.quantity - 1}
+                disabled={pending || line.quantity <= 1}
+                aria-label={`${decreaseLabel}: ${line.productTitle}`}
+                className="touch-target rounded-l-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-30"
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-            </button>
-          </form>
+                <svg
+                  className="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+              <span
+                className="min-w-7 px-1 text-center text-xs font-semibold tabular-nums text-foreground"
+                aria-live="polite"
+              >
+                {line.quantity}
+              </span>
+              <button
+                type="submit"
+                name="quantity"
+                value={line.quantity + 1}
+                disabled={pending || line.quantity >= CART_MAX_QUANTITY}
+                aria-label={`${increaseLabel}: ${line.productTitle}`}
+                className="touch-target rounded-r-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+            </form>
+          )}
 
           <p className="text-sm font-semibold text-foreground">
             {formatStorefrontMoney(locale, line.total.amount, line.total.currencyCode)}

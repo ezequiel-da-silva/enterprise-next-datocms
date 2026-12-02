@@ -3,7 +3,10 @@ import type { AddToCartAction } from "@/components/patterns/add-to-cart-button";
 import type { BackInStockAction } from "@/components/patterns/back-in-stock-form";
 import type { BuyNowAction } from "@/components/patterns/buy-now-button";
 import { BreadcrumbNav } from "@/components/patterns/breadcrumb-nav";
+import { PdpConversionBlocks } from "@/components/patterns/pdp-conversion-blocks";
+import { PdpVolumeB2bSelector } from "@/components/patterns/pdp-volume-b2b-selector";
 import { ProductQaSection, type ProductQuestionItem } from "@/components/patterns/product-qa-section";
+import type { BelfortObjectionItem, HormoziOffer } from "@/core/entities/shopify-metafields";
 import { ProductReviewsSection, type ProductReviewItem } from "@/components/patterns/product-reviews-section";
 import { ProductSizeGuide } from "@/components/patterns/product-size-guide";
 import { ProductSpecsTable, type ProductSpecValues } from "@/components/patterns/product-specs-table";
@@ -74,6 +77,9 @@ type ProductPageArticleProps = {
   sizeChart: unknown;
   reviews?: ProductReviewItem[];
   questions?: ProductQuestionItem[];
+  hormoziOffer?: HormoziOffer | null;
+  belfortObjections?: BelfortObjectionItem[];
+  whatsappB2bPhone?: string | null;
 };
 
 function availabilityLabel(copy: PdpCopy, available: boolean): string {
@@ -225,6 +231,9 @@ export function ProductPageArticle({
   sizeChart,
   reviews = [],
   questions = [],
+  hormoziOffer = null,
+  belfortObjections = [],
+  whatsappB2bPhone = null,
 }: ProductPageArticleProps) {
   const path = productPagePath(locale, handle);
   const jsonLd = buildProductPageJsonLd({
@@ -333,39 +342,60 @@ export function ProductPageArticle({
       </header>
 
       {storefront && variants ? (
-        <ProductVariantPicker
-          variants={variants}
-          images={pickerImages(title, storefront)}
-          mediaItems={toGalleryItemsFromMedia(storefront.media, title)}
-          galleryCopy={PRODUCT_GALLERY_COPY[locale]}
-          copy={{ thumbnailLabel: pdpCopy.viewImage, unavailableSuffix: pdpCopy.unavailableSuffix }}
-          cart={pickerCart(
-            locale,
-            cartCopy,
-            pdpCopy,
-            variants,
-            addToCartAction,
-            buyNowAction,
-            backInStockAction,
-          )}
-          wishlist={pickerWishlist(locale, handle, title, storefront)}
-          lowStockTemplate={pdpCopy.lowStockTemplate}
-          badgeLabel={badgeLabel}
-          shippingTrust={trust.shipping}
-          returnsTrust={trust.returns}
-          warrantyTrust={pdpCopy.warrantyTrust}
-          refundPolicyLink={pdpCopy.refundPolicyLink}
-          refundPolicyHref={`/${locale}/refund-policy`}
-          viewSpecsLabel={hasSpecs ? pdpCopy.viewSpecs : null}
-          viewSizeGuideLabel={hasSizeGuide ? pdpCopy.viewSizeGuide : null}
-          checkoutTrust={pdpCopy.checkoutTrust}
-          paymentHint={paymentHint}
-          buyBoxLocale={locale}
-          installmentCount={marketPolicy?.installmentCount ?? null}
-          installmentMultiplier={marketPolicy?.installmentMultiplier ?? null}
-          pixDiscountPercent={marketPolicy?.pixDiscountPercent ?? null}
-          shippingEstimateCopy={locale === "pt" ? SHIPPING_ESTIMATE_COPY_PT : null}
-        />
+        <>
+          <ProductVariantPicker
+            variants={variants}
+            images={pickerImages(title, storefront)}
+            mediaItems={toGalleryItemsFromMedia(storefront.media, title)}
+            galleryCopy={PRODUCT_GALLERY_COPY[locale]}
+            copy={{ thumbnailLabel: pdpCopy.viewImage, unavailableSuffix: pdpCopy.unavailableSuffix }}
+            cart={pickerCart(
+              locale,
+              cartCopy,
+              pdpCopy,
+              variants,
+              addToCartAction,
+              buyNowAction,
+              backInStockAction,
+            )}
+            wishlist={pickerWishlist(locale, handle, title, storefront)}
+            lowStockTemplate={pdpCopy.lowStockTemplate}
+            badgeLabel={badgeLabel}
+            shippingTrust={trust.shipping}
+            returnsTrust={trust.returns}
+            warrantyTrust={pdpCopy.warrantyTrust}
+            refundPolicyLink={pdpCopy.refundPolicyLink}
+            refundPolicyHref={`/${locale}/refund-policy`}
+            viewSpecsLabel={hasSpecs ? pdpCopy.viewSpecs : null}
+            viewSizeGuideLabel={hasSizeGuide ? pdpCopy.viewSizeGuide : null}
+            checkoutTrust={pdpCopy.checkoutTrust}
+            paymentHint={paymentHint}
+            buyBoxLocale={locale}
+            installmentCount={marketPolicy?.installmentCount ?? null}
+            installmentMultiplier={marketPolicy?.installmentMultiplier ?? null}
+            pixDiscountPercent={marketPolicy?.pixDiscountPercent ?? null}
+            shippingEstimateCopy={locale === "pt" ? SHIPPING_ESTIMATE_COPY_PT : null}
+          />
+          {addToCartAction && whatsappB2bPhone && isCartEnabled() && variants[0]?.id && isShopifyVariantId(variants[0].id) ? (
+            <PdpVolumeB2bSelector
+              locale={locale}
+              variantId={variants[0].id}
+              sku={storefront.variants[0]?.sku?.trim() || handle}
+              productTitle={title}
+              unitPrice={Number(storefront.priceRange.minVariantPrice.amount) || 0}
+              currencyCode={storefront.priceRange.minVariantPrice.currencyCode || "BRL"}
+              whatsappB2bPhone={whatsappB2bPhone}
+              addToCartAction={addToCartAction}
+            />
+          ) : null}
+          <PdpConversionBlocks
+            locale={locale}
+            currencyCode={storefront.priceRange.minVariantPrice.currencyCode || "BRL"}
+            currentPrice={Number(storefront.priceRange.minVariantPrice.amount) || 0}
+            hormoziOffer={hormoziOffer}
+            objections={belfortObjections}
+          />
+        </>
       ) : null}
 
       {techDetails}

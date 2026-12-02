@@ -35,6 +35,7 @@ describe("toCartSnapshot", () => {
       lines: [
         {
           id: "gid://shopify/CartLine/1",
+          variantId: "gid://shopify/ProductVariant/1",
           quantity: 2,
           productTitle: "Hat",
           productHandle: "hat",
