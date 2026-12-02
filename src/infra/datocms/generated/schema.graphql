@@ -4193,17 +4193,25 @@ input ProductPageModelFilter {
   _updatedAt: UpdatedAtFilter
   badge: StringFilter
   baseImage: FileFilter
+  cicloRecompraDias: IntegerFilter
+  cogsUsd: FloatFilter
   coreMaterial: StringFilter
   description: TextFilter
   flex: IntegerFilter
   id: ItemIdFilter
+  objecoesBelfortJson: JsonFilter
+  ofertaHormoziJson: JsonFilter
+  pontosResgate: IntegerFilter
+  primaryCollectionHandle: StringFilter
   profile: StringFilter
   questions: LinksFilter
+  redirectToCollectionOnArchive: BooleanFilter
   reviews: LinksFilter
   riderLevel: StringFilter
   seo: SeoFilter
   shopifyHandle: SlugFilter
   shopifyProductId: StringFilter
+  shopifyStatus: StringFilter
   sizeChart: JsonFilter
   terrain: StringFilter
   title: StringFilter
@@ -4228,18 +4236,30 @@ enum ProductPageModelOrderBy {
   _updatedAt_DESC
   badge_ASC
   badge_DESC
+  cicloRecompraDias_ASC
+  cicloRecompraDias_DESC
+  cogsUsd_ASC
+  cogsUsd_DESC
   coreMaterial_ASC
   coreMaterial_DESC
   flex_ASC
   flex_DESC
   id_ASC
   id_DESC
+  pontosResgate_ASC
+  pontosResgate_DESC
+  primaryCollectionHandle_ASC
+  primaryCollectionHandle_DESC
   profile_ASC
   profile_DESC
+  redirectToCollectionOnArchive_ASC
+  redirectToCollectionOnArchive_DESC
   riderLevel_ASC
   riderLevel_DESC
   shopifyProductId_ASC
   shopifyProductId_DESC
+  shopifyStatus_ASC
+  shopifyStatus_DESC
   terrain_ASC
   terrain_DESC
   title_ASC
@@ -4293,6 +4313,8 @@ type ProductPageRecord implements RecordInterface {
   _updatedAt: DateTime!
   badge: String
   baseImage: FileField
+  cicloRecompraDias: IntType
+  cogsUsd: FloatType
   coreMaterial(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -4313,8 +4335,13 @@ type ProductPageRecord implements RecordInterface {
   ): String
   flex: IntType
   id: ItemId!
+  objecoesBelfortJson: JsonField
+  ofertaHormoziJson: JsonField
+  pontosResgate: IntType
+  primaryCollectionHandle: String
   profile: String
   questions: [ProductQuestionRecord!]!
+  redirectToCollectionOnArchive: BooleanType!
   reviews: [ProductReviewRecord!]!
   riderLevel: String
   seo(
@@ -4327,6 +4354,7 @@ type ProductPageRecord implements RecordInterface {
   ): SeoField
   shopifyHandle: String
   shopifyProductId: String
+  shopifyStatus: String
   sizeChart: JsonField
   terrain: String
   title(
