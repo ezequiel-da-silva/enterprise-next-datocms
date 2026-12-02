@@ -214,7 +214,7 @@ export function DesktopMegaMenu({ item, locale, shopAll = null }: DesktopMegaMen
     >
       <button
         type="button"
-        className="touch-target-text inline-flex cursor-pointer items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="touch-target-text inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:px-2.5"
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls={menuId}

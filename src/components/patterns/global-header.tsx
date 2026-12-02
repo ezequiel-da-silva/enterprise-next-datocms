@@ -112,7 +112,7 @@ export function GlobalHeader({
       <Container
         size="lg"
         name="GlobalHeader"
-        className="flex h-full items-center gap-x-3 pt-[env(safe-area-inset-top,0px)] lg:gap-x-4"
+        className="flex h-full items-center gap-x-2 pt-[env(safe-area-inset-top,0px)] lg:gap-x-3 xl:gap-x-4"
       >
         <Link
           href={homeHref}
@@ -143,7 +143,7 @@ export function GlobalHeader({
           )}
         </Link>
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 lg:gap-3">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1 lg:gap-1.5 xl:gap-2">
           {menuLinks.length > 0 ? (
             <HeaderNav
               menuLinks={menuLinks}

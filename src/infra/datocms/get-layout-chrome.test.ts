@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { sliceChromeNavigation, sliceChromeSiteSeo } from "./get-layout-chrome";
+import {
+  isMissingCategoryImageFieldError,
+  sliceChromeNavigation,
+  sliceChromeSiteSeo,
+} from "./get-layout-chrome";
 
 describe("layout chrome slices", () => {
+  it("detects missing NavMegaMenuCategoryRecord.image CDA schema errors", () => {
+    expect(
+      isMissingCategoryImageFieldError([
+        { message: "Field 'image' doesn't exist on type 'NavMegaMenuCategoryRecord'" },
+      ]),
+    ).toBe(true);
+    expect(
+      isMissingCategoryImageFieldError([{ message: "quota exceeded" }]),
+    ).toBe(false);
+  });
+
   it("forwards GraphQL errors without inventing data", () => {
     const errors = { errors: [{ message: "quota" }] };
     expect(sliceChromeNavigation(errors)).toEqual(errors);
