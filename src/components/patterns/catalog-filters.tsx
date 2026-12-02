@@ -4,7 +4,9 @@ import {
   type CatalogStockOption,
 } from "@/components/patterns/catalog-facet-panel";
 import { CatalogFiltersDrawer } from "@/components/patterns/catalog-filters-drawer";
+import { CatalogPagination } from "@/components/patterns/catalog-pagination";
 import { CatalogSortSelect } from "@/components/patterns/catalog-sort-select";
+import { CatalogViewToggle } from "@/components/patterns/catalog-view-toggle";
 import type { AppLocale } from "@/constants/i18n";
 import type { StorefrontCollectionProduct } from "@/infra/shopify/storefront";
 import {
@@ -38,6 +40,10 @@ type CatalogFiltersProps = {
   resultCount: number;
   copy: CatalogFiltersCopy;
   children: ReactNode;
+  /** When > 1, render prev/next under the product list. */
+  pageCount?: number;
+  /** Show grid/list toggle (collection PLP). */
+  showViewToggle?: boolean;
 };
 
 function buildFacetOptions(
@@ -126,6 +132,8 @@ export function CatalogFilters({
   resultCount,
   copy,
   children,
+  pageCount = 1,
+  showViewToggle = false,
 }: CatalogFiltersProps) {
   const facetsOn = catalogFacetsActive(filters);
   const resultsLabel = resolveCatalogResultsLabel(copy.resultsTemplate, resultCount);
@@ -211,6 +219,9 @@ export function CatalogFilters({
               stock={stock}
               activeFacetCount={activeFacetCount}
             />
+            {showViewToggle ? (
+              <CatalogViewToggle pathname={pathname} filters={filters} copy={copy} />
+            ) : null}
             <CatalogSortSelect pathname={pathname} filters={filters} copy={copy} />
           </div>
         </div>
@@ -246,6 +257,8 @@ export function CatalogFilters({
         ) : null}
 
         {children}
+
+        <CatalogPagination pathname={pathname} filters={filters} pageCount={pageCount} copy={copy} />
       </div>
     </div>
   );

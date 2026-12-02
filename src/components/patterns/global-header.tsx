@@ -41,6 +41,9 @@ type GlobalHeaderProps = {
   /** Accessible names of the icon links (CMS `ui_string` over the built-in copy). */
   cartLinkLabel?: string;
   accountLinkLabel?: string;
+  /** Mega-menu shop-all CTA (collections index). */
+  shopAllHref?: string | null;
+  shopAllLabel?: string | null;
 };
 
 export function GlobalHeader({
@@ -54,6 +57,8 @@ export function GlobalHeader({
   accountSignedIn,
   cartLinkLabel = "",
   accountLinkLabel = "",
+  shopAllHref = null,
+  shopAllLabel = null,
 }: GlobalHeaderProps) {
   const logo = data?.logo;
   const showTheme = data?.showThemeToggle === true;
@@ -107,7 +112,7 @@ export function GlobalHeader({
       <Container
         size="lg"
         name="GlobalHeader"
-        className="flex h-full items-center gap-x-3 pt-[env(safe-area-inset-top,0px)] lg:gap-x-4"
+        className="flex h-full items-center gap-x-2 pt-[env(safe-area-inset-top,0px)] lg:gap-x-3 xl:gap-x-4"
       >
         <Link
           href={homeHref}
@@ -138,7 +143,7 @@ export function GlobalHeader({
           )}
         </Link>
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 lg:gap-3">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1 lg:gap-1.5 xl:gap-2">
           {menuLinks.length > 0 ? (
             <HeaderNav
               menuLinks={menuLinks}
@@ -148,6 +153,8 @@ export function GlobalHeader({
               searchBlock={searchBlock}
               localeSwitcher={localeSwitcher}
               localeSwitcherDrawer={localeSwitcherDrawer}
+              shopAllHref={shopAllHref}
+              shopAllLabel={shopAllLabel}
               accountBlock={
                 typeof accountSignedIn === "boolean" ? (
                   <AccountLink

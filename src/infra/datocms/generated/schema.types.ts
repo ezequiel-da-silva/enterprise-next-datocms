@@ -3386,6 +3386,9 @@ export type MarketPolicyModelFilter = {
   handlingDaysMax?: InputMaybe<IntegerFilter>;
   handlingDaysMin?: InputMaybe<IntegerFilter>;
   id?: InputMaybe<ItemIdFilter>;
+  installmentCount?: InputMaybe<IntegerFilter>;
+  installmentMultiplier?: InputMaybe<FloatFilter>;
+  pixDiscountPercent?: InputMaybe<IntegerFilter>;
   returnDays?: InputMaybe<IntegerFilter>;
   returnFees?: InputMaybe<StringFilter>;
   shippingRate?: InputMaybe<FloatFilter>;
@@ -3420,6 +3423,12 @@ export type MarketPolicyModelOrderBy =
   | 'handlingDaysMin_DESC'
   | 'id_ASC'
   | 'id_DESC'
+  | 'installmentCount_ASC'
+  | 'installmentCount_DESC'
+  | 'installmentMultiplier_ASC'
+  | 'installmentMultiplier_DESC'
+  | 'pixDiscountPercent_ASC'
+  | 'pixDiscountPercent_DESC'
   | 'returnDays_ASC'
   | 'returnDays_DESC'
   | 'returnFees_ASC'
@@ -3452,6 +3461,9 @@ export type MarketPolicyRecord = RecordInterface & {
   handlingDaysMax?: Maybe<Scalars['IntType']['output']>;
   handlingDaysMin?: Maybe<Scalars['IntType']['output']>;
   id: Scalars['ItemId']['output'];
+  installmentCount?: Maybe<Scalars['IntType']['output']>;
+  installmentMultiplier?: Maybe<Scalars['FloatType']['output']>;
+  pixDiscountPercent?: Maybe<Scalars['IntType']['output']>;
   returnDays?: Maybe<Scalars['IntType']['output']>;
   returnFees?: Maybe<Scalars['String']['output']>;
   shippingRate?: Maybe<Scalars['FloatType']['output']>;
@@ -3557,6 +3569,96 @@ export type NavItemSimpleRecordListListNonNullMultiLocaleField = {
   value: Array<NavItemSimpleRecord>;
 };
 
+/** Block of type Mega menu campaign (nav_mega_menu_campaign) */
+export type NavMegaMenuCampaignRecord = RecordInterface & {
+  __typename?: 'NavMegaMenuCampaignRecord';
+  _createdAt: Scalars['DateTime']['output'];
+  /** Editing URL */
+  _editingUrl?: Maybe<Scalars['String']['output']>;
+  _firstPublishedAt: Scalars['DateTime']['output'];
+  _isValid: Scalars['BooleanType']['output'];
+  _modelApiKey: Scalars['String']['output'];
+  _publicationScheduledAt?: Maybe<Scalars['DateTime']['output']>;
+  _publishedAt: Scalars['DateTime']['output'];
+  /** Generates SEO and Social card meta tags to be used in your frontend */
+  _seoMetaTags: Array<Tag>;
+  _status: ItemStatus;
+  _unpublishingScheduledAt?: Maybe<Scalars['DateTime']['output']>;
+  _updatedAt: Scalars['DateTime']['output'];
+  cta: Array<LinkRecord>;
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ItemId']['output'];
+  image?: Maybe<FileField>;
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+
+/** Block of type Mega menu campaign (nav_mega_menu_campaign) */
+export type NavMegaMenuCampaignRecord_SeoMetaTagsArgs = {
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Block of type Mega menu campaign (nav_mega_menu_campaign) */
+export type NavMegaMenuCampaignRecordDescriptionArgs = {
+  markdown?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Block of type Mega menu category (nav_mega_menu_category) */
+export type NavMegaMenuCategoryRecord = RecordInterface & {
+  __typename?: 'NavMegaMenuCategoryRecord';
+  _createdAt: Scalars['DateTime']['output'];
+  /** Editing URL */
+  _editingUrl?: Maybe<Scalars['String']['output']>;
+  _firstPublishedAt: Scalars['DateTime']['output'];
+  _isValid: Scalars['BooleanType']['output'];
+  _modelApiKey: Scalars['String']['output'];
+  _publicationScheduledAt?: Maybe<Scalars['DateTime']['output']>;
+  _publishedAt: Scalars['DateTime']['output'];
+  /** Generates SEO and Social card meta tags to be used in your frontend */
+  _seoMetaTags: Array<Tag>;
+  _status: ItemStatus;
+  _unpublishingScheduledAt?: Maybe<Scalars['DateTime']['output']>;
+  _updatedAt: Scalars['DateTime']['output'];
+  id: Scalars['ItemId']['output'];
+  links: Array<LinkRecord>;
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+
+/** Block of type Mega menu category (nav_mega_menu_category) */
+export type NavMegaMenuCategoryRecord_SeoMetaTagsArgs = {
+  locale?: InputMaybe<SiteLocale>;
+};
+
+/** Block of type Navigation mega menu (navigation_mega_menu) */
+export type NavigationMegaMenuRecord = RecordInterface & {
+  __typename?: 'NavigationMegaMenuRecord';
+  _createdAt: Scalars['DateTime']['output'];
+  /** Editing URL */
+  _editingUrl?: Maybe<Scalars['String']['output']>;
+  _firstPublishedAt: Scalars['DateTime']['output'];
+  _isValid: Scalars['BooleanType']['output'];
+  _modelApiKey: Scalars['String']['output'];
+  _publicationScheduledAt?: Maybe<Scalars['DateTime']['output']>;
+  _publishedAt: Scalars['DateTime']['output'];
+  /** Generates SEO and Social card meta tags to be used in your frontend */
+  _seoMetaTags: Array<Tag>;
+  _status: ItemStatus;
+  _unpublishingScheduledAt?: Maybe<Scalars['DateTime']['output']>;
+  _updatedAt: Scalars['DateTime']['output'];
+  campaign: Array<NavMegaMenuCampaignRecord>;
+  categories: Array<NavMegaMenuCategoryRecord>;
+  id: Scalars['ItemId']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+};
+
+
+/** Block of type Navigation mega menu (navigation_mega_menu) */
+export type NavigationMegaMenuRecord_SeoMetaTagsArgs = {
+  locale?: InputMaybe<SiteLocale>;
+};
+
 export type NavigationModelCopyrightTextField = {
   __typename?: 'NavigationModelCopyrightTextField';
   blocks: Array<Scalars['String']['output']>;
@@ -3571,6 +3673,14 @@ export type NavigationModelCopyrightTextFieldMultiLocaleField = {
   value?: Maybe<NavigationModelCopyrightTextField>;
 };
 
+export type NavigationModelMenuLinksField = NavItemModularRecord | NavigationMegaMenuRecord;
+
+export type NavigationModelMenuLinksFieldListListNonNullMultiLocaleField = {
+  __typename?: 'NavigationModelMenuLinksFieldListListNonNullMultiLocaleField';
+  locale?: Maybe<SiteLocale>;
+  value: Array<NavigationModelMenuLinksField>;
+};
+
 /** Record of type ⛓️ Navigation (navigation) */
 export type NavigationRecord = RecordInterface & {
   __typename?: 'NavigationRecord';
@@ -3579,7 +3689,7 @@ export type NavigationRecord = RecordInterface & {
   _allHeaderSearchPlaceholderLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allHeaderSearchSubmitLabelLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allLegalLinksLocales?: Maybe<Array<NavItemSimpleRecordListListNonNullMultiLocaleField>>;
-  _allMenuLinksLocales?: Maybe<Array<NavItemModularRecordListListNonNullMultiLocaleField>>;
+  _allMenuLinksLocales?: Maybe<Array<NavigationModelMenuLinksFieldListListNonNullMultiLocaleField>>;
   _allSocialLinksLocales?: Maybe<Array<SocialLinkRecordListListNonNullMultiLocaleField>>;
   _createdAt: Scalars['DateTime']['output'];
   /** Editing URL */
@@ -3604,7 +3714,7 @@ export type NavigationRecord = RecordInterface & {
   id: Scalars['ItemId']['output'];
   legalLinks: Array<NavItemSimpleRecord>;
   logo?: Maybe<FileField>;
-  menuLinks: Array<NavItemModularRecord>;
+  menuLinks: Array<NavigationModelMenuLinksField>;
   showHeaderSearch: Scalars['BooleanType']['output'];
   showThemeToggle: Scalars['BooleanType']['output'];
   socialLinks: Array<SocialLinkRecord>;
@@ -5833,6 +5943,10 @@ export type UiStringRecord = RecordInterface & {
   _allCatalogFiltersLabelLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCatalogInStockOnlyLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCatalogOpenFiltersLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allCatalogPaginationNavLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allCatalogPaginationNextLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allCatalogPaginationPreviousLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allCatalogPaginationStatusLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCatalogPriceLabelLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCatalogProfileLabelLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCatalogResultsTemplateLocales?: Maybe<Array<StringMultiLocaleField>>;
@@ -5842,6 +5956,13 @@ export type UiStringRecord = RecordInterface & {
   _allCatalogSortPriceDescLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCatalogSortRelevanceLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCatalogTerrainLabelLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allCatalogViewGridLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allCatalogViewListLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allCatalogViewModeLabelLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allChromeAnnouncementFreeShippingFlatLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allChromeAnnouncementFreeShippingLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allChromeAnnouncementReturnsLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allChromeMegaMenuShopAllLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCollectionEmptyLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCookiesAcceptAllLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCookiesDescriptionLocales?: Maybe<Array<StringMultiLocaleField>>;
@@ -5850,6 +5971,9 @@ export type UiStringRecord = RecordInterface & {
   _allCookiesPrivacyPolicyLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCookiesRejectNonEssentialLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allCookiesTitleLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allFooterBrandTaglineLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allFooterPaymentsLabelLocales?: Maybe<Array<StringMultiLocaleField>>;
+  _allFooterSecureCheckoutLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allOrderConfirmationTrackingNoticeLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allPaginationPageOfLocales?: Maybe<Array<StringMultiLocaleField>>;
   _allPdpBuyNowLocales?: Maybe<Array<StringMultiLocaleField>>;
@@ -5941,6 +6065,10 @@ export type UiStringRecord = RecordInterface & {
   catalogFiltersLabel?: Maybe<Scalars['String']['output']>;
   catalogInStockOnly?: Maybe<Scalars['String']['output']>;
   catalogOpenFilters?: Maybe<Scalars['String']['output']>;
+  catalogPaginationNav?: Maybe<Scalars['String']['output']>;
+  catalogPaginationNext?: Maybe<Scalars['String']['output']>;
+  catalogPaginationPrevious?: Maybe<Scalars['String']['output']>;
+  catalogPaginationStatus?: Maybe<Scalars['String']['output']>;
   catalogPriceLabel?: Maybe<Scalars['String']['output']>;
   catalogProfileLabel?: Maybe<Scalars['String']['output']>;
   catalogResultsTemplate?: Maybe<Scalars['String']['output']>;
@@ -5950,6 +6078,13 @@ export type UiStringRecord = RecordInterface & {
   catalogSortPriceDesc?: Maybe<Scalars['String']['output']>;
   catalogSortRelevance?: Maybe<Scalars['String']['output']>;
   catalogTerrainLabel?: Maybe<Scalars['String']['output']>;
+  catalogViewGrid?: Maybe<Scalars['String']['output']>;
+  catalogViewList?: Maybe<Scalars['String']['output']>;
+  catalogViewModeLabel?: Maybe<Scalars['String']['output']>;
+  chromeAnnouncementFreeShipping?: Maybe<Scalars['String']['output']>;
+  chromeAnnouncementFreeShippingFlat?: Maybe<Scalars['String']['output']>;
+  chromeAnnouncementReturns?: Maybe<Scalars['String']['output']>;
+  chromeMegaMenuShopAll?: Maybe<Scalars['String']['output']>;
   collectionEmpty?: Maybe<Scalars['String']['output']>;
   cookiesAcceptAll?: Maybe<Scalars['String']['output']>;
   cookiesDescription?: Maybe<Scalars['String']['output']>;
@@ -5958,6 +6093,9 @@ export type UiStringRecord = RecordInterface & {
   cookiesPrivacyPolicy?: Maybe<Scalars['String']['output']>;
   cookiesRejectNonEssential?: Maybe<Scalars['String']['output']>;
   cookiesTitle?: Maybe<Scalars['String']['output']>;
+  footerBrandTagline?: Maybe<Scalars['String']['output']>;
+  footerPaymentsLabel?: Maybe<Scalars['String']['output']>;
+  footerSecureCheckout?: Maybe<Scalars['String']['output']>;
   id: Scalars['ItemId']['output'];
   orderConfirmationTrackingNotice?: Maybe<Scalars['String']['output']>;
   paginationPageOf?: Maybe<Scalars['String']['output']>;
@@ -6293,6 +6431,30 @@ export type UiStringRecord_AllCatalogOpenFiltersLocalesArgs = {
 
 
 /** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllCatalogPaginationNavLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllCatalogPaginationNextLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllCatalogPaginationPreviousLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllCatalogPaginationStatusLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
 export type UiStringRecord_AllCatalogPriceLabelLocalesArgs = {
   fallbackLocales?: InputMaybe<Array<SiteLocale>>;
 };
@@ -6347,6 +6509,48 @@ export type UiStringRecord_AllCatalogTerrainLabelLocalesArgs = {
 
 
 /** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllCatalogViewGridLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllCatalogViewListLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllCatalogViewModeLabelLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllChromeAnnouncementFreeShippingFlatLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllChromeAnnouncementFreeShippingLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllChromeAnnouncementReturnsLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllChromeMegaMenuShopAllLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
 export type UiStringRecord_AllCollectionEmptyLocalesArgs = {
   fallbackLocales?: InputMaybe<Array<SiteLocale>>;
 };
@@ -6391,6 +6595,24 @@ export type UiStringRecord_AllCookiesRejectNonEssentialLocalesArgs = {
 
 /** Record of type 🔤 UI strings (ui_string) */
 export type UiStringRecord_AllCookiesTitleLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllFooterBrandTaglineLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllFooterPaymentsLabelLocalesArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecord_AllFooterSecureCheckoutLocalesArgs = {
   fallbackLocales?: InputMaybe<Array<SiteLocale>>;
 };
 
@@ -6927,6 +7149,34 @@ export type UiStringRecordCatalogOpenFiltersArgs = {
 
 
 /** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordCatalogPaginationNavArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordCatalogPaginationNextArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordCatalogPaginationPreviousArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordCatalogPaginationStatusArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
 export type UiStringRecordCatalogPriceLabelArgs = {
   fallbackLocales?: InputMaybe<Array<SiteLocale>>;
   locale?: InputMaybe<SiteLocale>;
@@ -6990,6 +7240,55 @@ export type UiStringRecordCatalogTerrainLabelArgs = {
 
 
 /** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordCatalogViewGridArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordCatalogViewListArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordCatalogViewModeLabelArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordChromeAnnouncementFreeShippingArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordChromeAnnouncementFreeShippingFlatArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordChromeAnnouncementReturnsArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordChromeMegaMenuShopAllArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
 export type UiStringRecordCollectionEmptyArgs = {
   fallbackLocales?: InputMaybe<Array<SiteLocale>>;
   locale?: InputMaybe<SiteLocale>;
@@ -7041,6 +7340,27 @@ export type UiStringRecordCookiesRejectNonEssentialArgs = {
 
 /** Record of type 🔤 UI strings (ui_string) */
 export type UiStringRecordCookiesTitleArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordFooterBrandTaglineArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordFooterPaymentsLabelArgs = {
+  fallbackLocales?: InputMaybe<Array<SiteLocale>>;
+  locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type 🔤 UI strings (ui_string) */
+export type UiStringRecordFooterSecureCheckoutArgs = {
   fallbackLocales?: InputMaybe<Array<SiteLocale>>;
   locale?: InputMaybe<SiteLocale>;
 };

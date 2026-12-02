@@ -55,7 +55,18 @@ const NAV_LINK_FIELDS = `
 `;
 
 /** Header `menu_links`: classic modular items + mega-menu panels. */
-const NAV_MENU_ROOT = `
+function buildNavMenuRoot(includeCategoryImage: boolean): string {
+  const categoryImageSelection = includeCategoryImage
+    ? `
+        image {
+          url
+          alt
+          width
+          height
+          blurUpThumb
+        }`
+    : "";
+  return `
   __typename
   ... on NavItemModularRecord {
     id
@@ -72,7 +83,7 @@ const NAV_MENU_ROOT = `
       __typename
       ... on NavMegaMenuCategoryRecord {
         id
-        title
+        title${categoryImageSelection}
         links {
           ${NAV_LINK_FIELDS}
         }
@@ -98,6 +109,7 @@ const NAV_MENU_ROOT = `
     }
   }
 `;
+}
 
 /** Footer keeps classic modular items only (mega panels flatten poorly). */
 const NAV_FOOTER_ROOT = `
@@ -133,12 +145,13 @@ const FILE_FIELD = `
   blurUpThumb
 `;
 
-export const NAVIGATION_SELECTION = `
+function buildNavigationSelection(includeCategoryImage: boolean): string {
+  return `
       logo {
         ${FILE_FIELD}
       }
       menuLinks {
-        ${NAV_MENU_ROOT}
+        ${buildNavMenuRoot(includeCategoryImage)}
       }
       showThemeToggle
       showHeaderSearch
@@ -170,6 +183,10 @@ export const NAVIGATION_SELECTION = `
         ${NAV_LEGAL_ROOT}
       }
 `;
+}
+
+export const NAVIGATION_SELECTION = buildNavigationSelection(true);
+export const NAVIGATION_SELECTION_WITHOUT_CATEGORY_IMAGE = buildNavigationSelection(false);
 
 /**
  * Single Instance `navigation` com fieldsets Header + Footer.

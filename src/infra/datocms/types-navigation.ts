@@ -32,6 +32,7 @@ export type NavMegaMenuCategoryRecord = {
   __typename: "NavMegaMenuCategoryRecord";
   id: string;
   title: string | null;
+  image: FileFieldLike;
   links: NavMegaMenuLinkRecord[];
 };
 

@@ -5,6 +5,7 @@ import {
   CatalogProductCard,
   type CatalogProductCardQuickAdd,
 } from "@/components/patterns/catalog-product-card";
+import { CatalogProductRow } from "@/components/patterns/catalog-product-row";
 import { ViewItemListTracker } from "@/components/patterns/view-item-list-tracker";
 import { JsonLdScript } from "@/components/patterns/seo-manager";
 import { ShopifyCdnPreconnect } from "@/components/patterns/shopify-cdn-preconnect";
@@ -15,6 +16,7 @@ import type {
 } from "@/infra/shopify/storefront";
 import {
   catalogFacetsActive,
+  paginateCatalogProducts,
   type CatalogFilters as CatalogFiltersState,
 } from "@/lib/catalog/catalog-filters";
 import { collectionPagePath } from "@/lib/datocms/collection-page-path";
@@ -32,6 +34,8 @@ type CollectionPageArticleProps = {
   storefront: StorefrontCollection | null;
   /** Unfiltered enriched catalog (facet counts). Defaults to `storefront.products`. */
   catalogProducts?: readonly StorefrontCollectionProduct[];
+  /** Filtered + sorted full list (before pagination). */
+  filteredProducts: readonly StorefrontCollectionProduct[];
   /** Resolved `ui_string` / code fallback for an empty product grid. */
   emptyLabel: string;
   filters: CatalogFiltersState;
@@ -48,24 +52,30 @@ export async function CollectionPageArticle({
   catalogLabel,
   storefront,
   catalogProducts,
+  filteredProducts,
   emptyLabel,
   filters,
   filtersCopy,
   quickAdd = null,
 }: CollectionPageArticleProps) {
   const path = collectionPagePath(locale, handle);
+  const pageSlice = paginateCatalogProducts(filteredProducts, filters.page);
+  const products = pageSlice.items;
+  const storefrontForLd = storefront
+    ? { ...storefront, products }
+    : null;
   const jsonLd = buildCollectionPageJsonLd({
     locale,
     path,
     title,
     description,
     catalog: { name: catalogLabel, path: catalogPath },
-    storefront,
+    storefront: storefrontForLd,
   });
-  const products = storefront?.products ?? [];
-  const baseCatalog = catalogProducts ?? products;
+  const baseCatalog = catalogProducts ?? storefront?.products ?? [];
   const filtersOn = catalogFacetsActive(filters);
   const emptyMessage = filtersOn ? filtersCopy.filtersEmpty : emptyLabel;
+  const listMode = filters.view === "list";
 
   return (
     <Container as="article" size="lg" name="CollectionPage" className="py-12">
@@ -89,25 +99,37 @@ export async function CollectionPageArticle({
         <CatalogFilters
           locale={locale}
           pathname={path}
-          filters={filters}
+          filters={{ ...filters, page: pageSlice.page }}
           catalog={baseCatalog}
-          resultCount={products.length}
+          resultCount={pageSlice.total}
           copy={filtersCopy}
+          pageCount={pageSlice.pageCount}
+          showViewToggle
         >
           {products.length > 0 ? (
-            <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((product) => (
-                <li key={product.handle}>
-                  <CatalogProductCard
-                    locale={locale}
-                    product={product}
-                    quickAdd={quickAdd}
-                    itemListId={handle}
-                    itemListName={title}
-                  />
-                </li>
-              ))}
-            </ul>
+            listMode ? (
+              <ul className="m-0 list-none divide-y divide-border p-0">
+                {products.map((product) => (
+                  <li key={product.handle}>
+                    <CatalogProductRow locale={locale} product={product} density="plp" />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                {products.map((product) => (
+                  <li key={product.handle}>
+                    <CatalogProductCard
+                      locale={locale}
+                      product={product}
+                      quickAdd={quickAdd}
+                      itemListId={handle}
+                      itemListName={title}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )
           ) : (
             <p className="type-body m-0">{emptyMessage}</p>
           )}

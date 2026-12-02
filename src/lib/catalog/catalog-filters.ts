@@ -12,6 +12,12 @@ export type CatalogProfile = (typeof CATALOG_PROFILE_VALUES)[number];
 export const CATALOG_SORT_VALUES = ["relevance", "price_asc", "price_desc"] as const;
 export type CatalogSort = (typeof CATALOG_SORT_VALUES)[number];
 
+/** PLP page size (in-memory slice after filter/sort; Storefront still caps at 50). */
+export const CATALOG_PAGE_SIZE = 12;
+
+export const CATALOG_VIEW_VALUES = ["grid", "list"] as const;
+export type CatalogViewMode = (typeof CATALOG_VIEW_VALUES)[number];
+
 /**
  * Price bands as `min-max` (`max` omitted = open ended). Amounts are expressed in the base scale
  * (USD-like); {@link catalogPriceBandScale} converts them to the product currency.
@@ -51,6 +57,10 @@ export type CatalogFilters = {
   price: CatalogPriceBand | null;
   inStock: boolean;
   sort: CatalogSort;
+  /** 1-based page index; omitted from the URL when `1`. */
+  page: number;
+  /** Product layout; omitted from the URL when `grid`. */
+  view: CatalogViewMode;
 };
 
 export type CatalogFilterPatch = Partial<{
@@ -60,7 +70,16 @@ export type CatalogFilterPatch = Partial<{
   price: CatalogPriceBand | null;
   inStock: boolean;
   sort: CatalogSort;
+  page: number;
+  view: CatalogViewMode;
 }>;
+
+export type CatalogPageSlice<T> = {
+  items: T[];
+  page: number;
+  pageCount: number;
+  total: number;
+};
 
 export type CatalogFacetCounts = {
   terrain: Record<CatalogTerrain, number>;
@@ -82,6 +101,8 @@ export const DEFAULT_CATALOG_FILTERS: CatalogFilters = {
   price: null,
   inStock: false,
   sort: "relevance",
+  page: 1,
+  view: "grid",
 };
 
 function firstParam(value: string | string[] | undefined): string | null {
@@ -112,6 +133,16 @@ function asSort(raw: string | null): CatalogSort {
   return raw && SORT_SET.has(raw) ? (raw as CatalogSort) : "relevance";
 }
 
+function asPage(raw: string | null): number {
+  if (!raw) return 1;
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+}
+
+function asView(raw: string | null): CatalogViewMode {
+  return raw === "list" ? "list" : "grid";
+}
+
 /** Parse URL search params into a closed catalog filter state (unknown values ignored). */
 export function parseCatalogSearchParams(
   searchParams: Readonly<Record<string, string | string[] | undefined>> | null | undefined,
@@ -124,6 +155,8 @@ export function parseCatalogSearchParams(
     price: asPriceBand(firstParam(searchParams.price)),
     inStock: firstParam(searchParams.inStock) === "1",
     sort: asSort(firstParam(searchParams.sort)),
+    page: asPage(firstParam(searchParams.page)),
+    view: asView(firstParam(searchParams.view)),
   };
 }
 
@@ -193,6 +226,28 @@ export function filterAndSortCatalogProducts(
 }
 
 /**
+ * Slice a filtered list for PLP pagination. Clamps `page` into `[1, pageCount]`.
+ * Empty catalogs still report `pageCount: 1`.
+ */
+export function paginateCatalogProducts<T>(
+  list: readonly T[],
+  page: number,
+  pageSize: number = CATALOG_PAGE_SIZE,
+): CatalogPageSlice<T> {
+  const total = list.length;
+  const size = pageSize > 0 ? pageSize : CATALOG_PAGE_SIZE;
+  const pageCount = Math.max(1, Math.ceil(total / size) || 1);
+  const safePage = Math.min(Math.max(1, Number.isFinite(page) ? Math.trunc(page) : 1), pageCount);
+  const start = (safePage - 1) * size;
+  return {
+    items: list.slice(start, start + size) as T[],
+    page: safePage,
+    pageCount,
+    total,
+  };
+}
+
+/**
  * Counts per facet option against the base catalog, respecting the other active facets
  * (cross-filter) but not the dimension being counted.
  */
@@ -245,12 +300,26 @@ function writeParams(filters: CatalogFilters): URLSearchParams {
   if (filters.price) params.set("price", filters.price);
   if (filters.inStock) params.set("inStock", "1");
   if (filters.sort !== "relevance") params.set("sort", filters.sort);
+  if (filters.page > 1) params.set("page", String(filters.page));
+  if (filters.view === "list") params.set("view", "list");
   return params;
+}
+
+function facetOrSortPatched(patch: CatalogFilterPatch): boolean {
+  return (
+    patch.terrain !== undefined ||
+    patch.profile !== undefined ||
+    patch.size !== undefined ||
+    patch.price !== undefined ||
+    patch.inStock !== undefined ||
+    patch.sort !== undefined
+  );
 }
 
 /**
  * Merge `patch` onto `current` and build a pathname + query href for `<Link>`.
  * Pass `null` / `false` / `"relevance"` to clear a facet.
+ * Facet/sort changes reset `page` to 1 unless `patch.page` is set; `view` is preserved.
  */
 export function catalogHref(pathname: string, current: CatalogFilters, patch: CatalogFilterPatch): string {
   const next: CatalogFilters = {
@@ -260,6 +329,13 @@ export function catalogHref(pathname: string, current: CatalogFilters, patch: Ca
     price: patch.price !== undefined ? patch.price : current.price,
     inStock: patch.inStock !== undefined ? patch.inStock : current.inStock,
     sort: patch.sort !== undefined ? patch.sort : current.sort,
+    page:
+      patch.page !== undefined
+        ? Math.max(1, Math.trunc(patch.page) || 1)
+        : facetOrSortPatched(patch)
+          ? 1
+          : current.page,
+    view: patch.view !== undefined ? patch.view : current.view,
   };
   const qs = writeParams(next).toString();
   const base = pathname.trim() || "/";

@@ -152,7 +152,11 @@ function DesktopMenuBranch({
         item={item}
         locale={locale}
         current={current}
-        className={cn(level > 0 && "w-full items-center justify-start text-left")}
+        className={cn(
+          level > 0
+            ? "w-full items-center justify-start text-left"
+            : "whitespace-nowrap lg:px-2 xl:px-2.5",
+        )}
       />
     );
   }
@@ -186,7 +190,7 @@ function DesktopMenuBranch({
           className={
             level > 0
               ? "min-h-11 min-w-0 flex-1 items-center justify-start bg-transparent px-2 text-left hover:bg-transparent"
-              : "pr-1 hover:bg-transparent hover:text-inherit"
+              : "whitespace-nowrap pr-1 hover:bg-transparent hover:text-inherit lg:pl-2 xl:pl-2.5"
           }
         />
         <button
@@ -271,6 +275,9 @@ type HeaderNavProps = {
   localeSwitcherDrawer: ReactNode;
   /** Link de conta em largura total no drawer móvel. */
   accountBlock?: ReactNode;
+  /** Mega-menu “Shop all” footer → collections index. */
+  shopAllHref?: string | null;
+  shopAllLabel?: string | null;
 };
 
 export function HeaderNav({
@@ -282,7 +289,13 @@ export function HeaderNav({
   localeSwitcher,
   localeSwitcherDrawer,
   accountBlock,
+  shopAllHref = null,
+  shopAllLabel = null,
 }: HeaderNavProps) {
+  const shopAll =
+    shopAllHref?.trim() && shopAllLabel?.trim()
+      ? { href: shopAllHref.trim(), label: shopAllLabel.trim() }
+      : null;
   const panelId = useId();
   const dialogTitleId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -308,13 +321,13 @@ export function HeaderNav({
 
   return (
     <>
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-2 lg:gap-3">
-        <nav aria-label="Principal" className="hidden min-w-0 flex-1 lg:block">
-          <ul className="flex max-w-full flex-nowrap items-center justify-start gap-1 xl:gap-2">
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-1 lg:gap-1.5 xl:gap-2.5">
+        <nav aria-label="Principal" className="hidden shrink-0 lg:block">
+          <ul className="flex flex-nowrap items-center justify-start gap-0.5 xl:gap-1.5">
             {orderedLinks.map((item) => (
               <li key={item.id} className="relative shrink-0">
                 {isNavigationMegaMenu(item) ? (
-                  <DesktopMegaMenu item={item} locale={locale} />
+                  <DesktopMegaMenu item={item} locale={locale} shopAll={shopAll} />
                 ) : (
                   <DesktopMenuBranch item={item} locale={locale} level={0} pathname={pathname} />
                 )}
@@ -323,7 +336,9 @@ export function HeaderNav({
           </ul>
         </nav>
         {/* Desktop: busca/idioma/tema na barra; mobile: só no drawer. */}
-        {searchToggle ? <div className="hidden shrink-0 lg:contents">{searchToggle}</div> : null}
+        {searchToggle ? (
+          <div className="hidden min-w-0 flex-1 justify-end lg:flex">{searchToggle}</div>
+        ) : null}
         {localeSwitcher ? <div className="hidden shrink-0 lg:contents">{localeSwitcher}</div> : null}
         {themeToggle ? <div className="hidden shrink-0 lg:contents">{themeToggle}</div> : null}
         <button
@@ -402,7 +417,12 @@ export function HeaderNav({
                       {orderedLinks.map((item) => (
                         <li key={item.id}>
                           {isNavigationMegaMenu(item) ? (
-                            <MobileMegaMenu item={item} locale={locale} onNavigate={handleClose} />
+                            <MobileMegaMenu
+                              item={item}
+                              locale={locale}
+                              onNavigate={handleClose}
+                              shopAll={shopAll}
+                            />
                           ) : (
                             <MobileNavBranch item={item} locale={locale} depth={0} pathname={pathname} />
                           )}

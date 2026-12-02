@@ -195,7 +195,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
   return (
     <div
       ref={rootRef}
-      className="relative w-full min-w-[10rem] max-w-[13rem] shrink-0 xl:max-w-[16rem]"
+      className="relative w-full min-w-[8rem] max-w-[12rem] xl:max-w-[15rem]"
       onFocusCapture={() => {
         if (!onSearchPage) setOpen(true);
       }}

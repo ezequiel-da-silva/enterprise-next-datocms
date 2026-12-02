@@ -38,7 +38,7 @@ flowchart LR
 | Next PDP / PLP | RSC: copy/SEO Dato + Storefront no **servidor** |
 | Dato → Shopify | `title` + `description`: EN no produto; PT/ES na Translations API |
 
-Fora de âmbito neste repo: `products/delete`, carrinho, checkout, `NEXT_PUBLIC_*` Shopify. Handle, preço, stock e imagem **não** vão do Dato para a Shopify.
+Fora de âmbito neste repo: webhook `products/delete` e checkout embarcado próprio — o checkout permanece hospedado na Shopify via `checkoutUrl`; tokens Shopify só no servidor (sem `NEXT_PUBLIC_*` de Storefront). Handle, preço, stock e imagem **não** vão do Dato para a Shopify.
 
 ## Duas superfícies Shopify (não misturar)
 
