@@ -6,6 +6,7 @@ import {
   type HeaderSearchPanelState,
 } from "@/components/patterns/header-search-listbox";
 import type { AppLocale } from "@/constants/i18n";
+import { trackSearchPanelSelect } from "@/lib/analytics/search-events";
 import type { SearchResultsPayload } from "@/lib/datocms/search-hit";
 import { buildSearchPanelOptions, moveActiveIndex } from "@/lib/datocms/search-panel-options";
 import { isSearchResultsPath, normalizeSearchQuery } from "@/lib/datocms/search-query";
@@ -57,6 +58,11 @@ type HeaderSearchProps = {
   query?: string;
   placeholder?: string | null;
   submitLabel?: string | null;
+  /**
+   * `header` (default): lg+ chrome field with scrim, ⌘K and width expansion.
+   * `drawer`: mobile menu field — in-flow panel, no scrim, no global shortcut.
+   */
+  variant?: "header" | "drawer";
 };
 
 function syncSearchScrimTop() {
@@ -73,7 +79,15 @@ function syncSearchScrimTop() {
  * On the search results route, preview/scrim stay closed — header only edits `q` + submit.
  * Mobile uses the drawer `HeaderSearchForm` (`searchBlock`) instead.
  */
-export function HeaderSearch({ action, locale, query, placeholder, submitLabel }: HeaderSearchProps) {
+export function HeaderSearch({
+  action,
+  locale,
+  query,
+  placeholder,
+  submitLabel,
+  variant = "header",
+}: HeaderSearchProps) {
+  const drawer = variant === "drawer";
   const listboxId = useId();
   const inputId = useId();
   const router = useRouter();
@@ -110,6 +124,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
   const showPanel = open && !onSearchPage;
 
   useEffect(() => {
+    if (drawer) return;
     if (!showPanel) {
       document.documentElement.style.removeProperty(SCRIM_TOP_VAR);
       return;
@@ -127,7 +142,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
       window.removeEventListener("scroll", syncSearchScrimTop);
       document.documentElement.style.removeProperty(SCRIM_TOP_VAR);
     };
-  }, [showPanel]);
+  }, [showPanel, drawer]);
 
   useEffect(() => {
     if (!showPanel) return;
@@ -149,6 +164,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
   }, [showPanel, close]);
 
   useEffect(() => {
+    if (drawer) return;
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (!(e.key === "k" || e.key === "K")) return;
       if (!(e.metaKey || e.ctrlKey)) return;
@@ -157,13 +173,15 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [focusInput]);
+  }, [focusInput, drawer]);
 
   const normalizedLive = normalizeSearchQuery(liveQuery);
+  /** Results preview needs 2+ chars; an empty query loads the idle (popular products) payload. */
   const previewReady = showPanel && normalizedLive.length >= 2;
+  const fetchReady = showPanel && (normalizedLive.length === 0 || normalizedLive.length >= 2);
 
   useEffect(() => {
-    if (!previewReady) return;
+    if (!fetchReady) return;
 
     const q = normalizedLive;
     const key = cacheKey(locale, q);
@@ -197,21 +215,25 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
             setFailedQuery(q);
           });
       },
-      cached ? 0 : DEBOUNCE_MS,
+      cached || q === "" ? 0 : DEBOUNCE_MS,
     );
 
     return () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [previewReady, normalizedLive, locale]);
+  }, [fetchReady, normalizedLive, locale]);
 
   let panelState: HeaderSearchPanelState = "ready";
-  if (normalizedLive.length < 2) panelState = "hint";
+  if (normalizedLive.length === 0) {
+    // Idle: popular products once loaded; the plain hint while loading or if the request failed.
+    panelState = settled?.q === "" && failedQuery !== "" ? "idle" : "hint";
+  } else if (normalizedLive.length < 2) panelState = "hint";
   else if (failedQuery === normalizedLive) panelState = "error";
   else if (settled?.q !== normalizedLive) panelState = "loading";
 
-  const payload = panelState === "ready" ? settled?.payload : undefined;
+  const payload =
+    panelState === "ready" || panelState === "idle" ? settled?.payload : undefined;
   const hits = payload?.hits ?? [];
 
   const seeAllHref = previewReady
@@ -250,10 +272,19 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
         const option = safeActiveIndex >= 0 ? options[safeActiveIndex] : undefined;
         if (!option) return; // regular form submit → results page
         event.preventDefault();
+        trackSearchPanelSelect(option);
         close();
         router.push(option.href);
         return;
       }
+      case "Escape":
+        if (!showPanel) return; // popup already closed: native clear / drawer Escape proceed
+        // First Escape only dismisses the suggestions: keep the text (type="search" would clear
+        // it natively, which reopens the idle panel) and, in the drawer, keep the drawer open.
+        event.preventDefault();
+        if (drawer) event.stopPropagation();
+        close();
+        return;
       case "Tab":
         // Close without preventDefault: focus must move naturally (no focus trap).
         close();
@@ -268,7 +299,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
   }
 
   const scrim =
-    showPanel && typeof document !== "undefined"
+    showPanel && !drawer && typeof document !== "undefined"
       ? createPortal(
           <div
             aria-hidden
@@ -284,7 +315,11 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
   return (
     <div
       ref={rootRef}
-      className="relative w-full min-w-[8rem] max-w-[12rem] transition-[max-width] duration-200 ease-out focus-within:max-w-[18rem] motion-reduce:transition-none xl:max-w-[15rem] xl:focus-within:max-w-[20rem]"
+      className={
+        drawer
+          ? "relative w-full min-w-0"
+          : "relative w-full min-w-[8rem] max-w-[12rem] transition-[max-width] duration-200 ease-out focus-within:max-w-[18rem] motion-reduce:transition-none xl:max-w-[15rem] xl:focus-within:max-w-[20rem]"
+      }
       onFocusCapture={(event) => {
         if (!onSearchPage && event.target instanceof HTMLInputElement) setOpen(true);
       }}
@@ -313,6 +348,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
         controlsId={listboxId}
         activeDescendantId={activeDescendantId}
         onInputKeyDown={handleInputKeyDown}
+        shortcutHint={!drawer}
       />
 
       {scrim}
@@ -320,8 +356,12 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
       {showPanel ? (
         <div
           ref={panelRef}
-          data-ui-section="GlobalHeaderSearch"
-          className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,28rem)] w-[min(100vw-2rem,28rem)] overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg xl:w-[min(100vw-2rem,32rem)]"
+          data-ui-section={drawer ? "MobileMenuSearch" : "GlobalHeaderSearch"}
+          className={
+            drawer
+              ? "mt-3 max-h-[60dvh] w-full overflow-y-auto rounded-md border border-border bg-background px-3 py-3"
+              : "absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,28rem)] w-[min(100vw-2rem,28rem)] overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg xl:w-[min(100vw-2rem,32rem)]"
+          }
         >
           <HeaderSearchPanelBody
             locale={locale}
@@ -334,6 +374,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
             hasHits={hits.length > 0}
             onActivate={setActiveIndex}
             onNavigate={close}
+            onSelectOption={trackSearchPanelSelect}
           />
         </div>
       ) : null}

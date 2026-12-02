@@ -99,6 +99,21 @@ export function trackSelectItem(payload: SelectItemPayload): void {
   });
 }
 
+export type SearchPayload = {
+  search_term: string;
+  results_count: number;
+};
+
+/** GA4 recommended `search` (+ `results_count`; 0 = zero-result analytics). No-op without gtag. */
+export function trackSearch(payload: SearchPayload): void {
+  const term = payload.search_term.trim();
+  if (!term) return;
+  gtagSafe("event", "search", {
+    search_term: term,
+    results_count: Math.max(0, Math.trunc(payload.results_count)),
+  });
+}
+
 /** GA4 `select_content` — generic CMS / CTA click (hero primary only for now). */
 export function trackSelectContent(payload: SelectContentPayload): void {
   gtagSafe("event", "select_content", {

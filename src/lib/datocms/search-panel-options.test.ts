@@ -21,16 +21,16 @@ describe("buildSearchPanelOptions", () => {
     expect(options.at(-1)?.href).toBe("/en/search?q=x");
   });
 
-  it("caps products at 4 and content at 3", () => {
+  it("caps products at 4 and content at 4", () => {
     const options = buildSearchPanelOptions({
       hits: [
         ...["a", "b", "c", "d", "e"].map(product),
-        ...["p1", "p2", "p3", "p4"].map(page),
+        ...["p1", "p2", "p3", "p4", "p5"].map(page),
       ],
       seeAllHref: "/s",
     });
     expect(options.filter((o) => o.kind === "product")).toHaveLength(4);
-    expect(options.filter((o) => o.kind === "content")).toHaveLength(3);
+    expect(options.filter((o) => o.kind === "content")).toHaveLength(4);
   });
 
   it("uses recovery products then the catalog link when there are no hits", () => {

@@ -4,7 +4,6 @@ import { CartHeaderButton } from "@/components/patterns/cart-header-button";
 import { WishlistHeaderButton } from "@/components/patterns/wishlist-header-button";
 import { HeaderNav } from "@/components/patterns/header-nav";
 import { HeaderSearch } from "@/components/patterns/header-search";
-import { HeaderSearchForm } from "@/components/patterns/header-search-form";
 import { LocaleSwitcher } from "@/components/patterns/locale-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { isNavigationMegaMenu, type NavigationData } from "@/infra/datocms/types-navigation";
@@ -82,15 +81,14 @@ export function GlobalHeader({
     />
   ) : null;
   const searchBlock: ReactNode = showSearch ? (
-    <HeaderSearchForm
+    <HeaderSearch
       key="header-search-block"
+      variant="drawer"
       action={searchPath}
       locale={locale}
       query={searchQuery}
       placeholder={data?.headerSearchPlaceholder}
       submitLabel={data?.headerSearchSubmitLabel}
-      variant="block"
-      inputId="header-search-query-menu"
     />
   ) : null;
   const localeSwitcher: ReactNode = (

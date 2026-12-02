@@ -1,7 +1,8 @@
 import type { SearchHit, SearchRecovery } from "@/lib/datocms/search-hit";
 
 export const PANEL_PRODUCT_LIMIT = 4;
-export const PANEL_CONTENT_LIMIT = 3;
+/** 1 collection + 3 editorial hits (see `hybrid-search.ts`). */
+export const PANEL_CONTENT_LIMIT = 4;
 
 export type SearchPanelOptionKind = "product" | "content" | "see-all" | "recovery-product" | "browse";
 

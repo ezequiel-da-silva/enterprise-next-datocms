@@ -1,6 +1,7 @@
 import { DEFAULT_APP_LOCALE, toDatoSiteLocale, type AppLocale } from "@/constants/i18n";
 import { datocmsFetch } from "@/infra/datocms/client";
 import { SEARCH_CATALOG, SEARCH_LEGAL_PAGES, SEARCH_SITE } from "@/infra/datocms/queries";
+import { buildSearchRecovery } from "@/infra/datocms/search-recovery";
 import { catalogProductsToHits, searchStorefrontProducts } from "@/infra/shopify/catalog-search";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { collectionPagePath } from "@/lib/datocms/collection-page-path";
@@ -142,6 +143,31 @@ export async function searchEditorialSite(
 }
 
 /**
+ * Dato catalog collections matching `q` (header preview shows at most one).
+ * Failures degrade to `[]` — collections are a bonus, never a reason to fail the preview.
+ */
+export async function searchCollectionHits(
+  query: string,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
+): Promise<SearchHit[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+
+  const result = await datocmsFetch<{ products: CatalogSearchRow[]; collections: CatalogSearchRow[] }>({
+    query: SEARCH_CATALOG,
+    variables: { q, locale: toDatoSiteLocale(locale) },
+    tags: [SEARCH_TAG],
+    revalidate: 120,
+  });
+  if ("errors" in result) return [];
+
+  return mergeHits(
+    { pages: [], posts: [], authors: [], collections: result.data.collections },
+    locale,
+  );
+}
+
+/**
  * Full search results page: live Storefront products + Dato editorial + Dato collections.
  * Shopify failure degrades to editorial/collections only (never throws).
  */
@@ -200,6 +226,10 @@ export async function searchSite(
       hits: [],
       error: editorialPayload.error || "Search unavailable",
     };
+  }
+
+  if (hits.length === 0) {
+    return { hits, recovery: await buildSearchRecovery(locale) };
   }
 
   return { hits };

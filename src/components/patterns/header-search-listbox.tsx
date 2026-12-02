@@ -1,3 +1,4 @@
+import { HighlightedText } from "@/components/atoms/highlighted-text";
 import type { AppLocale } from "@/constants/i18n";
 import { cn } from "@/lib/cn";
 import type { SearchHit } from "@/lib/datocms/search-hit";
@@ -67,7 +68,8 @@ const COPY: Record<AppLocale, PanelCopy> = {
   },
 };
 
-export type HeaderSearchPanelState = "hint" | "loading" | "error" | "ready";
+/** `idle` = empty query showing popular products; `ready` = results (or zero-result recovery). */
+export type HeaderSearchPanelState = "hint" | "idle" | "loading" | "error" | "ready";
 
 type HeaderSearchPanelBodyProps = {
   locale: AppLocale;
@@ -80,6 +82,8 @@ type HeaderSearchPanelBodyProps = {
   hasHits: boolean;
   onActivate: (index: number) => void;
   onNavigate: () => void;
+  /** Fired on pointer/keyboard activation of an option link (analytics). */
+  onSelectOption?: (option: SearchPanelOption, index: number) => void;
 };
 
 const OPTION_BASE =
@@ -88,7 +92,15 @@ const OPTION_BASE =
 const GROUP_HEADING =
   "px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
-function ProductOptionContent({ locale, hit }: { locale: AppLocale; hit: SearchHit }) {
+function ProductOptionContent({
+  locale,
+  hit,
+  highlight,
+}: {
+  locale: AppLocale;
+  hit: SearchHit;
+  highlight: string;
+}) {
   const product = hit.product;
   if (!product) return <span>{hit.title}</span>;
   const price = product.priceRange.minVariantPrice;
@@ -110,7 +122,9 @@ function ProductOptionContent({ locale, hit }: { locale: AppLocale; hit: SearchH
         ) : null}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 block font-medium">{product.title}</span>
+        <span className="line-clamp-2 block font-medium">
+          <HighlightedText text={product.title} query={highlight} />
+        </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm">
           <span className="font-semibold">
             {formatStorefrontMoney(locale, price.amount, price.currencyCode)}
@@ -147,8 +161,11 @@ export function HeaderSearchPanelBody({
   hasHits,
   onActivate,
   onNavigate,
+  onSelectOption,
 }: HeaderSearchPanelBodyProps) {
   const copy = COPY[locale];
+  // Zero-result recovery / idle products are not matches of the query: no highlight there.
+  const highlight = state === "ready" && hasHits ? query : "";
 
   if (state === "hint") {
     return <p className="text-sm text-muted-foreground">{copy.hint}</p>;
@@ -197,7 +214,10 @@ export function HeaderSearchPanelBody({
       "data-active": active ? "true" : undefined,
       tabIndex: -1,
       href: option.href,
-      onClick: onNavigate,
+      onClick: () => {
+        onSelectOption?.(option, index);
+        onNavigate();
+      },
       onMouseMove: () => {
         if (!active) onActivate(index);
       },
@@ -206,7 +226,7 @@ export function HeaderSearchPanelBody({
     if ((option.kind === "product" || option.kind === "recovery-product") && option.hit) {
       return (
         <Link key={common.id} {...common} className={OPTION_BASE}>
-          <ProductOptionContent locale={locale} hit={option.hit} />
+          <ProductOptionContent locale={locale} hit={option.hit} highlight={highlight} />
         </Link>
       );
     }
@@ -214,7 +234,9 @@ export function HeaderSearchPanelBody({
     if (option.kind === "content" && option.hit) {
       return (
         <Link key={common.id} {...common} className={cn(OPTION_BASE, "flex flex-wrap items-baseline gap-2")}>
-          <span className="font-medium">{option.hit.title}</span>
+          <span className="font-medium">
+            <HighlightedText text={option.hit.title} query={highlight} />
+          </span>
           <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
             {copy.kind[option.hit.kind] ?? option.hit.kind}
           </span>
@@ -247,7 +269,7 @@ export function HeaderSearchPanelBody({
 
   return (
     <div className="space-y-3">
-      {!hasHits ? (
+      {state === "ready" && !hasHits ? (
         <p className="text-sm" role="status">
           {copy.noResults.replaceAll("{query}", query)}
         </p>

@@ -56,7 +56,10 @@ export function CatalogProductMedia({
           "relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-xl bg-muted/30",
           soldOut && "opacity-75",
         )}
-      />
+      >
+        {/* Keeps the card's image link named when the product has no featured image. */}
+        <span className="sr-only">{title}</span>
+      </div>
     );
   }
 

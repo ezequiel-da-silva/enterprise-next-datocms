@@ -37,6 +37,21 @@ describe("buildPreviewSearchPayload", () => {
     expect(payload.error).toBeUndefined();
   });
 
+  it("places at most one collection between products and editorial", () => {
+    const collection = (id: string): SearchHit => ({
+      id,
+      title: id,
+      href: `/en/collections/${id}`,
+      kind: "collection",
+    });
+    const payload = buildPreviewSearchPayload({
+      products: [product("a")],
+      collections: [collection("c1"), collection("c2")],
+      editorial: [page("p1"), collection("c3")],
+    });
+    expect(payload.hits.map((h) => h.id)).toEqual(["a", "c1", "p1"]);
+  });
+
   it("keeps editorial when Shopify fails", () => {
     const payload = buildPreviewSearchPayload({
       products: [],

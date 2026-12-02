@@ -2,7 +2,7 @@
 
 import type { AppLocale } from "@/constants/i18n";
 import { cn } from "@/lib/cn";
-import type { ChangeEvent, KeyboardEvent, MouseEvent } from "react";
+import { useSyncExternalStore, type ChangeEvent, type KeyboardEvent, type MouseEvent } from "react";
 
 const FALLBACK_PLACEHOLDER: Record<AppLocale, string> = {
   en: "Search products, pages or articles…",
@@ -55,7 +55,14 @@ type HeaderSearchFormProps = {
   activeDescendantId?: string;
   /** Combobox keyboard handling (ArrowUp/Down, Enter, Escape, Tab). */
   onInputKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  /** Decorative ⌘K / Ctrl K badge inside the empty, unfocused field (xl+ only). */
+  shortcutHint?: boolean;
 };
+
+const subscribeNoop = () => () => {};
+function readShortcutLabel(): string {
+  return /Mac|iPhone|iPad/i.test(navigator.platform) ? "⌘K" : "Ctrl K";
+}
 
 /**
  * Busca do chrome: input + lupa como submit (Parkinson — sem botão “Search” duplicado
@@ -78,8 +85,11 @@ export function HeaderSearchForm({
   controlsId,
   activeDescendantId,
   onInputKeyDown,
+  shortcutHint = false,
 }: HeaderSearchFormProps) {
   const block = variant === "block";
+  // Server snapshot is "" → no hydration mismatch; the badge appears after mount.
+  const shortcutLabel = useSyncExternalStore(subscribeNoop, readShortcutLabel, () => "");
   const submit = submitLabel?.trim() || FALLBACK_SUBMIT[locale];
   const controlled = typeof onQueryChange === "function";
   const currentValue = controlled ? (value ?? "") : query;
@@ -150,10 +160,18 @@ export function HeaderSearchForm({
             : {})}
           className={cn(
             "w-full min-w-0 rounded-full border border-border bg-background py-2 pl-12 text-sm text-foreground shadow-sm transition placeholder:truncate placeholder:text-muted-foreground hover:border-foreground/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-search-cancel-button]:hidden",
-            showClear ? "pr-11" : "pr-4",
-            "min-h-12",
+            showClear ? "pr-11" : shortcutHint ? "pr-4 xl:pr-20" : "pr-4",
+            "peer min-h-12",
           )}
         />
+        {shortcutHint && shortcutLabel ? (
+          <kbd
+            aria-hidden
+            className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground transition-opacity xl:peer-placeholder-shown:block peer-focus:opacity-0"
+          >
+            {shortcutLabel}
+          </kbd>
+        ) : null}
         {showClear ? (
           <button
             type="button"
