@@ -1,39 +1,54 @@
 "use client";
 
 import { HeaderSearchForm } from "@/components/patterns/header-search-form";
-import { SearchResults } from "@/components/patterns/search-results";
+import {
+  HeaderSearchPanelBody,
+  type HeaderSearchPanelState,
+} from "@/components/patterns/header-search-listbox";
 import type { AppLocale } from "@/constants/i18n";
-import type { SearchHit, SearchResultsPayload } from "@/lib/datocms/search-hit";
-import { isSearchResultsPath } from "@/lib/datocms/search-query";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import type { SearchResultsPayload } from "@/lib/datocms/search-hit";
+import { buildSearchPanelOptions, moveActiveIndex } from "@/lib/datocms/search-panel-options";
+import { isSearchResultsPath, normalizeSearchQuery } from "@/lib/datocms/search-query";
+import { usePathname, useRouter } from "next/navigation";
+import type { FocusEvent, KeyboardEvent } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-const VIEW_ALL: Record<AppLocale, string> = {
-  en: "View all results",
-  pt: "Ver todos os resultados",
-  es: "Ver todos los resultados",
-};
-
-const PREVIEW_REGION: Record<AppLocale, string> = {
-  en: "Search suggestions",
-  pt: "Sugestões de busca",
-  es: "Sugerencias de búsqueda",
-};
-
-const PREVIEW_HINT: Record<AppLocale, string> = {
-  en: "Type at least 2 characters to preview products and articles.",
-  pt: "Escreva pelo menos 2 caracteres para pré-visualizar produtos e artigos.",
-  es: "Escribe al menos 2 caracteres para previsualizar productos y artículos.",
-};
-
 const SCRIM_TOP_VAR = "--site-search-scrim-top";
+const DEBOUNCE_MS = 250;
+
+/** In-memory preview cache (per tab): same locale+query within 15s skips the network. */
+const CACHE_TTL_MS = 15_000;
+const CACHE_MAX_ENTRIES = 50;
+const previewCache = new Map<string, { at: number; payload: SearchResultsPayload }>();
+
+function cacheKey(locale: AppLocale, q: string): string {
+  return `${locale}|${q.toLowerCase()}`;
+}
+
+function readPreviewCache(key: string): SearchResultsPayload | null {
+  const entry = previewCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.at > CACHE_TTL_MS) {
+    previewCache.delete(key);
+    return null;
+  }
+  return entry.payload;
+}
+
+function writePreviewCache(key: string, payload: SearchResultsPayload) {
+  previewCache.delete(key);
+  previewCache.set(key, { at: Date.now(), payload });
+  while (previewCache.size > CACHE_MAX_ENTRIES) {
+    const oldest = previewCache.keys().next().value;
+    if (oldest === undefined) break;
+    previewCache.delete(oldest);
+  }
+}
 
 type SettledPreview = {
   q: string;
-  hits: SearchHit[];
-  error?: string;
+  payload: SearchResultsPayload;
 };
 
 type HeaderSearchProps = {
@@ -52,21 +67,25 @@ function syncSearchScrimTop() {
 }
 
 /**
- * Desktop chrome search: always-visible compact field (Jakob) with live preview strip.
- * Keyboard: ⌘K / Ctrl K focuses the input; Escape closes the preview.
+ * Desktop chrome search (lg+): WAI-ARIA combobox (`role="combobox"` + `listbox`) with live preview.
+ * Keyboard: ⌘K / Ctrl K focuses the input; ArrowUp/Down move the active option
+ * (`aria-activedescendant`), Enter opens it, Escape closes, Tab closes without trapping focus.
  * On the search results route, preview/scrim stay closed — header only edits `q` + submit.
- * Mobile uses the drawer `HeaderSearchForm` (`searchBlock`) instead — this component is lg+.
+ * Mobile uses the drawer `HeaderSearchForm` (`searchBlock`) instead.
  */
 export function HeaderSearch({ action, locale, query, placeholder, submitLabel }: HeaderSearchProps) {
-  const panelId = useId();
+  const listboxId = useId();
   const inputId = useId();
+  const router = useRouter();
   const pathname = usePathname() ?? `/${locale}`;
   const onSearchPage = isSearchResultsPath(pathname, action);
   const propQuery = query?.trim() ?? "";
   const [open, setOpen] = useState(false);
   const [liveQuery, setLiveQuery] = useState(propQuery);
   const [syncedPropQuery, setSyncedPropQuery] = useState(propQuery);
-  const [settled, setSettled] = useState<SettledPreview>({ q: "", hits: [] });
+  const [settled, setSettled] = useState<SettledPreview | null>(null);
+  const [failedQuery, setFailedQuery] = useState<string | null>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -78,6 +97,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
 
   const close = useCallback(() => {
     setOpen(false);
+    setActiveIndex(-1);
   }, []);
 
   const focusInput = useCallback(() => {
@@ -111,7 +131,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
 
   useEffect(() => {
     if (!showPanel) return;
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -129,7 +149,7 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
   }, [showPanel, close]);
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (!(e.key === "k" || e.key === "K")) return;
       if (!(e.metaKey || e.ctrlKey)) return;
       e.preventDefault();
@@ -139,44 +159,113 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [focusInput]);
 
-  const trimmedLive = liveQuery.trim();
-  const previewReady = showPanel && trimmedLive.length >= 2;
+  const normalizedLive = normalizeSearchQuery(liveQuery);
+  const previewReady = showPanel && normalizedLive.length >= 2;
 
   useEffect(() => {
     if (!previewReady) return;
 
-    let cancelled = false;
-    const q = trimmedLive;
-    const timer = window.setTimeout(() => {
-      const params = new URLSearchParams({ locale, q });
-      void fetch(`/api/search?${params.toString()}`)
-        .then(async (res) => {
-          if (!res.ok) throw new Error("search failed");
-          return (await res.json()) as SearchResultsPayload;
-        })
-        .then((payload) => {
-          if (cancelled) return;
-          setSettled({ q, hits: payload.hits ?? [], error: payload.error });
-        })
-        .catch(() => {
-          if (cancelled) return;
-          setSettled({ q, hits: [], error: "unavailable" });
-        });
-    }, 250);
+    const q = normalizedLive;
+    const key = cacheKey(locale, q);
+    const controller = new AbortController();
+    const cached = readPreviewCache(key);
+
+    const timer = window.setTimeout(
+      () => {
+        if (cached) {
+          setFailedQuery(null);
+          setSettled({ q, payload: cached });
+          return;
+        }
+        const params = new URLSearchParams({ locale, q });
+        void fetch(`/api/search?${params.toString()}`, { signal: controller.signal })
+          .then(async (res) => {
+            if (!res.ok) throw new Error("search failed");
+            return (await res.json()) as SearchResultsPayload;
+          })
+          .then((payload) => {
+            if (payload.error) {
+              setFailedQuery(q);
+              return;
+            }
+            writePreviewCache(key, payload);
+            setFailedQuery(null);
+            setSettled({ q, payload });
+          })
+          .catch((error: unknown) => {
+            if (error instanceof DOMException && error.name === "AbortError") return;
+            setFailedQuery(q);
+          });
+      },
+      cached ? 0 : DEBOUNCE_MS,
+    );
 
     return () => {
-      cancelled = true;
+      controller.abort();
       window.clearTimeout(timer);
     };
-  }, [previewReady, trimmedLive, locale]);
+  }, [previewReady, normalizedLive, locale]);
 
-  const showPreviewLoading = previewReady && settled.q !== trimmedLive;
-  const previewHits = previewReady && settled.q === trimmedLive ? settled.hits : [];
-  const previewErr = previewReady && settled.q === trimmedLive ? settled.error : undefined;
+  let panelState: HeaderSearchPanelState = "ready";
+  if (normalizedLive.length < 2) panelState = "hint";
+  else if (failedQuery === normalizedLive) panelState = "error";
+  else if (settled?.q !== normalizedLive) panelState = "loading";
+
+  const payload = panelState === "ready" ? settled?.payload : undefined;
+  const hits = payload?.hits ?? [];
 
   const seeAllHref = previewReady
-    ? `${action}${action.includes("?") ? "&" : "?"}q=${encodeURIComponent(trimmedLive)}`
+    ? `${action}${action.includes("?") ? "&" : "?"}q=${encodeURIComponent(normalizedLive)}`
     : action;
+
+  const options = payload
+    ? buildSearchPanelOptions({ hits, recovery: payload.recovery, seeAllHref })
+    : [];
+  const popupOpen = showPanel && options.length > 0;
+  const safeActiveIndex = popupOpen && activeIndex < options.length ? activeIndex : -1;
+  const optionIdPrefix = `${listboxId}-opt`;
+  const activeDescendantId = safeActiveIndex >= 0 ? `${optionIdPrefix}-${safeActiveIndex}` : undefined;
+
+  useEffect(() => {
+    if (!activeDescendantId) return;
+    document.getElementById(activeDescendantId)?.scrollIntoView({ block: "nearest" });
+  }, [activeDescendantId]);
+
+  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp": {
+        if (onSearchPage) return;
+        if (!showPanel) {
+          setOpen(true);
+          return;
+        }
+        if (options.length === 0) return;
+        event.preventDefault();
+        setActiveIndex(moveActiveIndex(safeActiveIndex, event.key === "ArrowDown" ? 1 : -1, options.length));
+        return;
+      }
+      case "Enter": {
+        const option = safeActiveIndex >= 0 ? options[safeActiveIndex] : undefined;
+        if (!option) return; // regular form submit → results page
+        event.preventDefault();
+        close();
+        router.push(option.href);
+        return;
+      }
+      case "Tab":
+        // Close without preventDefault: focus must move naturally (no focus trap).
+        close();
+        return;
+      default:
+    }
+  }
+
+  function handleRootBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (next instanceof Node && !event.currentTarget.contains(next)) close();
+  }
 
   const scrim =
     showPanel && typeof document !== "undefined"
@@ -195,10 +284,11 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
   return (
     <div
       ref={rootRef}
-      className="relative w-full min-w-[8rem] max-w-[12rem] xl:max-w-[15rem]"
-      onFocusCapture={() => {
-        if (!onSearchPage) setOpen(true);
+      className="relative w-full min-w-[8rem] max-w-[12rem] transition-[max-width] duration-200 ease-out focus-within:max-w-[18rem] motion-reduce:transition-none xl:max-w-[15rem] xl:focus-within:max-w-[20rem]"
+      onFocusCapture={(event) => {
+        if (!onSearchPage && event.target instanceof HTMLInputElement) setOpen(true);
       }}
+      onBlur={handleRootBlur}
     >
       <HeaderSearchForm
         action={action}
@@ -208,16 +298,21 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
         value={liveQuery}
         onQueryChange={(value) => {
           setLiveQuery(value);
+          setActiveIndex(-1);
           if (!onSearchPage) setOpen(true);
         }}
         onClear={() => {
           setLiveQuery("");
+          setActiveIndex(-1);
           if (!onSearchPage) setOpen(true);
         }}
         onSubmit={close}
         inputId={inputId}
-        expanded={showPanel}
-        controlsId={panelId}
+        combobox={!onSearchPage}
+        expanded={popupOpen}
+        controlsId={listboxId}
+        activeDescendantId={activeDescendantId}
+        onInputKeyDown={handleInputKeyDown}
       />
 
       {scrim}
@@ -225,41 +320,21 @@ export function HeaderSearch({ action, locale, query, placeholder, submitLabel }
       {showPanel ? (
         <div
           ref={panelRef}
-          id={panelId}
-          role="region"
-          aria-label={PREVIEW_REGION[locale]}
           data-ui-section="GlobalHeaderSearch"
-          className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,28rem)] w-[min(100vw-2rem,28rem)] space-y-3 overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg xl:w-[min(100vw-2rem,32rem)]"
+          className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,28rem)] w-[min(100vw-2rem,28rem)] overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg xl:w-[min(100vw-2rem,32rem)]"
         >
-          {trimmedLive.length < 2 ? (
-            <p className="text-sm text-muted-foreground">{PREVIEW_HINT[locale]}</p>
-          ) : showPreviewLoading ? (
-            <p className="text-sm text-muted-foreground" aria-busy="true">
-              …
-            </p>
-          ) : (
-            <>
-              <SearchResults
-                query={trimmedLive}
-                hits={previewHits}
-                locale={locale}
-                error={previewErr}
-                compact
-                onNavigate={close}
-              />
-              {previewHits.length > 0 ? (
-                <p className="pb-1">
-                  <Link
-                    href={seeAllHref}
-                    className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-                    onClick={() => close()}
-                  >
-                    {VIEW_ALL[locale]}
-                  </Link>
-                </p>
-              ) : null}
-            </>
-          )}
+          <HeaderSearchPanelBody
+            locale={locale}
+            state={panelState}
+            query={normalizedLive}
+            listboxId={listboxId}
+            optionIdPrefix={optionIdPrefix}
+            options={options}
+            activeIndex={safeActiveIndex}
+            hasHits={hits.length > 0}
+            onActivate={setActiveIndex}
+            onNavigate={close}
+          />
         </div>
       ) : null}
     </div>

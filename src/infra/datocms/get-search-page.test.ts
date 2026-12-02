@@ -38,10 +38,10 @@ describe("isSearchPageAliasSlug", () => {
 });
 
 describe("readSearchQuery", () => {
-  it("trims and rejects oversized or multiline values", () => {
+  it("trims, truncates oversized values and flattens multiline ones", () => {
     expect(readSearchQuery("  next  ")).toBe("next");
-    expect(readSearchQuery("a".repeat(201))).toBe("");
-    expect(readSearchQuery("foo\nbar")).toBe("");
+    expect(readSearchQuery("a".repeat(201))).toHaveLength(120);
+    expect(readSearchQuery("foo\nbar")).toBe("foo bar");
   });
 });
 

@@ -117,7 +117,7 @@ export async function searchEditorialSite(
   const result = await datocmsFetch<SearchSiteData>({
     query: SEARCH_SITE,
     variables: { q, locale: toDatoSiteLocale(locale) },
-    tags: [SEARCH_TAG, `search:${q.toLowerCase()}`],
+    tags: [SEARCH_TAG],
     revalidate: 120,
   });
 
@@ -130,7 +130,7 @@ export async function searchEditorialSite(
   }>({
     query: SEARCH_LEGAL_PAGES,
     variables: { q, locale: toDatoSiteLocale(locale) },
-    tags: [SEARCH_TAG, `search:${q.toLowerCase()}`],
+    tags: [SEARCH_TAG],
     revalidate: 120,
   });
 
@@ -160,7 +160,7 @@ export async function searchSite(
     datocmsFetch<{ products: CatalogSearchRow[]; collections: CatalogSearchRow[] }>({
       query: SEARCH_CATALOG,
       variables: { q, locale: toDatoSiteLocale(locale) },
-      tags: [SEARCH_TAG, `search:${q.toLowerCase()}`],
+      tags: [SEARCH_TAG],
       revalidate: 120,
     }),
   ]);
@@ -205,6 +205,6 @@ export async function searchSite(
   return { hits };
 }
 
-export function searchRevalidateTags(query: string): string[] {
-  return [SEARCH_TAG, `search:${query.trim().toLowerCase()}`];
+export function searchRevalidateTags(): string[] {
+  return [SEARCH_TAG];
 }

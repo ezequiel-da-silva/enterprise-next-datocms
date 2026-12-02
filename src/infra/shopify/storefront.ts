@@ -484,6 +484,16 @@ const PRODUCTS_QUERY = /* GraphQL */ `
   }
 `;
 
+const BEST_SELLERS_QUERY = /* GraphQL */ `
+  query StorefrontBestSellers($country: CountryCode!, $first: Int!) @inContext(country: $country) {
+    products(first: $first, sortKey: BEST_SELLING) {
+      nodes {
+        ${COLLECTION_PRODUCT_FIELDS}
+      }
+    }
+  }
+`;
+
 function mapCollectionProduct(value: unknown): StorefrontCollectionProduct | null {
   const record = asRecord(value);
   if (!record) return null;
@@ -672,6 +682,42 @@ export async function getStorefrontProducts(locale: AppLocale): Promise<Storefro
     return nodes
       .map(mapCollectionProduct)
       .filter((product): product is StorefrontCollectionProduct => product !== null);
+  } catch {
+    return [];
+  }
+}
+
+/** Top sellers (Storefront `BEST_SELLING`) for zero-result recovery. Failures → `[]`. */
+export async function getStorefrontBestSellers(
+  locale: AppLocale,
+  first = 3,
+): Promise<StorefrontCollectionProduct[]> {
+  const shop = shopDomain();
+  const token = readEnv("SHOPIFY_STOREFRONT_ACCESS_TOKEN");
+  if (!shop || !token) return [];
+
+  const url = `https://${shop}/api/${STOREFRONT_API_VERSION}/graphql.json`;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...storefrontAuthHeaders(token),
+      },
+      body: JSON.stringify({
+        query: BEST_SELLERS_QUERY,
+        variables: { country: shopifyCountryFromLocale(locale), first },
+      }),
+      next: catalogCache([SHOPIFY_CATALOG_TAG]),
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data?: { products?: { nodes?: unknown } } };
+    const nodes = json.data?.products?.nodes;
+    if (!Array.isArray(nodes)) return [];
+    return nodes
+      .map(mapCollectionProduct)
+      .filter((product): product is StorefrontCollectionProduct => product !== null)
+      .slice(0, first);
   } catch {
     return [];
   }
