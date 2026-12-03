@@ -302,6 +302,12 @@ export function HeaderNav({
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? `/${locale}`;
+  const [lastPathname, setLastPathname] = useState(pathname);
+  // Route changed (link, router.push from the search combobox): close the drawer.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
   const orderedLinks = useMemo(() => prioritizeCommerceNavLinks(menuLinks), [menuLinks]);
   const close = useCallback(() => setOpen(false), []);
   const labels = mobileMenuLabels(locale);
@@ -399,7 +405,7 @@ export function HeaderNav({
                 <div
                   className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4"
                   onClick={(e) => {
-                    if (e.target instanceof HTMLAnchorElement) handleClose();
+                    if (e.target instanceof Element && e.target.closest("a[href]")) handleClose();
                   }}
                 >
                   {searchBlock ? (

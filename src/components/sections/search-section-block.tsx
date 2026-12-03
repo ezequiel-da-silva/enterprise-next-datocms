@@ -2,6 +2,7 @@ import { Container } from "@/components/atoms/container";
 import type { CatalogProductCardQuickAdd } from "@/components/patterns/catalog-product-card";
 import { SearchForm } from "@/components/patterns/search-form";
 import { SearchResults } from "@/components/patterns/search-results";
+import { SearchResultsTracker } from "@/components/patterns/search-results-tracker";
 import { SearchSkeleton } from "@/components/patterns/search-skeleton";
 import { SectionTextHeader } from "@/components/patterns/section-text-header";
 import { StructuredTextRenderer } from "@/components/patterns/structured-text-renderer";
@@ -56,15 +57,21 @@ async function SearchResultsSlot({
 }) {
   const payload: SearchResultsPayload = results ? await results : { hits: [] };
   return (
-    <SearchResults
-      query={query}
-      hits={payload.hits}
-      error={payload.error}
-      locale={locale}
-      emptyHint={emptyHint}
-      noResults={noResults}
-      quickAdd={catalogQuickAdd}
-    />
+    <>
+      <SearchResults
+        query={query}
+        hits={payload.hits}
+        error={payload.error}
+        locale={locale}
+        emptyHint={emptyHint}
+        noResults={noResults}
+        quickAdd={catalogQuickAdd}
+        recovery={payload.recovery}
+      />
+      {query.trim() && !payload.error ? (
+        <SearchResultsTracker query={query} resultsCount={payload.hits.length} />
+      ) : null}
+    </>
   );
 }
 

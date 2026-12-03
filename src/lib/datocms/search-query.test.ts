@@ -1,15 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { isSearchResultsPath, readSearchQuery, searchResultsPath } from "./search-query";
+import {
+  SEARCH_MAX_LEN,
+  isSearchResultsPath,
+  normalizeSearchQuery,
+  readSearchQuery,
+  searchResultsPath,
+} from "./search-query";
+
+describe("normalizeSearchQuery", () => {
+  it("applies NFKC", () => {
+    expect(normalizeSearchQuery("ＳＮＯＷ")).toBe("SNOW");
+    expect(normalizeSearchQuery("ﬁsh")).toBe("fish");
+  });
+
+  it("removes control characters", () => {
+    expect(normalizeSearchQuery("sn\u0000o\u0007w\u007F")).toBe("snow");
+  });
+
+  it("treats tabs and newlines as whitespace and collapses runs", () => {
+    expect(normalizeSearchQuery("  snow \t\n  board  ")).toBe("snow board");
+  });
+
+  it("caps length at SEARCH_MAX_LEN", () => {
+    expect(SEARCH_MAX_LEN).toBe(120);
+    expect(normalizeSearchQuery("a".repeat(500))).toHaveLength(SEARCH_MAX_LEN);
+  });
+
+  it("preserves SKU and spec symbols", () => {
+    const sku = "SKU-12/34 + 5% (A&B)";
+    expect(normalizeSearchQuery(sku)).toBe(sku);
+  });
+
+  it("returns empty for empty or nullish input", () => {
+    expect(normalizeSearchQuery("")).toBe("");
+    expect(normalizeSearchQuery("   ")).toBe("");
+    expect(normalizeSearchQuery(null)).toBe("");
+    expect(normalizeSearchQuery(undefined)).toBe("");
+  });
+});
 
 describe("readSearchQuery", () => {
   it("trims and accepts a short term", () => {
     expect(readSearchQuery("  snow  ")).toBe("snow");
   });
 
-  it("rejects empty, oversized, or multiline input", () => {
+  it("uses the first array value", () => {
+    expect(readSearchQuery(["snow", "board"])).toBe("snow");
+  });
+
+  it("returns empty for empty input and truncates oversized or multiline input", () => {
     expect(readSearchQuery("")).toBe("");
-    expect(readSearchQuery("a".repeat(201))).toBe("");
-    expect(readSearchQuery("a\nb")).toBe("");
+    expect(readSearchQuery("a".repeat(201))).toHaveLength(SEARCH_MAX_LEN);
+    expect(readSearchQuery("a\nb")).toBe("a b");
   });
 });
 

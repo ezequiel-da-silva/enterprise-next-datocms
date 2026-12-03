@@ -9,4 +9,11 @@ export type SearchHit = {
   product?: StorefrontCollectionProduct;
 };
 
-export type SearchResultsPayload = { hits: SearchHit[]; error?: string };
+/** Zero-result recovery: popular products + link to the main catalog. */
+export type SearchRecovery = { products: SearchHit[]; href: string };
+
+export type SearchResultsPayload = {
+  hits: SearchHit[];
+  error?: string;
+  recovery?: SearchRecovery;
+};

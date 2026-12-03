@@ -93,6 +93,32 @@ describe("predictiveSearchProducts", () => {
     await expect(predictiveSearchProducts("board", "en")).resolves.toEqual([]);
   });
 
+  it.each([
+    ["en", "US", "EN"],
+    ["pt", "BR", "PT"],
+    ["es", "ES", "ES"],
+  ] as const)("sends the %s market (%s / %s) in @inContext variables", async (locale, country, language) => {
+    process.env.SHOPIFY_STORE_DOMAIN = "example.myshopify.com";
+    process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN = "token";
+    const bodies: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (...args: unknown[]) => {
+        bodies.push(String((args[1] as RequestInit | undefined)?.body));
+        return Response.json({ data: { predictiveSearch: { products: [] } } });
+      }),
+    );
+
+    await predictiveSearchProducts("board", locale);
+
+    const body = JSON.parse(bodies[0] ?? "{}") as {
+      query: string;
+      variables: Record<string, string>;
+    };
+    expect(body.query).toContain("@inContext(country: $country, language: $language)");
+    expect(body.variables).toMatchObject({ query: "board", country, language });
+  });
+
   it("parses products from a successful predictiveSearch payload", async () => {
     process.env.SHOPIFY_STORE_DOMAIN = "example.myshopify.com";
     process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN = "token";

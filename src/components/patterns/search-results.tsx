@@ -2,9 +2,9 @@ import {
   CatalogProductCard,
   type CatalogProductCardQuickAdd,
 } from "@/components/patterns/catalog-product-card";
-import { CatalogProductRow } from "@/components/patterns/catalog-product-row";
 import type { AppLocale } from "@/constants/i18n";
-import type { SearchHit } from "@/lib/datocms/search-hit";
+import { HighlightedText } from "@/components/atoms/highlighted-text";
+import type { SearchHit, SearchRecovery } from "@/lib/datocms/search-hit";
 import Link from "next/link";
 
 const kindLabel: Record<AppLocale, Record<string, string>> = {
@@ -43,6 +43,18 @@ const FALLBACK_NO_RESULTS: Record<AppLocale, string> = {
   es: "Ningún resultado para “{query}”.",
 };
 
+const RECOVERY_HEADING: Record<AppLocale, string> = {
+  en: "Popular right now",
+  pt: "Mais vendidos agora",
+  es: "Lo más vendido ahora",
+};
+
+const RECOVERY_BROWSE: Record<AppLocale, string> = {
+  en: "Browse all products",
+  pt: "Ver todos os produtos",
+  es: "Ver todos los productos",
+};
+
 const CARD_SIZES = "(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 240px";
 
 type SearchResultsProps = {
@@ -53,10 +65,8 @@ type SearchResultsProps = {
   emptyHint?: string;
   noResults?: string;
   quickAdd?: CatalogProductCardQuickAdd | null;
-  /** Compact list for header live preview (rows, not cards). */
-  compact?: boolean;
-  /** Close preview when navigating to a hit. */
-  onNavigate?: () => void;
+  /** Zero-result recovery (popular products + catalog link). */
+  recovery?: SearchRecovery;
 };
 
 function interpolateQuery(template: string, query: string): string {
@@ -71,13 +81,12 @@ export function SearchResults({
   emptyHint,
   noResults,
   quickAdd = null,
-  compact = false,
-  onNavigate,
+  recovery,
 }: SearchResultsProps) {
   if (error) {
     return (
       <p className="type-body" role="status">
-        {FALLBACK_ERROR[locale]}: {error}
+        {FALLBACK_ERROR[locale]}
       </p>
     );
   }
@@ -87,76 +96,90 @@ export function SearchResults({
   }
 
   if (hits.length === 0) {
+    const popular = recovery?.products.filter((hit) => hit.product) ?? [];
     return (
-      <p className="type-body">
-        {interpolateQuery(noResults || FALLBACK_NO_RESULTS[locale], query)}
-      </p>
+      <div className="space-y-6">
+        <p className="type-body" role="status">
+          {interpolateQuery(noResults || FALLBACK_NO_RESULTS[locale], query)}
+        </p>
+        {recovery ? (
+          <section
+            aria-label={RECOVERY_HEADING[locale]}
+            data-ui-section="SearchRecovery"
+            className="space-y-3"
+          >
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {RECOVERY_HEADING[locale]}
+            </h2>
+            {popular.length > 0 ? (
+              <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3">
+                {popular.map((hit) =>
+                  hit.product ? (
+                    <li key={`${hit.kind}-${hit.id}`} className="min-w-0">
+                      <CatalogProductCard
+                        locale={locale}
+                        product={hit.product}
+                        sizes={CARD_SIZES}
+                        quickAdd={quickAdd}
+                      />
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            ) : null}
+            <p>
+              <Link
+                href={recovery.href}
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {RECOVERY_BROWSE[locale]}
+              </Link>
+            </p>
+          </section>
+        ) : null}
+      </div>
     );
   }
 
   const labels = kindLabel[locale];
   const products = hits.filter((hit) => hit.kind === "product" && hit.product);
   const content = hits.filter((hit) => hit.kind !== "product" || !hit.product);
-  const productLimit = compact ? 4 : products.length;
-  const contentLimit = compact ? 3 : content.length;
-  const shownProducts = products.slice(0, productLimit);
-  const shownContent = content.slice(0, contentLimit);
 
   return (
-    <div className={compact ? "space-y-4" : "space-y-8"}>
-      {shownProducts.length > 0 ? (
+    <div className="space-y-8">
+      {products.length > 0 ? (
         <section aria-label={SECTION_PRODUCTS[locale]} className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             {SECTION_PRODUCTS[locale]}
           </h2>
-          {compact ? (
-            <ul className="m-0 list-none divide-y divide-border p-0">
-              {shownProducts.map((hit) =>
-                hit.product ? (
-                  <li key={`${hit.kind}-${hit.id}`} className="min-w-0">
-                    <CatalogProductRow
-                      locale={locale}
-                      product={hit.product}
-                      onNavigate={onNavigate}
-                    />
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          ) : (
-            <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3">
-              {shownProducts.map((hit) =>
-                hit.product ? (
-                  <li key={`${hit.kind}-${hit.id}`} className="min-w-0">
-                    <CatalogProductCard
-                      locale={locale}
-                      product={hit.product}
-                      sizes={CARD_SIZES}
-                      quickAdd={quickAdd}
-                    />
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          )}
+          <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3">
+            {products.map((hit) =>
+              hit.product ? (
+                <li key={`${hit.kind}-${hit.id}`} className="min-w-0">
+                  <CatalogProductCard
+                    locale={locale}
+                    product={hit.product}
+                    sizes={CARD_SIZES}
+                    quickAdd={quickAdd}
+                  />
+                </li>
+              ) : null,
+            )}
+          </ul>
         </section>
       ) : null}
 
-      {shownContent.length > 0 ? (
+      {content.length > 0 ? (
         <section aria-label={SECTION_CONTENT[locale]} className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             {SECTION_CONTENT[locale]}
           </h2>
           <ul className="m-0 list-none divide-y divide-border p-0">
-            {shownContent.map((hit) => (
+            {content.map((hit) => (
               <li key={`${hit.kind}-${hit.id}-${hit.href}`} className="py-3">
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <Link
-                    className="font-medium text-foreground hover:underline"
-                    href={hit.href}
-                    onClick={onNavigate}
-                  >
-                    {hit.title}
+                  <Link className="font-medium text-foreground hover:underline" href={hit.href}>
+                    <HighlightedText text={hit.title} query={query} />
                   </Link>
                   <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                     {labels[hit.kind] ?? hit.kind}
