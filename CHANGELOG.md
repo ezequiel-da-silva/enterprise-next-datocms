@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.66.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.65.0...next-dato-v0.66.0) (2026-12-03)
+
+
+### Features
+
+* **ui:** extend header search with popular, highlight and analytics ([5bd739e](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/5bd739e8ea8828678c23cc623287f7650f3790d4))
+* **ui:** upgrade header search combobox and hardening ([074a384](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/074a3847d03e5dfbbfb53bb46504baf12a12c44c))
+
 ## [0.65.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.64.0...next-dato-v0.65.0) (2026-12-02)
 
 
