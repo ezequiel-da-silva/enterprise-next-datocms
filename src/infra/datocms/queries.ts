@@ -1400,6 +1400,13 @@ export const PRODUCT_PAGE_BY_HANDLE = /* GraphQL */ `
         comment
         verifiedRider
         date
+        media {
+          id
+          url
+          alt
+          width
+          height
+        }
         _editingUrl @include(if: $withEditingUrl)
       }
       questions {

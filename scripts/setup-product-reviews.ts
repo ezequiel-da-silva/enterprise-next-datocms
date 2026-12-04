@@ -203,6 +203,17 @@ async function ensureReviewModel(client: Client): Promise<{ id: string; authorFi
     appearance: { editor: "date_picker", parameters: {}, addons: [] },
   });
 
+  // Optional reviewer photos (same shape as migrations/1792400000_productReviewMedia.ts).
+  await ensureField(client, model.id, `${REVIEW_MODEL}::media`, {
+    label: "Photos",
+    api_key: "media",
+    field_type: "gallery",
+    localized: false,
+    hint: "Optional reviewer photos (max 4). Shown as thumbnails on the product page.",
+    validators: { size: { max: 4 }, extension: { predefined_list: "image" } },
+    appearance: { editor: "gallery", parameters: {}, addons: [] },
+  });
+
   if (author?.id) {
     try {
       await client.itemTypes.update(model.id, {
