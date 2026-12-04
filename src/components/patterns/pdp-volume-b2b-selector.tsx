@@ -154,8 +154,9 @@ export function PdpVolumeB2bSelector({
     >
       <div
         className={cn(
-          "grid grid-cols-2 gap-2",
-          cards.length >= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3",
+          // 3 cards fit one row on mobile (no orphan); the 4-card B2B layout stays 2x2 until `sm`.
+          "grid gap-1.5 sm:gap-2",
+          cards.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
         )}
       >
         {cards.map((card) => (
