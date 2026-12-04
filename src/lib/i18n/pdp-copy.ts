@@ -40,6 +40,17 @@ export type PdpCopy = {
   viewSizeGuide: string;
   /** Shown when the PDP has no curated reviews yet. */
   reviewsEmpty: string;
+  /** Heading of the technical specifications card. */
+  specsTitle: string;
+  quantityLabel: string;
+  quantityDecrease: string;
+  quantityIncrease: string;
+  /** Label next to the volume total (price shown is an estimate until checkout). */
+  estimatedTotal: string;
+  /** Heading of the related-products fill under the PDP. */
+  relatedTitle: string;
+  reviewsFilterAll: string;
+  reviewsFilterPhotos: string;
 };
 
 const EN: PdpCopy = {
@@ -71,6 +82,14 @@ const EN: PdpCopy = {
   viewSpecs: "View specs",
   viewSizeGuide: "Size guide",
   reviewsEmpty: "No rider reviews yet for this board.",
+  specsTitle: "Technical specifications",
+  quantityLabel: "Quantity",
+  quantityDecrease: "Decrease quantity",
+  quantityIncrease: "Increase quantity",
+  estimatedTotal: "Estimated total",
+  relatedTitle: "You may also like",
+  reviewsFilterAll: "All reviews",
+  reviewsFilterPhotos: "With photos",
 };
 
 const PT: PdpCopy = {
@@ -103,6 +122,14 @@ const PT: PdpCopy = {
   viewSpecs: "Ver especificações",
   viewSizeGuide: "Guia de tamanhos",
   reviewsEmpty: "Ainda não há avaliações de riders para esta prancha.",
+  specsTitle: "Especificações técnicas",
+  quantityLabel: "Quantidade",
+  quantityDecrease: "Diminuir quantidade",
+  quantityIncrease: "Aumentar quantidade",
+  estimatedTotal: "Total estimado",
+  relatedTitle: "Você também pode gostar",
+  reviewsFilterAll: "Todas as avaliações",
+  reviewsFilterPhotos: "Com fotos",
 };
 
 const ES: PdpCopy = {
@@ -134,6 +161,14 @@ const ES: PdpCopy = {
   viewSpecs: "Ver especificaciones",
   viewSizeGuide: "Guía de tallas",
   reviewsEmpty: "Aún no hay reseñas de riders para esta tabla.",
+  specsTitle: "Especificaciones técnicas",
+  quantityLabel: "Cantidad",
+  quantityDecrease: "Disminuir cantidad",
+  quantityIncrease: "Aumentar cantidad",
+  estimatedTotal: "Total estimado",
+  relatedTitle: "También te puede gustar",
+  reviewsFilterAll: "Todas las reseñas",
+  reviewsFilterPhotos: "Con fotos",
 };
 
 export const PDP_COPY: Record<AppLocale, PdpCopy> = { en: EN, pt: PT, es: ES };
@@ -175,7 +210,9 @@ export function resolvePdpReviewsAggregate(
   average: string,
   count: number,
 ): string {
-  return interpolate(template, { average, count: String(count) });
+  const text = interpolate(template, { average, count: String(count) });
+  // Templates come from Dato with one plural form; singularize the known nouns for a single review.
+  return count === 1 ? text.replace(/\b(review)s\b/i, "$1").replace(/avaliações/i, "avaliação").replace(/reseñas/i, "reseña") : text;
 }
 
 /** Closed snowboard vocabulary. Unknown values become words (`all_mountain` → `all mountain`). */

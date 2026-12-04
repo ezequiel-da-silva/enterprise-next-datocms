@@ -130,7 +130,7 @@ export function SearchResults({
             <p>
               <Link
                 href={recovery.href}
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
               >
                 {RECOVERY_BROWSE[locale]}
               </Link>

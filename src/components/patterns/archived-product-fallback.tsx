@@ -82,7 +82,7 @@ export function ArchivedProductFallback({
                 </div>
                 <p className="line-clamp-2 text-sm font-medium text-foreground">{item.title}</p>
                 {item.priceFormatted ? (
-                  <p className="text-sm font-semibold text-primary">{item.priceFormatted}</p>
+                  <p className="text-sm font-semibold text-foreground">{item.priceFormatted}</p>
                 ) : null}
               </Link>
             </li>

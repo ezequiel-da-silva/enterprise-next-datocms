@@ -19,15 +19,34 @@ type BuyNowButtonProps = {
   available: boolean;
   locale: string;
   copy: BuyNowCopy;
+  /** Units for the ephemeral checkout (1..99). Defaults to 1. */
+  quantity?: number;
+  /** Extra classes for the button (full width by default). */
+  className?: string;
+  /** Visual weight: `primary` (default, main PDP CTA) or `outline`. */
+  variant?: "primary" | "outline";
+  /** Called when the action fails (e.g. the sticky bar hides the message and scrolls to the buy box). */
+  onError?: (message: string) => void;
 };
 
 const INITIAL_STATE: BuyNowActionState = { status: "idle" };
 
-export function BuyNowButton({ action, variantId, available, locale, copy }: BuyNowButtonProps) {
+export function BuyNowButton({
+  action,
+  variantId,
+  available,
+  locale,
+  copy,
+  quantity = 1,
+  className = "w-full",
+  variant = "primary",
+  onError,
+}: BuyNowButtonProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const redirectedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (state.status === "error") onError?.(state.message);
     if (state.status !== "success") return;
     const key = state.checkoutUrl;
     if (redirectedKeyRef.current === key) return;
@@ -38,17 +57,17 @@ export function BuyNowButton({ action, variantId, available, locale, copy }: Buy
       items: state.items,
     });
     window.location.assign(state.checkoutUrl);
-  }, [state]);
+  }, [state, onError]);
 
   return (
-    <form action={formAction} className="w-full sm:w-auto">
+    <form action={formAction} data-buy-now="" className="w-full">
       <input type="hidden" name="variantId" value={variantId} />
-      <input type="hidden" name="quantity" value="1" />
+      <input type="hidden" name="quantity" value={quantity} />
       <input type="hidden" name="locale" value={locale} />
       <Button
         type="submit"
-        variant="outline"
-        className="touch-target w-full sm:w-auto"
+        variant={variant}
+        className={`touch-target ${className}`}
         disabled={!available || pending}
       >
         {!available ? copy.soldOut : pending ? copy.buying : copy.buyNow}

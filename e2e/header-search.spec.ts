@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { expectNoSeriousA11yViolations } from "./a11y";
+import { expectNoSeriousA11yViolations, useColorScheme } from "./a11y";
 
 /**
  * Header search combobox: ⌘/Ctrl K, arrow-key navigation via `aria-activedescendant`,
@@ -172,6 +172,18 @@ test.describe("header search combobox", () => {
     await expectNoSeriousA11yViolations(page);
   });
 
+  test.describe("dark theme", () => {
+    useColorScheme(test, "dark");
+
+    test("open listbox has no serious a11y violations (dark)", async ({ page }) => {
+      const combobox = await openHeaderSearch(page);
+      await combobox.focus();
+      await typeQuery(page, combobox, "snow");
+      await combobox.press("ArrowDown");
+      await expect(page.locator("html")).toHaveClass(/dark/);
+      await expectNoSeriousA11yViolations(page);
+    });
+  });
   test("Tab closes the popup without trapping focus", async ({ page }) => {
     const combobox = await openHeaderSearch(page);
     await combobox.focus();

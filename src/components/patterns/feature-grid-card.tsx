@@ -193,6 +193,7 @@ export function FullBleedCard({ card, locale, content, heading = "h3", priority 
           />
         </figure>
       ) : null}
+      {/* Exceção de paleta: gradiente preto + texto branco sobre foto (independe do tema). */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/20" aria-hidden />
       <div className="relative z-10 mt-auto p-6 text-left text-white sm:p-10 lg:p-14">
         {content.title ? (

@@ -118,7 +118,7 @@ export function TabsSectionInteractive({
                 "transition-colors motion-reduce:transition-none",
                 "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 isSelected
-                  ? "border-primary bg-muted/40 text-foreground"
+                  ? "border-foreground bg-muted/40 text-foreground"
                   : "border-transparent text-muted-foreground hover:border-muted-foreground/50 hover:bg-muted/50 hover:text-foreground",
               )}
               onClick={() => setSelectedId(tab.id)}

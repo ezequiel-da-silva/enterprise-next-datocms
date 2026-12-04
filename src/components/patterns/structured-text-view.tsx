@@ -62,7 +62,7 @@ export function StructuredTextView({
               <a
                 {...transformedMeta}
                 href={resolved.href}
-                className="font-medium text-primary underline underline-offset-4"
+                className="font-medium text-foreground underline underline-offset-4"
               >
                 {children}
               </a>
@@ -85,7 +85,7 @@ export function StructuredTextView({
               <span data-datocms-content-link-boundary="">
                 <a
                   href={resolved.href}
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-muted/90 px-2.5 py-1 text-sm font-medium text-primary shadow-sm ring-1 ring-border/60 hover:bg-muted"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-muted/90 px-2.5 py-1 text-sm font-medium text-foreground underline underline-offset-4 shadow-sm ring-1 ring-border/60 hover:bg-muted"
                   title={resolved.label}
                 >
                   <span className="size-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden />

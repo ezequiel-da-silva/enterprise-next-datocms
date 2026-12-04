@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { B2B_MIN_QUANTITY, calculateVolumePricing } from "./volume-pricing";
+import { B2B_MIN_QUANTITY, calculateVolumePricing, resolveVolumePricing } from "./volume-pricing";
 
 describe("calculateVolumePricing", () => {
   it("applies 0% discount for 1–2 units", () => {
@@ -42,5 +42,26 @@ describe("calculateVolumePricing", () => {
     const res = calculateVolumePricing(50, 0);
     expect(res.quantity).toBe(1);
     expect(res.totalPriceFinal).toBe(50);
+  });
+});
+
+describe("resolveVolumePricing", () => {
+  it("keeps the B2B lock for 15+ when the WhatsApp channel is enabled", () => {
+    const res = resolveVolumePricing(100, B2B_MIN_QUANTITY, { b2bEnabled: true });
+    expect(res.isB2bLocked).toBe(true);
+    expect(res.tier.id).toBe("b2b");
+  });
+
+  it("prices 15+ like the 15% retail tier when B2B is not configured", () => {
+    const res = resolveVolumePricing(100, 20, { b2bEnabled: false });
+    expect(res.isB2bLocked).toBe(false);
+    expect(res.tier.id).toBe("tier_15");
+    expect(res.unitPriceFinal).toBe(85);
+    expect(res.totalPriceFinal).toBe(1700);
+    expect(res.savingsTotal).toBe(300);
+  });
+
+  it("matches calculateVolumePricing below 15 units", () => {
+    expect(resolveVolumePricing(100, 4, { b2bEnabled: false })).toEqual(calculateVolumePricing(100, 4));
   });
 });

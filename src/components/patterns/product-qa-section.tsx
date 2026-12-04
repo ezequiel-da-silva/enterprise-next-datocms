@@ -8,6 +8,9 @@ export type ProductQuestionItem = {
   editingUrl?: string | null;
 };
 
+/** First questions render expanded so the answers are visible without a click. */
+const OPEN_BY_DEFAULT = 3;
+
 type ProductQaSectionProps = {
   questions: ProductQuestionItem[];
   copy: Pick<PdpCopy, "questionsTitle">;
@@ -34,9 +37,10 @@ export function ProductQaSection({ questions, copy }: ProductQaSectionProps) {
         {copy.questionsTitle}
       </h2>
       <div className="divide-y divide-border rounded-xl border border-border">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <details
             key={item.id}
+            open={index < OPEN_BY_DEFAULT}
             className="group"
             data-datocms-content-link-boundary=""
             {...cmsRecordAttrs({ __typename: "ProductQuestionRecord", id: item.id })}

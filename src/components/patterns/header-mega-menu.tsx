@@ -86,7 +86,7 @@ function CampaignColumn({
         <ResolvedMegaLink
           record={cta}
           locale={locale}
-          className="inline-flex w-fit bg-foreground px-3 py-1.5 text-xs font-semibold text-background hover:bg-foreground/90 hover:text-background"
+          className="inline-flex w-fit bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground hover:bg-accent/80 hover:text-accent-foreground"
           onNavigate={onNavigate}
         />
       ) : null}
@@ -150,7 +150,7 @@ function ShopAllFooter({
       <Link
         href={href}
         onClick={onNavigate}
-        className="touch-target-text inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="touch-target-text inline-flex text-sm font-semibold text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         {label}
       </Link>

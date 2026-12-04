@@ -77,7 +77,7 @@ export function WishlistView({ locale, shopPath, copy, suggestedCollections }: W
                       <s className="text-sm font-normal text-muted-foreground">{deal.compareAtPriceLabel}</s>
                       <span
                         data-discount-pill=""
-                        className="rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold text-background"
+                        className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground"
                       >
                         {formatDiscountPill(deal.discountPercent)}
                       </span>

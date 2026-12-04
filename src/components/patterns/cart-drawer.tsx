@@ -285,7 +285,7 @@ export function CartDrawer() {
           <CheckoutTrustStrip locale={locale} paymentsLabel={chrome.footerPaymentsLabel} secureNote={secureNote} />
           <Link
             href={cartHref}
-            className="touch-target-text block text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="touch-target-text block text-center text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
             onClick={close}
           >
             {copy.viewCart}

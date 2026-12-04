@@ -7,6 +7,15 @@ import {
 } from "@/components/patterns/back-in-stock-form";
 import { BuyNowButton, type BuyNowAction, type BuyNowCopy } from "@/components/patterns/buy-now-button";
 import { LowStockBadge } from "@/components/patterns/low-stock-badge";
+import { QuantityStepper, type QuantityStepperLabels } from "@/components/molecules/quantity-stepper";
+import {
+  B2bQuoteButton,
+  PdpVolumeB2bSelector,
+  buildB2bWhatsappHref,
+} from "@/components/patterns/pdp-volume-b2b-selector";
+import { CART_MAX_QUANTITY } from "@/core/entities/cart";
+import { resolveVolumePricing } from "@/core/use-cases/volume-pricing";
+import { formatStorefrontMoney } from "@/lib/shopify/format-money";
 import { ProductMediaGallery } from "@/components/patterns/product-media-gallery";
 import {
   toGalleryItemsFromImages,
@@ -28,7 +37,7 @@ import { formatDiscountPill } from "@/lib/shopify/compare-at-price";
 import { formatInstallmentHint } from "@/lib/shopify/format-installment-hint";
 import type { WishlistItem } from "@/lib/wishlist/types";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type ProductPickerImage = {
   url: string;
@@ -55,6 +64,7 @@ export type ProductPickerVariant = {
   price: number;
   currency: string;
   itemVariant?: string;
+  sku?: string | null;
 };
 
 export type ProductPickerCopy = {
@@ -118,6 +128,14 @@ type ProductVariantPickerProps = {
   pixDiscountPercent?: number | null;
   /** CEP form copy when `buyBoxLocale === "pt"`. */
   shippingEstimateCopy?: ShippingEstimateCopy | null;
+  /** Labels of the −/+ quantity control. */
+  quantityLabels: QuantityStepperLabels;
+  /** Label next to the estimated volume total. */
+  estimatedTotalLabel: string;
+  /** WhatsApp B2B number; enables the 15+ card and the quote CTA. */
+  whatsappB2bPhone?: string | null;
+  /** Server-rendered blocks shown between the price and the options (offer, guarantee). */
+  buyBoxExtras?: ReactNode;
 };
 
 function optionGroups(variants: ProductPickerVariant[]): { name: string; values: string[] }[] {
@@ -164,6 +182,10 @@ export function ProductVariantPicker({
   installmentMultiplier = null,
   pixDiscountPercent = null,
   shippingEstimateCopy = null,
+  quantityLabels,
+  estimatedTotalLabel,
+  whatsappB2bPhone = null,
+  buyBoxExtras = null,
 }: ProductVariantPickerProps) {
   const initial = variants.find((variant) => variant.available) ?? variants[0];
   const [selection, setSelection] = useState<Record<string, string>>(() => selectionOf(initial));
@@ -171,11 +193,52 @@ export function ProductVariantPicker({
     initial?.image?.url ?? images[0]?.url ?? null,
   );
   const [stickyVisible, setStickyVisible] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const primaryAtcRef = useRef<HTMLDivElement>(null);
 
   const groups = useMemo(() => optionGroups(variants), [variants]);
   const showOptions = variants.length > 1 && groups.length > 0;
   const selected = variants.find((variant) => matchesAll(variant, selection)) ?? initial;
+  const b2bPhone = whatsappB2bPhone?.trim() || null;
+  const b2bEnabled = Boolean(b2bPhone);
+  const pricing = resolveVolumePricing(selected?.price ?? 0, quantity, { b2bEnabled });
+  const stickyPriceLabel =
+    selected && quantity > 1 && !pricing.isB2bLocked
+      ? formatStorefrontMoney(
+          cart?.locale ?? "en",
+          pricing.totalPriceFinal.toFixed(2),
+          selected.currency,
+        )
+      : (selected?.priceLabel ?? "");
+  const stickyDiscountBadge =
+    pricing.tier.discountPercent > 0 && !pricing.isB2bLocked
+      ? `-${pricing.tier.discountPercent}% OFF`
+      : null;
+  /** The sticky bar hides action errors; bring the user back to the main buy box instead. */
+  const scrollToBuyBox = useCallback(() => {
+    primaryAtcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
+  /** Buy now is the primary CTA when the action + copy are wired; otherwise Add to cart leads. */
+  const buyNowEnabled = Boolean(cart?.buyNowAction && cart?.buyNowCopy);
+  const addToCartItem = selected
+    ? {
+        item_id: selected.itemId,
+        item_name: selected.itemName,
+        price: selected.price,
+        quantity,
+        item_variant: selected.itemVariant,
+      }
+    : undefined;
+  const b2bHref =
+    b2bPhone && cart && selected
+      ? buildB2bWhatsappHref({
+          locale: cart.locale,
+          phone: b2bPhone,
+          productTitle: selected.itemName,
+          sku: selected.sku?.trim() || selected.itemId,
+          quantity,
+        })
+      : null;
 
   const galleryItems = useMemo(() => {
     const base = mediaItems && mediaItems.length > 0 ? mediaItems : toGalleryItemsFromImages(images);
@@ -241,12 +304,9 @@ export function ProductVariantPicker({
     const node = primaryAtcRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
 
-    const mq = window.matchMedia("(min-width: 1024px)");
     const sync = (entry: IntersectionObserverEntry) => {
       // Only after the primary ATC has scrolled above the viewport (not merely below the fold).
-      setStickyVisible(
-        !mq.matches && !entry.isIntersecting && entry.boundingClientRect.top < 0,
-      );
+      setStickyVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0);
     };
 
     const observer = new IntersectionObserver(
@@ -256,15 +316,7 @@ export function ProductVariantPicker({
       { root: null, rootMargin: "0px", threshold: 0 },
     );
     observer.observe(node);
-
-    const onMq = () => {
-      if (mq.matches) setStickyVisible(false);
-    };
-    mq.addEventListener("change", onMq);
-    return () => {
-      observer.disconnect();
-      mq.removeEventListener("change", onMq);
-    };
+    return () => observer.disconnect();
   }, [cart, selected?.id]);
 
   function choose(name: string, value: string) {
@@ -288,7 +340,7 @@ export function ProductVariantPicker({
     .join(" · ");
 
   return (
-    <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
+    <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:items-start lg:gap-10">
       <ProductMediaGallery
         items={galleryItems}
         activeImageUrl={activeImageUrl}
@@ -297,23 +349,27 @@ export function ProductVariantPicker({
         galleryCopy={galleryCopy}
       />
 
-      <div className="space-y-6">
+      {/* Mobile order keeps title, price and Add to cart in the first fold: the offer card (extras) drops below the trust lines; `lg` restores price → offer → options → buy. */}
+      <div className="flex flex-col gap-4 lg:gap-6">
         {selected ? (
-          <div className="flex items-start justify-between gap-3">
+          <div className="order-1 flex items-start justify-between gap-3">
             <div aria-live="polite" className="min-w-0 flex-1 space-y-1">
-              {badgeLabel ? (
-                <p className="inline-flex rounded-md bg-foreground px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-background">
-                  {badgeLabel}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <p className="type-heading">{selected.priceLabel}</p>
+                {badgeLabel ? (
+                  <span
+                    data-product-badge=""
+                    className="inline-flex rounded-md bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-foreground"
+                  >
+                    {badgeLabel}
+                  </span>
+                ) : null}
                 {selected.compareAtPriceLabel && selected.discountPercent != null ? (
                   <>
                     <s className="text-base text-muted-foreground">{selected.compareAtPriceLabel}</s>
                     <span
                       data-discount-pill=""
-                      className="rounded-md bg-foreground px-2 py-0.5 text-xs font-semibold text-background"
+                      className="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"
                     >
                       {formatDiscountPill(selected.discountPercent)}
                     </span>
@@ -341,9 +397,11 @@ export function ProductVariantPicker({
           </div>
         ) : null}
 
+        {buyBoxExtras ? <div className="order-5 lg:order-2">{buyBoxExtras}</div> : null}
+
         {showOptions
           ? groups.map((group) => (
-              <div key={group.name} role="radiogroup" aria-label={group.name} className="space-y-3">
+              <div key={group.name} role="radiogroup" aria-label={group.name} className="order-2 space-y-3 lg:order-3">
                 <p className="text-sm font-medium text-foreground">{group.name}</p>
                 <div className="flex flex-wrap gap-2">
                   {group.values.map((value) => {
@@ -376,36 +434,79 @@ export function ProductVariantPicker({
           : null}
 
         {cart && selected ? (
-          <div className="flex flex-col gap-3">
+          <div className="order-3 flex flex-col gap-3 lg:order-4">
             {selected.available ? (
               <>
-                <div ref={primaryAtcRef}>
-                  <AddToCartButton
-                    action={cart.action}
-                    variantId={selected.id}
-                    available={selected.available}
+                {/* Mobile: CTA row first so Add to cart lands in the first fold; `lg`: volume cards first. */}
+                <div className="order-3 lg:order-1">
+                  <PdpVolumeB2bSelector
                     locale={cart.locale}
-                    cartHref={cart.cartHref}
-                    copy={cart.copy}
-                    currency={selected.currency}
-                    item={{
-                      item_id: selected.itemId,
-                      item_name: selected.itemName,
-                      price: selected.price,
-                      quantity: 1,
-                      item_variant: selected.itemVariant,
-                    }}
+                    quantity={quantity}
+                    onQuantityChange={setQuantity}
+                    pricing={pricing}
+                    currencyCode={selected.currency}
+                    b2bEnabled={b2bEnabled}
+                    estimatedTotalLabel={estimatedTotalLabel}
                   />
                 </div>
-                {cart.buyNowAction && cart.buyNowCopy ? (
-                  <BuyNowButton
-                    action={cart.buyNowAction}
-                    variantId={selected.id}
-                    available={selected.available}
-                    locale={cart.locale}
-                    copy={cart.buyNowCopy}
-                  />
-                ) : null}
+                <div ref={primaryAtcRef} className="order-1 lg:order-2">
+                  {pricing.isB2bLocked && b2bHref ? (
+                    <B2bQuoteButton locale={cart.locale} href={b2bHref} />
+                  ) : (
+                    <div className="space-y-2">
+                      {/* Main row: stepper + primary CTA (Buy now when available, else Add to cart). */}
+                      <div className="grid grid-cols-[auto_1fr] items-start gap-2">
+                        <QuantityStepper
+                          value={quantity}
+                          onChange={setQuantity}
+                          labels={quantityLabels}
+                          max={CART_MAX_QUANTITY}
+                        />
+                        {buyNowEnabled && cart.buyNowAction && cart.buyNowCopy ? (
+                          <BuyNowButton
+                            action={cart.buyNowAction}
+                            variantId={selected.id}
+                            available={selected.available}
+                            locale={cart.locale}
+                            copy={cart.buyNowCopy}
+                            quantity={quantity}
+                            variant="primary"
+                            className="min-h-12 w-full"
+                          />
+                        ) : (
+                          <AddToCartButton
+                            action={cart.action}
+                            variantId={selected.id}
+                            available={selected.available}
+                            locale={cart.locale}
+                            cartHref={cart.cartHref}
+                            copy={cart.copy}
+                            currency={selected.currency}
+                            quantity={quantity}
+                            buttonClassName="touch-target min-h-12 w-full"
+                            item={addToCartItem}
+                          />
+                        )}
+                      </div>
+                      {/* Secondary: keep shopping (opens the cart drawer, same Server Action as before). */}
+                      {buyNowEnabled ? (
+                        <AddToCartButton
+                          action={cart.action}
+                          variantId={selected.id}
+                          available={selected.available}
+                          locale={cart.locale}
+                          cartHref={cart.cartHref}
+                          copy={cart.copy}
+                          currency={selected.currency}
+                          quantity={quantity}
+                          variant="outline"
+                          buttonClassName="touch-target min-h-12 w-full"
+                          item={addToCartItem}
+                        />
+                      ) : null}
+                    </div>
+                  )}
+                </div>
               </>
             ) : cart.backInStockAction ? (
               <div ref={primaryAtcRef}>
@@ -430,14 +531,16 @@ export function ProductVariantPicker({
                 />
               </div>
             )}
-            <CheckoutTrustStrip
-              locale={cart.locale}
-              paymentsLabel={chromeCopy(cart.locale).footerPaymentsLabel}
-              secureNote={checkoutTrust}
-            />
+            <div className="order-4">
+              <CheckoutTrustStrip
+                locale={cart.locale}
+                paymentsLabel={chromeCopy(cart.locale).footerPaymentsLabel}
+                secureNote={checkoutTrust}
+              />
+            </div>
           </div>
         ) : null}
-        <div className="space-y-1.5 text-sm text-muted-foreground">
+        <div className="order-4 space-y-1.5 text-sm text-muted-foreground lg:order-5">
           {trustLine ? <p>{trustLine}</p> : null}
           {buyBoxLocale === "pt" && shippingEstimateCopy ? (
             <ProductShippingEstimateLazy
@@ -450,7 +553,7 @@ export function ProductVariantPicker({
             <p>
               <Link
                 href={refundPolicyHref}
-                className="font-medium text-primary underline-offset-4 hover:underline"
+                className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
               >
                 {refundPolicyLink.trim()}
               </Link>
@@ -480,28 +583,45 @@ export function ProductVariantPicker({
       </div>
 
       {cart && selected ? (
-        <ProductStickyBuyBarLazy
-          title={selected.itemName}
-          priceLabel={selected.priceLabel}
-          visible={stickyVisible}
-        >
-          <AddToCartButton
-            action={cart.action}
-            variantId={selected.id}
-            available={selected.available}
-            locale={cart.locale}
-            cartHref={cart.cartHref}
-            copy={cart.copy}
-            currency={selected.currency}
-            item={{
-              item_id: selected.itemId,
-              item_name: selected.itemName,
-              price: selected.price,
-              quantity: 1,
-              item_variant: selected.itemVariant,
-            }}
-          />
-        </ProductStickyBuyBarLazy>
+        <>
+          {/* Marker: lets globals.css reserve footer space below lg while the sticky bar can appear. */}
+          <span hidden data-product-sticky-bar="" />
+          <ProductStickyBuyBarLazy
+            title={selected.itemName}
+            priceLabel={stickyPriceLabel}
+            discountBadge={stickyDiscountBadge}
+            thumbnailUrl={selected.image?.url ?? images[0]?.url ?? null}
+            visible={stickyVisible}
+          >
+            {pricing.isB2bLocked && b2bHref ? (
+              <B2bQuoteButton locale={cart.locale} href={b2bHref} className="min-h-12 w-auto" />
+            ) : buyNowEnabled && cart.buyNowAction && cart.buyNowCopy ? (
+              <BuyNowButton
+                action={cart.buyNowAction}
+                variantId={selected.id}
+                available={selected.available}
+                locale={cart.locale}
+                copy={cart.buyNowCopy}
+                quantity={quantity}
+                variant="primary"
+                className="min-h-12 w-auto"
+                onError={scrollToBuyBox}
+              />
+            ) : (
+              <AddToCartButton
+                action={cart.action}
+                variantId={selected.id}
+                available={selected.available}
+                locale={cart.locale}
+                cartHref={cart.cartHref}
+                copy={cart.copy}
+                currency={selected.currency}
+                quantity={quantity}
+                item={addToCartItem}
+              />
+            )}
+          </ProductStickyBuyBarLazy>
+        </>
       ) : null}
     </div>
   );

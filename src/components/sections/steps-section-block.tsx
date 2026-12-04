@@ -121,7 +121,7 @@ function StepCard({ step, index, total }: { step: ParsedStep; index: number; tot
       >
         <span
           aria-hidden
-          className="relative z-10 mb-4 inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold tabular-nums text-primary-foreground"
+          className="relative z-10 mb-4 inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold tabular-nums text-accent-foreground"
         >
           {numberLabel}
         </span>

@@ -23,7 +23,7 @@ const FOCUS_RING =
 
 const TONE_CLASSES: Record<SmartLinkTone, string> = {
   default: cn(
-    "inline-flex font-medium text-primary underline-offset-4 hover:underline",
+    "inline-flex font-medium text-foreground underline underline-offset-4 hover:no-underline",
     FOCUS_RING,
   ),
   inherit: cn("inline-flex items-center justify-center gap-2", FOCUS_RING),

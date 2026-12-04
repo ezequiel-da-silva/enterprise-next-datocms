@@ -82,7 +82,7 @@ export function CartDrawerLineItem({
               {line.productTitle}
             </Link>
             {isFreeGift ? (
-              <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+              <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
                 {locale === "pt" ? "Brinde" : locale === "es" ? "Regalo" : "Free gift"}
               </span>
             ) : (

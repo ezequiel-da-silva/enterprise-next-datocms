@@ -107,7 +107,7 @@ export function CatalogProductRow({
           {deal ? (
             <>
               <s className="text-muted-foreground">{deal.compareAtPriceLabel}</s>
-              <span className="rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold text-background">
+              <span className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground">
                 {formatDiscountPill(deal.discountPercent)}
               </span>
             </>

@@ -30,8 +30,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           alignItems: "center",
           justifyContent: "center",
           padding: "1.5rem",
-          background: "#0f172a",
-          color: "#f8fafc",
+          background: "#0B1120",
+          color: "#F8FAFC",
         }}
       >
         <div style={{ maxWidth: "28rem", textAlign: "center" }}>
@@ -50,7 +50,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 textAlign: "left",
                 fontSize: "0.75rem",
                 overflow: "auto",
-                background: "#1e293b",
+                background: "#1E293B",
                 borderRadius: "0.375rem",
               }}
             >
@@ -65,8 +65,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               padding: "0.625rem 1rem",
               borderRadius: "0.375rem",
               border: "none",
-              background: "#f8fafc",
-              color: "#0f172a",
+              background: "#818CF8",
+              color: "#0F172A",
               fontWeight: 600,
               cursor: "pointer",
             }}

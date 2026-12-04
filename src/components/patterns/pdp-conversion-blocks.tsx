@@ -1,5 +1,5 @@
 import type { AppLocale } from "@/constants/i18n";
-import type { BelfortObjectionItem, HormoziOffer } from "@/core/entities/shopify-metafields";
+import type { HormoziOffer } from "@/core/entities/shopify-metafields";
 import { formatStorefrontMoney } from "@/lib/shopify/format-money";
 import Image from "next/image";
 
@@ -16,7 +16,6 @@ type Props = {
   currencyCode: string;
   currentPrice: number;
   hormoziOffer: HormoziOffer | null;
-  objections: BelfortObjectionItem[];
   socialProofs?: SocialProofMedia[];
 };
 
@@ -25,21 +24,17 @@ export function PdpConversionBlocks({
   currencyCode,
   currentPrice,
   hormoziOffer,
-  objections,
   socialProofs = [],
 }: Props) {
-  if (!hormoziOffer && objections.length === 0 && socialProofs.length === 0) {
+  if (!hormoziOffer && socialProofs.length === 0) {
     return null;
   }
 
   return (
-    <div className="mt-8 space-y-6" data-ui-section="PdpConversionBlocks">
+    <div className="space-y-4 lg:space-y-6" data-ui-section="PdpConversionBlocks">
       {hormoziOffer ? (
-        <section className="space-y-4 rounded-2xl border border-primary/20 bg-primary/5 p-5">
-          <div className="space-y-1">
-            <h2 className="text-lg font-bold text-foreground">{hormoziOffer.headline}</h2>
-            <p className="text-sm text-muted-foreground">{hormoziOffer.valueProposition}</p>
-          </div>
+        <section className="space-y-3 rounded-2xl border border-border bg-accent p-4 text-accent-foreground lg:space-y-4 lg:p-5">
+          <h2 className="text-base font-bold text-foreground lg:text-lg">{hormoziOffer.headline}</h2>
 
           {hormoziOffer.anchorPriceBrl && hormoziOffer.anchorPriceBrl > currentPrice ? (
             <div className="flex flex-wrap items-baseline gap-2 text-sm">
@@ -63,7 +58,7 @@ export function PdpConversionBlocks({
                     ) : null}
                   </div>
                   {bonus.perceivedValueBrl ? (
-                    <span className="shrink-0 text-xs font-semibold text-primary">
+                    <span className="shrink-0 text-xs font-semibold text-accent-foreground">
                       {formatStorefrontMoney(
                         locale,
                         bonus.perceivedValueBrl.toFixed(2),
@@ -127,33 +122,6 @@ export function PdpConversionBlocks({
         </section>
       ) : null}
 
-      {objections.length > 0 ? (
-        <section className="space-y-2">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            {locale === "pt"
-              ? "Dúvidas frequentes antes de comprar"
-              : locale === "es"
-                ? "Preguntas frecuentes antes de comprar"
-                : "Common questions before buying"}
-          </h3>
-          <div className="divide-y divide-border rounded-xl border border-border bg-background">
-            {objections.map((item) => (
-              <details key={item.question} className="group p-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-foreground">
-                  <span>{item.question}</span>
-                  <span
-                    aria-hidden
-                    className="text-muted-foreground transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-2 text-sm text-muted-foreground">{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      ) : null}
     </div>
   );
 }

@@ -28,6 +28,13 @@ query ProductPageByHandle($handle: String!, $locale: SiteLocale!, $withEditingUr
       comment
       verifiedRider
       date
+      media {
+        id
+        url
+        alt
+        width
+        height
+      }
       _editingUrl @include(if: $withEditingUrl)
     }
     questions {

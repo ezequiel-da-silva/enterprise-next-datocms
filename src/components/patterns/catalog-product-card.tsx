@@ -71,7 +71,7 @@ export function CatalogProductCard({
         }}
       />
       {marketingBadge ? (
-        <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-md bg-foreground px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-background">
+        <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-md bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
           {marketingBadge}
         </p>
       ) : null}
@@ -118,7 +118,7 @@ export function CatalogProductCard({
         item={selectItem}
         className="flex flex-1 flex-col gap-1.5 px-1 pb-2 pt-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <h3 className="text-balance text-sm font-medium tracking-tight text-foreground group-hover:text-primary sm:text-base">
+        <h3 className="text-balance text-sm font-medium tracking-tight text-foreground group-hover:underline sm:text-base">
           {product.title}
         </h3>
         {product.ratingSummary && product.ratingSummary.count > 0 ? (
@@ -137,7 +137,7 @@ export function CatalogProductCard({
               <s className="text-sm font-normal text-muted-foreground">{deal.compareAtPriceLabel}</s>
               <span
                 data-discount-pill=""
-                className="rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold text-background"
+                className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground"
               >
                 {formatDiscountPill(deal.discountPercent)}
               </span>

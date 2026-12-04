@@ -52,7 +52,7 @@ export function EmptyStateCollectionGrid({
             </div>
             <p
               className={cn(
-                "font-semibold text-foreground group-hover:text-primary",
+                "font-semibold text-foreground group-hover:underline",
                 isDrawer ? "p-2.5 text-sm" : "p-3 text-sm",
               )}
             >

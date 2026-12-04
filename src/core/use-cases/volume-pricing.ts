@@ -53,6 +53,33 @@ export function calculateVolumePricing(
   };
 }
 
+/**
+ * Same as `calculateVolumePricing`, but when the WhatsApp B2B channel is not configured
+ * (`b2bEnabled: false`) quantities of 15+ are ordinary retail orders priced like `tier_15`
+ * instead of being locked behind a quote.
+ */
+export function resolveVolumePricing(
+  unitPrice: number,
+  rawQuantity: number,
+  options: { b2bEnabled: boolean },
+): VolumePricingResult {
+  const base = calculateVolumePricing(unitPrice, rawQuantity);
+  if (options.b2bEnabled || !base.isB2bLocked) return base;
+
+  const retailTier = VOLUME_TIERS.find((t) => t.id === "tier_15") ?? VOLUME_TIERS[VOLUME_TIERS.length - 1];
+  const multiplier = 1 - retailTier.discountPercent / 100;
+  const unitPriceFinal = roundMoney(base.unitPriceOriginal * multiplier);
+  const totalPriceFinal = roundMoney(unitPriceFinal * base.quantity);
+  return {
+    ...base,
+    tier: retailTier,
+    unitPriceFinal,
+    totalPriceFinal,
+    savingsTotal: roundMoney(base.unitPriceOriginal * base.quantity - totalPriceFinal),
+    isB2bLocked: false,
+  };
+}
+
 function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }

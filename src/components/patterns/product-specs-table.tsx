@@ -19,6 +19,7 @@ export type ProductSpecValues = {
 
 type ProductSpecsTableProps = {
   locale: AppLocale;
+  title: string;
   labels: ProductSpecLabels;
   values: ProductSpecValues;
 };
@@ -35,7 +36,7 @@ function row(term: string, value: string) {
 /**
  * Server-rendered definition list. Empty specs are omitted so crawlers only see real facts.
  */
-export function ProductSpecsTable({ locale, labels, values }: ProductSpecsTableProps) {
+export function ProductSpecsTable({ locale, title, labels, values }: ProductSpecsTableProps) {
   const profile = snowboardEnumLabel(locale, "profile", values.profile);
   const terrain = snowboardEnumLabel(locale, "terrain", values.terrain);
   const rider = snowboardEnumLabel(locale, "rider", values.riderLevel);
@@ -63,8 +64,15 @@ export function ProductSpecsTable({ locale, labels, values }: ProductSpecsTableP
   if (items.length === 0) return null;
 
   return (
-    <section id="product-specs" className="mt-10 scroll-mt-24">
-      <dl className="border-t border-border text-sm">{items}</dl>
+    <section
+      id="product-specs"
+      aria-labelledby="product-specs-heading"
+      className="scroll-mt-24 rounded-2xl border border-border bg-card p-6"
+    >
+      <h2 id="product-specs-heading" className="type-heading">
+        {title}
+      </h2>
+      <dl className="mt-3 border-t border-border text-sm">{items}</dl>
     </section>
   );
 }

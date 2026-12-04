@@ -254,6 +254,7 @@ export function HeroSectionBlock({
               fallbackAlt={title || undefined}
               priority
             />
+            {/* Exceção de paleta: scrim preto/branco sobre foto (independe do tema; garante contraste do texto). */}
             <div className="absolute inset-0 bg-black/25 dark:bg-black/30" aria-hidden />
             <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" aria-hidden />
           </div>
@@ -288,7 +289,7 @@ export function HeroSectionBlock({
                       record={record}
                       locale={locale}
                       contentLinkGroup={contentLinkGroup}
-                      className="mt-4 [&_a]:text-primary"
+                      className="mt-4 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4"
                     />
                     <HeroButtons record={record} locale={locale} />
                   </div>
@@ -327,7 +328,7 @@ export function HeroSectionBlock({
                     record={record}
                     locale={locale}
                     contentLinkGroup={contentLinkGroup}
-                    className="mt-4 [&_a]:text-primary"
+                    className="mt-4 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4"
                   />
                   <HeroButtons record={record} locale={locale} />
                 </>

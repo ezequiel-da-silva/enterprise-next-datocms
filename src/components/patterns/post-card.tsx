@@ -73,7 +73,7 @@ export function PostCard({
               {dateLabel ? <time dateTime={post._firstPublishedAt}>{dateLabel}</time> : null}
             </p>
           ) : null}
-          <TitleTag className="text-balance text-lg font-semibold tracking-tight text-foreground group-hover:text-primary">
+          <TitleTag className="text-balance text-lg font-semibold tracking-tight text-foreground group-hover:underline">
             {post.postTitle}
           </TitleTag>
           {excerpt ? (

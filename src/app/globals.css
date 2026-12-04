@@ -22,8 +22,14 @@
   --color-muted-foreground: hsl(var(--palette-muted-foreground));
   --color-border: hsl(var(--palette-border));
   --color-ring: hsl(var(--palette-ring));
+  --color-popover: hsl(var(--palette-popover));
+  --color-popover-foreground: hsl(var(--palette-popover-foreground));
+  --color-input: hsl(var(--palette-input));
+  --color-secondary: hsl(var(--palette-secondary));
+  --color-secondary-foreground: hsl(var(--palette-secondary-foreground));
   --color-primary: hsl(var(--palette-primary));
   --color-primary-foreground: hsl(var(--palette-primary-foreground));
+  --color-primary-hover: hsl(var(--palette-primary-hover));
   --color-accent: hsl(var(--palette-accent));
   --color-accent-foreground: hsl(var(--palette-accent-foreground));
   --color-destructive: hsl(var(--palette-destructive));
@@ -176,7 +182,7 @@
    */
   /* Underline required: axe `link-in-text-block` (color alone is not enough inside muted copy). */
   .structured-text :where(a):not(:where([data-cms-block] *)) {
-    @apply text-primary underline underline-offset-4;
+    @apply text-foreground underline underline-offset-4;
   }
 
   .structured-text :where(h1):not(:where([data-cms-block] *)) {
@@ -359,5 +365,16 @@
 
   .type-body {
     @apply text-pretty text-base leading-relaxed text-muted-foreground;
+  }
+}
+
+/*
+ * PDP sticky buy bar (fixed to the bottom below `lg`): reserve room under the footer so the bar
+ * never covers its last links. Scoped by the marker the picker renders (`data-product-sticky-bar`),
+ * so other routes are untouched.
+ */
+@media (max-width: 1023.98px) {
+  body:has([data-product-sticky-bar]) footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom) + var(--site-cookie-banner-height, 0px));
   }
 }

@@ -3,6 +3,7 @@ import { addToCart, buyNow } from "@/app/actions/cart";
 import { ArchivedProductFallback } from "@/components/patterns/archived-product-fallback";
 import { ProductPageArticle } from "@/components/patterns/product-page-article";
 import type { ProductQuestionItem } from "@/components/patterns/product-qa-section";
+import { parseReviewMedia } from "@/lib/datocms/parse-review-media";
 import type { ProductReviewItem } from "@/components/patterns/product-reviews-section";
 import type { AppLocale } from "@/constants/i18n";
 import { isAppLocale } from "@/constants/i18n";
@@ -14,7 +15,12 @@ import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
 import { getProductsIndexPage, productsIndexLabel, productsIndexPath } from "@/infra/datocms/get-products-index-page";
 import { productPagePath } from "@/lib/datocms/product-page-path";
 import { getStaticParamsProductPages } from "@/infra/datocms/static-params";
-import { getStorefrontProductByHandle } from "@/infra/shopify/storefront";
+import {
+  getStorefrontBestSellers,
+  getStorefrontCollectionByHandle,
+  getStorefrontProductByHandle,
+} from "@/infra/shopify/storefront";
+import { pickRelatedProducts } from "@/lib/storefront/related-products";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
@@ -108,6 +114,15 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       />
     );
   }
+  const primaryCollectionHandle = commerceMeta?.primaryCollectionHandle?.trim();
+  const relatedSource = primaryCollectionHandle
+    ? ((await getStorefrontCollectionByHandle(primaryCollectionHandle, locale))?.products ?? [])
+    : [];
+  const relatedProducts = pickRelatedProducts(
+    relatedSource.length > 0 ? relatedSource : await getStorefrontBestSellers(locale, 8),
+    page.shopifyHandle?.trim() || handle,
+    8,
+  );
   const reviews: ProductReviewItem[] = (page.reviews ?? [])
     .filter((row): row is NonNullable<typeof row> => Boolean(row?.id))
     .map((row) => ({
@@ -118,6 +133,7 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       comment: row.comment?.trim() || "",
       verifiedRider: row.verifiedRider === true,
       date: typeof row.date === "string" ? row.date : row.date != null ? String(row.date) : null,
+      media: parseReviewMedia(row.media, `${row.authorName?.trim() || "Anonymous"} — ${page.title?.trim() || handle}`),
       editingUrl: row._editingUrl?.trim() || null,
     }))
     .filter((row) => row.authorName || row.comment);
@@ -162,6 +178,7 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       questions={questions}
       hormoziOffer={commerceMeta?.ofertaHormozi ?? null}
       belfortObjections={commerceMeta?.objecoesBelfort ?? []}
+      relatedProducts={relatedProducts}
       whatsappB2bPhone={process.env.NEXT_PUBLIC_WHATSAPP_B2B_PHONE?.trim() || null}
     />
   );
