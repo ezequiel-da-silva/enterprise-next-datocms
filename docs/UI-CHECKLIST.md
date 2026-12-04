@@ -42,6 +42,15 @@ Tokens: `src/config/theme.config.ts` (HEX -> HSL). Contrast is asserted in `src/
 - `border` / `input` (`#E2E8F0` on `#F8FAFC`, 1.18:1) are decorative dividers; form fields rely on their label and focus ring.
 - Intentional exceptions (commented in code): black/white scrims over photos (hero, CTA overlay, feature grid), amber stars / low stock / draft bar, lightbox `bg-black`.
 - `.type-heading` / `.type-lead` live in `@layer utilities`: to recolor them on a coloured surface use the important form (`text-primary-foreground!`).
+## PDP conversion layout (`/[slug]/products/[handle]`)
+
+- Buy box order (< `lg`): price → options → quantity stepper + Add to cart → Buy now → volume cards → trust lines → offer card. From `lg`: price → offer → options → volume cards → CTAs. Acceptance at 390x844: h1, price and Add to cart bottom edge sit inside the first fold (`e2e/pdp-buybox.spec.ts`).
+- Gallery: one DOM list; below `lg` a snap-x carousel with a `1 / N` indicator and `max-h-[34svh]` media, from `lg` main image + thumbnail strip (only with 2+ media).
+- Sticky buy bar: bottom bar < `lg` (footer padding reserved via `body:has([data-product-sticky-bar]) footer` in `globals.css`), pinned under the header from `lg`; shows the quantity-aware total and `-X% OFF`.
+- Specs and size guide are `rounded-2xl border bg-card p-6` cards side by side on `lg`; the size guide is closed below `lg` and opens from the `#product-size-guide` pill or URL hash.
+- Reviews: two columns on `lg` (summary + histogram | list), "All / With photos" chips appear only when a review has `media`; Q&A shows the first 3 answers open and merges `objecoesBelfort` (deduped) into the FAQPage JSON-LD.
+- Showcase: recently viewed first, filled to 4 cards with related products ("You may also like"); peek carousel (`auto-cols-[46%]`) below `sm`.
+- Volume tiers are display-only until `npm run shopify:volume-discount` has created the matching automatic discounts (see [SHOPIFY.md](SHOPIFY.md)).
 ## UX close-out
 
 Also run the short checklist at the bottom of [`ux-principles.mdc`](../.cursor/rules/ux-principles.mdc) (Jakob chrome, one primary CTA, touch targets, contrast/links, empty/loading, semantic specs, policy copy vs `market_policy`).
