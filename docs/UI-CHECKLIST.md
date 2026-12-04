@@ -44,12 +44,12 @@ Tokens: `src/config/theme.config.ts` (HEX -> HSL). Contrast is asserted in `src/
 - `.type-heading` / `.type-lead` live in `@layer utilities`: to recolor them on a coloured surface use the important form (`text-primary-foreground!`).
 ## PDP conversion layout (`/[slug]/products/[handle]`)
 
-- Buy box order (< `lg`): price → options → quantity stepper + Add to cart → Buy now → volume cards → trust lines → offer card. From `lg`: price → offer → options → volume cards → CTAs. Acceptance at 390x844: h1, price and Add to cart bottom edge sit inside the first fold (`e2e/pdp-buybox.spec.ts`).
+- Buy box order (< `lg`): price → options → quantity stepper + **Buy now (primary)** → Add to cart (outline, secondary; still opens the cart drawer) → volume cards → trust lines → offer card. From `lg`: price → offer → options → volume cards → CTAs. Acceptance at 390x844: h1, price and Buy now bottom edge sit inside the first fold (`e2e/pdp-buybox.spec.ts`).
 - Gallery: one DOM list; below `lg` a snap-x carousel with a `1 / N` indicator and `max-h-[34svh]` media, from `lg` main image + thumbnail strip (only with 2+ media).
-- Sticky buy bar: bottom bar < `lg` (footer padding reserved via `body:has([data-product-sticky-bar]) footer` in `globals.css`), pinned under the header from `lg`; shows the quantity-aware total and `-X% OFF`.
+- Sticky buy bar: bottom bar < `lg` (footer padding reserved via `body:has([data-product-sticky-bar]) footer` in `globals.css`), pinned under the header from `lg`; shows the quantity-aware total and `-X% OFF` with **Buy now** (one row, no wrap; boundingBox-checked in `e2e/pdp-buybox.spec.ts`).
 - Specs and size guide are `rounded-2xl border bg-card p-6` cards side by side on `lg`; the size guide is closed below `lg` and opens from the `#product-size-guide` pill or URL hash.
 - Reviews: two columns on `lg` (summary + histogram | list), "All / With photos" chips appear only when a review has `media`; Q&A shows the first 3 answers open and merges `objecoesBelfort` (deduped) into the FAQPage JSON-LD.
-- Showcase: recently viewed first, filled to 4 cards with related products ("You may also like"); peek carousel (`auto-cols-[46%]`) below `sm`.
+- Showcase: one list under one heading — recently viewed first, filled to 4 cards with related products (heading falls back to "You may also like" when nothing was viewed); peek carousel (`auto-cols-[46%]`) below `sm`.
 - Volume tiers are display-only until `npm run shopify:volume-discount` has created the matching automatic discounts (see [SHOPIFY.md](SHOPIFY.md)).
 ## UX close-out
 

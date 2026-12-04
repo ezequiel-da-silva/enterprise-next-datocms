@@ -37,7 +37,8 @@ test.describe("search results page", () => {
     const term = "zzzxqjv";
     await submitFromHeader(page, term);
     await page.waitForURL(new RegExp(`[?&]q=${term}`));
-    await expect(page.getByText(/no results for/i)).toBeVisible();
+    // Scoped to <main>: the header search listbox can show the same "No results for" copy.
+    await expect(page.getByRole("main").getByText(/no results for/i).first()).toBeVisible();
 
     await expect
       .poll(async () =>

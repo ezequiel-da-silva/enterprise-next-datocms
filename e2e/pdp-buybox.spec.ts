@@ -12,7 +12,8 @@ async function productPath(request: APIRequestContext): Promise<string | null> {
   return loc ? new URL(loc).pathname : null;
 }
 
-const ADD_TO_CART = 'form:has(input[name="variantId"]) button[type="submit"]';
+const BUY_NOW = 'main#main-content form[data-buy-now] button[type="submit"]';
+const ADD_TO_CART = 'main#main-content form[data-add-to-cart] button[type="submit"]';
 
 async function openProduct(page: Page, request: APIRequestContext) {
   const path = await productPath(request);
@@ -39,16 +40,17 @@ test.describe("PDP buy box (desktop)", () => {
     const qty = Number(await input.inputValue());
     expect(qty).toBeGreaterThan(1);
 
-    // The hidden form field posted by Add to cart carries the same quantity.
-    await expect(page.locator('form:has(input[name="variantId"]) input[name="quantity"]').first()).toHaveValue(
-      String(qty),
-    );
+    // The hidden quantity fields posted by Buy now (primary) and Add to cart (secondary) match.
+    for (const form of ['form[data-buy-now]', 'form[data-add-to-cart]']) {
+      if ((await page.locator(`main#main-content ${form}`).count()) === 0) continue;
+      await expect(page.locator(`main#main-content ${form} input[name="quantity"]`).first()).toHaveValue(String(qty));
+    }
   });
 
   test("specs and size guide are open cards side by side", async ({ page, request }) => {
     await openProduct(page, request);
-    const specs = page.locator("#product-specs");
-    const guide = page.locator("#product-size-guide");
+    const specs = page.locator("main#main-content #product-specs:visible").first();
+    const guide = page.locator("main#main-content #product-size-guide:visible").first();
     test.skip((await specs.count()) === 0 || (await guide.count()) === 0, "product has no specs/size chart");
     await expect(guide).toHaveJSProperty("open", true);
     const [a, b] = await Promise.all([specs.boundingBox(), guide.boundingBox()]);
@@ -66,23 +68,27 @@ test.describe("PDP buy box (desktop)", () => {
 test.describe("PDP mobile (390×844)", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("title, price and Add to cart fit in the first fold", async ({ page, request }) => {
+  test("title, price and Buy now fit in the first fold", async ({ page, request }) => {
     await openProduct(page, request);
-    const cta = page.locator(ADD_TO_CART).first();
-    test.skip((await cta.count()) === 0, "cart disabled — no Add to cart");
+    // Primary CTA = first submit in document order (Buy now; Add to cart when Buy now is unavailable).
+    const cta = page.locator(`${BUY_NOW}, ${ADD_TO_CART}`).first();
+    test.skip((await cta.count()) === 0, "cart disabled — no Buy now");
     await expect(page.locator("h1")).toBeInViewport();
     const box = await cta.boundingBox();
-    expect(box, "Add to cart is rendered").not.toBeNull();
-    expect(box!.y + box!.height, "Add to cart bottom is above the 844px fold").toBeLessThanOrEqual(844);
+    expect(box, "Buy now is rendered").not.toBeNull();
+    expect(box!.y + box!.height, "Buy now bottom is above the 844px fold").toBeLessThanOrEqual(844);
     expect(box!.height).toBeGreaterThanOrEqual(44);
   });
 
   test("size guide starts closed and opens from the pill", async ({ page, request }) => {
     await openProduct(page, request);
-    const guide = page.locator("#product-size-guide");
+    // Scoped to visible nodes in <main>: a streamed/hidden copy must not trip strict mode.
+    const guide = page.locator("main#main-content #product-size-guide:visible").first();
+    const pill = page.locator('main#main-content a[href="#product-size-guide"]').first();
     test.skip((await guide.count()) === 0, "product has no size chart");
+    test.skip((await pill.count()) === 0, "storefront disabled — no size guide pill in the buy box");
     await expect(guide).toHaveJSProperty("open", false);
-    await page.locator('a[href="#product-size-guide"]').first().click();
+    await pill.click();
     await expect(guide).toHaveJSProperty("open", true);
   });
 
@@ -126,5 +132,62 @@ test.describe("PDP mobile (390×844)", () => {
     expect(linkBox!.y + linkBox!.height, "last footer link sits above the sticky bar").toBeLessThanOrEqual(
       barBox!.y + 1,
     );
+  });
+});
+
+test.describe("PDP sticky buy bar (desktop)", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("Buy now fits one row beside title and price, flush under the header", async ({ page, request }) => {
+    await openProduct(page, request);
+    test.skip((await page.locator("[data-product-sticky-bar]").count()) === 0, "cart disabled — no sticky bar");
+    const bar = page.locator('[data-ui-section="ProductStickyBuyBar"]');
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => window.scrollBy(0, 600));
+        return bar.count();
+      }, { timeout: 15_000 })
+      .toBeGreaterThan(0);
+    await expect(bar).toBeVisible();
+
+    const cta = bar.locator("button[type='submit'], a").last();
+    const title = bar.locator("p").first();
+    const header = page.locator("header").first();
+    const [barBox, ctaBox, titleBox, headerBox] = await Promise.all([
+      bar.boundingBox(),
+      cta.boundingBox(),
+      title.boundingBox(),
+      header.boundingBox(),
+    ]);
+    expect(barBox && ctaBox && titleBox && headerBox).toBeTruthy();
+
+    expect(ctaBox!.height, "button keeps its single-line height").toBeLessThanOrEqual(56);
+    expect(barBox!.height, "bar stays a single row").toBeLessThanOrEqual(72);
+    const centerY = (b: { y: number; height: number }) => b.y + b.height / 2;
+    expect(Math.abs(centerY(ctaBox!) - centerY(titleBox!)), "title and button share a row").toBeLessThan(24);
+    expect(ctaBox!.x + ctaBox!.width, "button is inside the viewport").toBeLessThanOrEqual(1280);
+    expect(titleBox!.x + titleBox!.width, "title does not run under the button").toBeLessThanOrEqual(ctaBox!.x + 1);
+    // Flush under the sticky header: no overlap, no gap larger than 2px.
+    const headerBottom = headerBox!.y + headerBox!.height;
+    expect(barBox!.y).toBeGreaterThanOrEqual(headerBottom - 1);
+    expect(barBox!.y).toBeLessThanOrEqual(headerBottom + 2);
+
+    if ((await bar.locator("form[data-buy-now]").count()) > 0) {
+      await expect(cta).toHaveText(/buy now|comprar/i);
+    }
+  });
+});
+
+/** Opt-in (needs Storefront credentials): the secondary Add to cart still opens the cart drawer. */
+test.describe("PDP Add to cart (secondary) opens the cart drawer", () => {
+  test.skip(process.env.E2E_SHOP !== "1", "E2E_SHOP=1 not set");
+
+  test("click opens the dialog with the cart", async ({ page, request }) => {
+    await openProduct(page, request);
+    const addToCart = page.locator(ADD_TO_CART).first();
+    test.skip((await addToCart.count()) === 0 || !(await addToCart.isEnabled()), "no purchasable variant");
+    await addToCart.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).not.toHaveURL(/checkout/);
   });
 });
