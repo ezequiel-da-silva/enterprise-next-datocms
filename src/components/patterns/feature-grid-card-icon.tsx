@@ -13,11 +13,11 @@ export function FeatureGridCardIcon({ icon, className }: FeatureGridCardIconProp
   return (
     <div
       className={cn(
-        "inline-flex size-12 items-center justify-center rounded-xl bg-muted text-foreground",
+        "inline-flex size-12 items-center justify-center rounded-xl bg-accent text-primary",
         className,
       )}
     >
-      <DynamicFaIcon icon={icon} size="lg" className="text-foreground" />
+      <DynamicFaIcon icon={icon} size="lg" className="text-primary" />
     </div>
   );
 }

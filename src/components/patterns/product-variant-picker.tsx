@@ -302,7 +302,7 @@ export function ProductVariantPicker({
           <div className="flex items-start justify-between gap-3">
             <div aria-live="polite" className="min-w-0 flex-1 space-y-1">
               {badgeLabel ? (
-                <p className="inline-flex rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-secondary-foreground">
+                <p className="inline-flex rounded-md bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
                   {badgeLabel}
                 </p>
               ) : null}

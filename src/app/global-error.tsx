@@ -65,7 +65,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               padding: "0.625rem 1rem",
               borderRadius: "0.375rem",
               border: "none",
-              background: "#A78BFA",
+              background: "#818CF8",
               color: "#0F172A",
               fontWeight: 600,
               cursor: "pointer",

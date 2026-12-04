@@ -2,10 +2,10 @@
  * Single source of truth for design tokens (colors, typography).
  * HSL channels are space-separated for Tailwind opacity: hsl(var(--token) / 0.5)
  *
- * Paleta "Autoridade Moderna e Tecnológica" — regra 60-30-10:
+ * Paleta "Autoridade Moderna e Tecnológica" (refinada: marinho real + índigo) — regra 60-30-10:
  *  - 60% superfícies: background / card / popover / muted / border / input
  *  - 30% estrutura e tipografia: foreground / secondary / muted-foreground
- *  - 10% destaque (ametista): primary / primary-hover / accent / ring — só em conversão
+ *  - 10% destaque (índigo): primary / primary-hover / accent / ring — só em conversão
  *    (CTA, barra gamificada, 2x Pontos, % OFF, foco de teclado). Ver docs/UI-CHECKLIST.md.
  * Valores escritos em HEX (legível, auditável) e convertidos para canais HSL por `hexToHsl`.
  */
@@ -41,29 +41,29 @@ export const themeConfig = {
     light: {
       /* 60% — Branco Neve: fundo geral. */
       background: hexToHsl("#F8FAFC"),
-      /* 30% — Azul Marinho Profundo: 17.06:1 sobre `background`. */
-      foreground: hexToHsl("#0F172A"),
+      /* 30% — Marinho Real (azul de verdade, não "preto"): 14.04:1 sobre `background`. */
+      foreground: hexToHsl("#172554"),
       /* Superfície elevada (cards, popovers, drawers). */
       card: hexToHsl("#FFFFFF"),
-      cardForeground: hexToHsl("#0F172A"),
+      cardForeground: hexToHsl("#172554"),
       popover: hexToHsl("#FFFFFF"),
-      popoverForeground: hexToHsl("#0F172A"),
+      popoverForeground: hexToHsl("#172554"),
       muted: hexToHsl("#F1F5F9"),
       /* 7.24:1 sobre `background`, 6.92:1 sobre `muted` (AA sitewide; AAA sobre o fundo). */
       mutedForeground: hexToHsl("#475569"),
       border: hexToHsl("#E2E8F0"),
       input: hexToHsl("#E2E8F0"),
       /* 30% — blocos estruturais e botões secundários. */
-      secondary: hexToHsl("#1E293B"),
+      secondary: hexToHsl("#172554"),
       secondaryForeground: hexToHsl("#F8FAFC"),
-      /* 10% — Ametista Viva: `primaryForeground` 7.10:1 (AAA). Foco visível 6.79:1. */
-      primary: hexToHsl("#6D28D9"),
+      /* 10% — Índigo Elétrico: `primaryForeground` 6.29:1 (AA), hover #4338CA 7.90:1. Texto/ícone 6.01:1 sobre `background`. */
+      primary: hexToHsl("#4F46E5"),
       primaryForeground: hexToHsl("#FFFFFF"),
-      primaryHover: hexToHsl("#5B21B6"),
-      /* Ametista Suave: hover de itens/combobox e bloco de oferta. */
-      accent: hexToHsl("#EDE9FE"),
-      accentForeground: hexToHsl("#4C1D95"),
-      ring: hexToHsl("#6D28D9"),
+      primaryHover: hexToHsl("#4338CA"),
+      /* Índigo Suave: badges informativos, tiles de ícone, hover de combobox e bloco de oferta. */
+      accent: hexToHsl("#E0E7FF"),
+      accentForeground: hexToHsl("#312E81"),
+      ring: hexToHsl("#4F46E5"),
       /* `text-destructive` em 12px: l:51 dava 4.34:1 sobre branco, abaixo de AA. */
       destructive: { h: 0, s: 72, l: 47 } satisfies HslChannels,
       destructiveForeground: { h: 0, s: 0, l: 100 } satisfies HslChannels,
@@ -82,16 +82,16 @@ export const themeConfig = {
       secondary: hexToHsl("#1E293B"),
       secondaryForeground: hexToHsl("#F8FAFC"),
       /*
-       * Ametista Luminosa. A spec pedia #8B5CF6, mas `primaryForeground` #0F172A dava 4.22:1
-       * e o texto `primary` sobre o fundo 4.45:1 (< AA). #A78BFA: 6.56:1 / 6.92:1.
-       * O anel de foco mantém #8B5CF6 (4.45:1 ≥ 3:1 de indicador de foco).
+       * Índigo Luminoso (#818CF8). O violeta #8B5CF6 da spec original dava 4.22:1 com `primaryForeground`
+       * (< AA). #818CF8: 5.98:1 com #0F172A e 6.31:1 como texto sobre `background`.
+       * O anel de foco usa o mesmo tom (≥ 3:1 de indicador de foco).
        */
-      primary: hexToHsl("#A78BFA"),
+      primary: hexToHsl("#818CF8"),
       primaryForeground: hexToHsl("#0F172A"),
-      primaryHover: hexToHsl("#C4B5FD"),
-      accent: hexToHsl("#2E1065"),
-      accentForeground: hexToHsl("#EDE9FE"),
-      ring: hexToHsl("#8B5CF6"),
+      primaryHover: hexToHsl("#A5B4FC"),
+      accent: hexToHsl("#1E1B4B"),
+      accentForeground: hexToHsl("#E0E7FF"),
+      ring: hexToHsl("#818CF8"),
       /* Vermelho escuro (l:31) sobre `card` dava 1.77:1 nas mensagens de erro: clareado para AA. */
       destructive: { h: 0, s: 84, l: 68 } satisfies HslChannels,
       /* Par invertido no escuro: texto navy sobre a superfície vermelha clara. */

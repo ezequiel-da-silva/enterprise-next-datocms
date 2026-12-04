@@ -27,7 +27,7 @@ const { light, dark } = themeConfig.colors;
 
 describe("hexToHsl", () => {
   it("round-trips hex values through HSL within 1/255 per channel", () => {
-    for (const hex of ["#F8FAFC", "#6D28D9", "#A78BFA", "#0B1120", "#FFFFFF", "#2E1065"]) {
+    for (const hex of ["#F8FAFC", "#4F46E5", "#818CF8", "#172554", "#FFFFFF", "#1E1B4B"]) {
       const rgb = hslToRgbApprox(hexToHsl(hex));
       const expected = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
       expect(Math.abs(rgb.r - expected[0]!)).toBeLessThanOrEqual(1);
@@ -57,8 +57,10 @@ describe("palette contrast (60-30-10)", () => {
     expect(contrast(light.mutedForeground, light.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("light: amethyst CTA is AAA and the focus ring is a visible indicator", () => {
-    expect(contrast(light.primaryForeground, light.primary)).toBeGreaterThanOrEqual(7);
+  it("light: indigo CTA is AA (hover AAA), brand text passes AA, focus ring is visible", () => {
+    expect(contrast(light.primaryForeground, light.primary)).toBeGreaterThanOrEqual(6);
+    expect(contrast(light.primary, light.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(light.primary, light.accent)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(light.primaryForeground, light.primaryHover)).toBeGreaterThanOrEqual(7);
     expect(contrast(light.ring, light.background)).toBeGreaterThanOrEqual(3);
     expect(contrast(light.ring, light.card)).toBeGreaterThanOrEqual(3);
@@ -73,7 +75,7 @@ describe("palette contrast (60-30-10)", () => {
     expect(contrast(dark.secondaryForeground, dark.secondary)).toBeGreaterThanOrEqual(7);
   });
 
-  it("dark: amethyst is AA as a fill and as text, and accent pairs pass", () => {
+  it("dark: indigo is AA as a fill and as text, and accent pairs pass", () => {
     expect(contrast(dark.primaryForeground, dark.primary)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(dark.primaryForeground, dark.primaryHover)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(dark.primary, dark.background)).toBeGreaterThanOrEqual(4.5);
@@ -81,6 +83,8 @@ describe("palette contrast (60-30-10)", () => {
     expect(contrast(dark.accentForeground, dark.accent)).toBeGreaterThanOrEqual(7);
     expect(contrast(dark.ring, dark.background)).toBeGreaterThanOrEqual(3);
     expect(contrast(dark.ring, dark.card)).toBeGreaterThanOrEqual(3);
+    expect(contrast(dark.primary, dark.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark.mutedForeground, dark.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps destructive pairs readable in both schemes", () => {

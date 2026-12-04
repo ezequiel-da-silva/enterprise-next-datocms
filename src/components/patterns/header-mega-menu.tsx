@@ -86,7 +86,7 @@ function CampaignColumn({
         <ResolvedMegaLink
           record={cta}
           locale={locale}
-          className="inline-flex w-fit bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground hover:bg-secondary/90 hover:text-secondary-foreground"
+          className="inline-flex w-fit bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground hover:bg-accent/80 hover:text-accent-foreground"
           onNavigate={onNavigate}
         />
       ) : null}

@@ -71,7 +71,7 @@ export function CatalogProductCard({
         }}
       />
       {marketingBadge ? (
-        <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-secondary-foreground">
+        <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-md bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
           {marketingBadge}
         </p>
       ) : null}

@@ -52,7 +52,7 @@ export function CatalogFiltersDrawer({
       >
         {openFiltersLabel}
         {activeFacetCount > 0 ? (
-          <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-secondary px-1.5 text-xs font-semibold text-secondary-foreground">
+          <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-accent-foreground">
             {activeFacetCount}
           </span>
         ) : null}
