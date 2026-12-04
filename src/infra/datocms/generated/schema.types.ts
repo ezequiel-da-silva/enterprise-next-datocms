@@ -1091,6 +1091,20 @@ export type FloatFilter = {
   neq?: InputMaybe<Scalars['FloatType']['input']>;
 };
 
+/** Specifies how to filter Multiple files/images field */
+export type GalleryFilter = {
+  /** Filter records that have all of the specified uploads. The specified values must be Upload IDs */
+  allIn?: InputMaybe<Array<InputMaybe<Scalars['UploadId']['input']>>>;
+  /** Filter records that have one of the specified uploads. The specified values must be Upload IDs */
+  anyIn?: InputMaybe<Array<InputMaybe<Scalars['UploadId']['input']>>>;
+  /** Search for records with an exact match. The specified values must be Upload IDs */
+  eq?: InputMaybe<Array<InputMaybe<Scalars['UploadId']['input']>>>;
+  /** Filter records with the specified field defined (i.e. with any value) or not */
+  exists?: InputMaybe<Scalars['BooleanType']['input']>;
+  /** Filter records that do not have any of the specified uploads. The specified values must be Upload IDs */
+  notIn?: InputMaybe<Array<InputMaybe<Scalars['UploadId']['input']>>>;
+};
+
 export type GlobalSeoField = {
   __typename?: 'GlobalSeoField';
   facebookPageUrl?: Maybe<Scalars['String']['output']>;
@@ -4549,6 +4563,7 @@ export type ProductReviewModelFilter = {
   comment?: InputMaybe<TextFilter>;
   date?: InputMaybe<DateFilter>;
   id?: InputMaybe<ItemIdFilter>;
+  media?: InputMaybe<GalleryFilter>;
   rating?: InputMaybe<IntegerFilter>;
   title?: InputMaybe<StringFilter>;
   verifiedRider?: InputMaybe<BooleanFilter>;
@@ -4607,6 +4622,7 @@ export type ProductReviewRecord = RecordInterface & {
   comment?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['Date']['output']>;
   id: Scalars['ItemId']['output'];
+  media: Array<FileField>;
   rating?: Maybe<Scalars['IntType']['output']>;
   title?: Maybe<Scalars['String']['output']>;
   verifiedRider: Scalars['BooleanType']['output'];

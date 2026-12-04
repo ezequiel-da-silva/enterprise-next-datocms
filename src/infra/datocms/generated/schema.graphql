@@ -1072,6 +1072,30 @@ Represents signed double-precision fractional values as specified by [IEEE 754](
 """
 scalar FloatType
 
+"""Specifies how to filter Multiple files/images field"""
+input GalleryFilter {
+  """
+  Filter records that have all of the specified uploads. The specified values must be Upload IDs
+  """
+  allIn: [UploadId]
+  """
+  Filter records that have one of the specified uploads. The specified values must be Upload IDs
+  """
+  anyIn: [UploadId]
+  """
+  Search for records with an exact match. The specified values must be Upload IDs
+  """
+  eq: [UploadId]
+  """
+  Filter records with the specified field defined (i.e. with any value) or not
+  """
+  exists: BooleanType
+  """
+  Filter records that do not have any of the specified uploads. The specified values must be Upload IDs
+  """
+  notIn: [UploadId]
+}
+
 type GlobalSeoField {
   facebookPageUrl: String
   fallbackSeo: SeoField
@@ -4477,6 +4501,7 @@ input ProductReviewModelFilter {
   comment: TextFilter
   date: DateFilter
   id: ItemIdFilter
+  media: GalleryFilter
   rating: IntegerFilter
   title: StringFilter
   verifiedRider: BooleanFilter
@@ -4559,6 +4584,7 @@ type ProductReviewRecord implements RecordInterface {
   ): String
   date: Date
   id: ItemId!
+  media: [FileField!]!
   rating: IntType
   title(
     """
