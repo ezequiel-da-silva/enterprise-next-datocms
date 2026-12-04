@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.67.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.66.0...next-dato-v0.67.0) (2026-12-04)
+
+
+### Features
+
+* **cms:** add review photos field and offer seed script ([0ded298](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/0ded298d55cdb14ffcf2ee39dc12d5cff24f7269))
+* **core:** resolve volume pricing for a quantity ([c47e582](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/c47e582af69dca21cb54039f8915565c923d41a1))
+* **datocms:** add PRODUCT_PAGE_BY_HANDLE_WITHOUT_REVIEW_MEDIA query to handle missing review media gracefully ([b4e5113](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/b4e511347417acb133c30ab0ba3e44d05de75f00))
+* **next:** sync offer metafields from product webhook and add volume discount script ([0fab128](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/0fab12830819bc99cb7a2f52f2e365fb75c848dd))
+* **ui:** apply modern authority 60-30-10 palette ([b256952](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/b2569520c451f738a24bc1156c1d127a638f163d))
+* **ui:** lighten palette with royal navy and indigo ([b40a392](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/b40a3926c91dc132760a5393691f7043c766f31e))
+* **ui:** make buy now the primary pdp cta and sticky bar action ([fd01913](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/fd01913316dc09e345fa404bd63996d5464bdf3e))
+* **ui:** merge recently viewed and related into one showcase ([080fe8c](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/080fe8c3a2c1c3c1a6ab12324d680b5932c45f52))
+* **ui:** upgrade PDP conversion buy box, reviews, specs and mobile layout ([4c11b28](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/4c11b28212bf7318cd03a997a548a81a353c282e))
+
+
+### Refactoring
+
+* **ui:** keep three volume cards on one mobile row ([a9bc2a7](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/a9bc2a794efbe2590e036755c3754ca3d25dd637))
+
+
+### Documentation
+
+* **ui:** document PDP conversion layout checklist ([897a669](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/897a669522a907c83e46e4b7effec94dc3676b1d))
+
+
+### Chores
+
+* **codegen:** regenerate types after product_review media ([539acc2](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/539acc2ea7723bebef3c06013ed09e864f6f7d31))
+* **env:** update .env.example to include optional WhatsApp B2B phone configuration ([5c3fe4a](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/5c3fe4ae35caf374a2ff5ab538782486a845b82f))
+
 ## [0.66.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.65.0...next-dato-v0.66.0) (2026-12-03)
 
 
