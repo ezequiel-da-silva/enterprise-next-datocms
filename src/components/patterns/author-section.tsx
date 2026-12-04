@@ -58,7 +58,7 @@ export function AuthorSection({ author, locale, contentLinkGroup }: AuthorSectio
             </h2>
             {role ? <p className="text-sm text-muted-foreground">{role}</p> : null}
             <p className="text-sm text-muted-foreground">
-              <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/${locale}/blog/author/${author.authorSlug}`}>
+              <Link className="font-medium text-foreground underline underline-offset-4 hover:no-underline" href={`/${locale}/blog/author/${author.authorSlug}`}>
                 Ver perfil do autor
               </Link>
             </p>
@@ -68,7 +68,7 @@ export function AuthorSection({ author, locale, contentLinkGroup }: AuthorSectio
             <p className="text-sm">
               <a
                 href={socialHref}
-                className="font-medium text-primary underline-offset-4 hover:underline"
+                className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
                 rel="noopener noreferrer"
                 target="_blank"
               >

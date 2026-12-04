@@ -249,7 +249,7 @@ export function CatalogFilters({
             <Link
               href={clearFacetsHref}
               scroll={false}
-              className="touch-target-text text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="touch-target-text text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
             >
               {copy.clearFilters}
             </Link>

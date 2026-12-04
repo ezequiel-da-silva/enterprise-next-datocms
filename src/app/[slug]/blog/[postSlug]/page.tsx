@@ -152,7 +152,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <Link
                   key={c.id}
                   href={`/${locale}/blog/category/${c.categorySlug}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground hover:border-primary/30"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground hover:border-foreground/30"
                 >
                   {chip}
                 </Link>

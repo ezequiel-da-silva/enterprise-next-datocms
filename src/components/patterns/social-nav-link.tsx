@@ -78,7 +78,7 @@ export function SocialNavLink({ link }: { link: SocialLinkNav }) {
   const url = link.url?.trim() ?? "";
   if (!url || !isSafeExternalHref(url)) return null;
   const className =
-    "touch-target rounded-full border border-border bg-muted/60 text-foreground transition hover:border-primary/40 hover:bg-muted";
+    "touch-target rounded-full border border-border bg-muted/60 text-foreground transition hover:border-foreground/40 hover:bg-muted";
 
   const platform = link.plataforma?.trim() || "Social";
   const accessibleName = link.linkAria?.trim() || platformGlyph(platform).label || platform;

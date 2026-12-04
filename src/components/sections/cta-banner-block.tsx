@@ -76,6 +76,7 @@ function cardSurfaceClasses(theme: CtaBannerBgTheme): string {
  * Superfície escura (`bg-primary` ou foto + scrim): texto e bordas a 100%.
  * `color-mix` (`/80`) falhava WCAG AA; a classe `dark` no overlay invertia
  * `primary-foreground` para navy e deixava o botão ilegível.
+ * Exceção de paleta: branco/preto fixos sobre foto + scrim (não seguem o tema).
  */
 const OVERLAY_OUTLINE_BUTTON =
   "border-white bg-transparent text-white hover:bg-white/15 hover:text-white";
@@ -200,7 +201,8 @@ function CtaBannerContent({
           id={headingId}
           className={cn(
             "type-heading",
-            isOverlay ? "text-white" : undefined,
+            // `!`: `.type-heading` / `.type-lead` vivem em `@layer utilities` e vencem a classe por ordem de CSS.
+            isOverlay ? "text-white!" : isPrimary ? "text-primary-foreground!" : undefined,
             eyebrow ? "mt-3" : undefined,
           )}
         >
@@ -212,7 +214,7 @@ function CtaBannerContent({
         <p
           className={cn(
             "type-lead mt-4 max-w-2xl",
-            isOverlay ? "text-white" : isPrimary ? "text-primary-foreground" : undefined,
+            isOverlay ? "text-white!" : isPrimary ? "text-primary-foreground!" : undefined,
             options.variant !== "split" && "self-center",
           )}
         >

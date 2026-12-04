@@ -55,7 +55,7 @@ export function ProductInlineCard({ locale, product }: ProductInlineCardProps) {
               <s>{deal.compareAtPriceLabel}</s>
               <span
                 data-discount-pill=""
-                className="rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold text-background"
+                className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground"
               >
                 {formatDiscountPill(deal.discountPercent)}
               </span>

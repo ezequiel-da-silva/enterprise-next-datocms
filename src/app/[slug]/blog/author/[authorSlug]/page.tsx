@@ -162,7 +162,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
             {role ? <p className="mt-2 text-sm text-muted-foreground">{role}</p> : null}
             {socialHref ? (
               <p className="mt-2 text-sm">
-                <a href={socialHref} className="font-medium text-primary underline-offset-4 hover:underline" rel="noopener noreferrer" target="_blank">
+                <a href={socialHref} className="font-medium text-foreground underline underline-offset-4 hover:no-underline" rel="noopener noreferrer" target="_blank">
                 {social?.plataforma?.trim() ? social.plataforma : "Perfil"}
                 </a>
               </p>

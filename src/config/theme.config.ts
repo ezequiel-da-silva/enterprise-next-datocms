@@ -1,45 +1,97 @@
 /**
  * Single source of truth for design tokens (colors, typography).
  * HSL channels are space-separated for Tailwind opacity: hsl(var(--token) / 0.5)
+ *
+ * Paleta "Autoridade Moderna e Tecnológica" — regra 60-30-10:
+ *  - 60% superfícies: background / card / popover / muted / border / input
+ *  - 30% estrutura e tipografia: foreground / secondary / muted-foreground
+ *  - 10% destaque (ametista): primary / primary-hover / accent / ring — só em conversão
+ *    (CTA, barra gamificada, 2x Pontos, % OFF, foco de teclado). Ver docs/UI-CHECKLIST.md.
+ * Valores escritos em HEX (legível, auditável) e convertidos para canais HSL por `hexToHsl`.
  */
 
 export type HslChannels = { h: number; s: number; l: number };
 export type RgbChannels = { r: number; g: number; b: number };
 
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/** `#RRGGBB` → canais HSL (2 casas): o round-trip não desvia mais que 1/255 por canal. */
+export function hexToHsl(hex: string): HslChannels {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) throw new Error(`Invalid hex color: ${hex}`);
+  const value = match[1]!;
+  const r = parseInt(value.slice(0, 2), 16) / 255;
+  const g = parseInt(value.slice(2, 4), 16) / 255;
+  const b = parseInt(value.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const delta = max - min;
+  if (delta === 0) return { h: 0, s: 0, l: round2(l * 100) };
+  const s = delta / (1 - Math.abs(2 * l - 1));
+  let h: number;
+  if (max === r) h = ((g - b) / delta) % 6;
+  else if (max === g) h = (b - r) / delta + 2;
+  else h = (r - g) / delta + 4;
+  return { h: round2(((h * 60) % 360 + 360) % 360), s: round2(s * 100), l: round2(l * 100) };
+}
+
 export const themeConfig = {
   colors: {
     light: {
-      background: { h: 0, s: 0, l: 100 } satisfies HslChannels,
-      foreground: { h: 222, s: 47, l: 11 } satisfies HslChannels,
-      /* Superfície elevada (cards). No escuro fica acima do fundo, senão o card desaparece. */
-      card: { h: 0, s: 0, l: 100 } satisfies HslChannels,
-      cardForeground: { h: 222, s: 47, l: 11 } satisfies HslChannels,
-      muted: { h: 210, s: 40, l: 96 } satisfies HslChannels,
-      /* l:47 dava 4.29:1 sobre `muted`; l:44 ainda falhava em preços com opacity no card — AA sitewide. */
-      mutedForeground: { h: 215, s: 16, l: 40 } satisfies HslChannels,
-      border: { h: 214, s: 32, l: 91 } satisfies HslChannels,
-      ring: { h: 222, s: 84, l: 5 } satisfies HslChannels,
-      primary: { h: 222, s: 47, l: 11 } satisfies HslChannels,
-      primaryForeground: { h: 210, s: 40, l: 98 } satisfies HslChannels,
-      accent: { h: 210, s: 40, l: 96 } satisfies HslChannels,
-      accentForeground: { h: 222, s: 47, l: 11 } satisfies HslChannels,
+      /* 60% — Branco Neve: fundo geral. */
+      background: hexToHsl("#F8FAFC"),
+      /* 30% — Azul Marinho Profundo: 17.06:1 sobre `background`. */
+      foreground: hexToHsl("#0F172A"),
+      /* Superfície elevada (cards, popovers, drawers). */
+      card: hexToHsl("#FFFFFF"),
+      cardForeground: hexToHsl("#0F172A"),
+      popover: hexToHsl("#FFFFFF"),
+      popoverForeground: hexToHsl("#0F172A"),
+      muted: hexToHsl("#F1F5F9"),
+      /* 7.24:1 sobre `background`, 6.92:1 sobre `muted` (AA sitewide; AAA sobre o fundo). */
+      mutedForeground: hexToHsl("#475569"),
+      border: hexToHsl("#E2E8F0"),
+      input: hexToHsl("#E2E8F0"),
+      /* 30% — blocos estruturais e botões secundários. */
+      secondary: hexToHsl("#1E293B"),
+      secondaryForeground: hexToHsl("#F8FAFC"),
+      /* 10% — Ametista Viva: `primaryForeground` 7.10:1 (AAA). Foco visível 6.79:1. */
+      primary: hexToHsl("#6D28D9"),
+      primaryForeground: hexToHsl("#FFFFFF"),
+      primaryHover: hexToHsl("#5B21B6"),
+      /* Ametista Suave: hover de itens/combobox e bloco de oferta. */
+      accent: hexToHsl("#EDE9FE"),
+      accentForeground: hexToHsl("#4C1D95"),
+      ring: hexToHsl("#6D28D9"),
       /* `text-destructive` em 12px: l:51 dava 4.34:1 sobre branco, abaixo de AA. */
       destructive: { h: 0, s: 72, l: 47 } satisfies HslChannels,
       destructiveForeground: { h: 0, s: 0, l: 100 } satisfies HslChannels,
     },
     dark: {
-      background: { h: 224, s: 71, l: 4 } satisfies HslChannels,
-      foreground: { h: 210, s: 40, l: 98 } satisfies HslChannels,
-      card: { h: 222, s: 42, l: 12 } satisfies HslChannels,
-      cardForeground: { h: 210, s: 40, l: 98 } satisfies HslChannels,
-      muted: { h: 215, s: 28, l: 17 } satisfies HslChannels,
-      mutedForeground: { h: 217, s: 10, l: 70 } satisfies HslChannels,
-      border: { h: 215, s: 28, l: 17 } satisfies HslChannels,
-      ring: { h: 212, s: 100, l: 48 } satisfies HslChannels,
-      primary: { h: 210, s: 40, l: 98 } satisfies HslChannels,
-      primaryForeground: { h: 222, s: 47, l: 11 } satisfies HslChannels,
-      accent: { h: 215, s: 28, l: 17 } satisfies HslChannels,
-      accentForeground: { h: 210, s: 40, l: 98 } satisfies HslChannels,
+      background: hexToHsl("#0B1120"),
+      foreground: hexToHsl("#F8FAFC"),
+      card: hexToHsl("#0F172A"),
+      cardForeground: hexToHsl("#F8FAFC"),
+      popover: hexToHsl("#0F172A"),
+      popoverForeground: hexToHsl("#F8FAFC"),
+      muted: hexToHsl("#1E293B"),
+      mutedForeground: hexToHsl("#94A3B8"),
+      border: hexToHsl("#334155"),
+      input: hexToHsl("#334155"),
+      secondary: hexToHsl("#1E293B"),
+      secondaryForeground: hexToHsl("#F8FAFC"),
+      /*
+       * Ametista Luminosa. A spec pedia #8B5CF6, mas `primaryForeground` #0F172A dava 4.22:1
+       * e o texto `primary` sobre o fundo 4.45:1 (< AA). #A78BFA: 6.56:1 / 6.92:1.
+       * O anel de foco mantém #8B5CF6 (4.45:1 ≥ 3:1 de indicador de foco).
+       */
+      primary: hexToHsl("#A78BFA"),
+      primaryForeground: hexToHsl("#0F172A"),
+      primaryHover: hexToHsl("#C4B5FD"),
+      accent: hexToHsl("#2E1065"),
+      accentForeground: hexToHsl("#EDE9FE"),
+      ring: hexToHsl("#8B5CF6"),
       /* Vermelho escuro (l:31) sobre `card` dava 1.77:1 nas mensagens de erro: clareado para AA. */
       destructive: { h: 0, s: 84, l: 68 } satisfies HslChannels,
       /* Par invertido no escuro: texto navy sobre a superfície vermelha clara. */

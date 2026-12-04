@@ -368,8 +368,8 @@ function CategoryChip({
       className={cn(
         CHIP_BASE,
         pressed
-          ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
-          : "border-border bg-background text-muted-foreground hover:border-primary/30 hover:bg-muted hover:text-foreground",
+          ? "border-secondary bg-secondary text-secondary-foreground hover:bg-secondary/90"
+          : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:bg-muted hover:text-foreground",
       )}
       aria-pressed={pressed}
       onClick={onPress}

@@ -41,7 +41,7 @@ export const structuredTextDatoNodeRules = [
       inner,
     );
     if (!node.attribution) {
-      return renderNode("blockquote", { key, className: "my-6 border-l-4 border-primary/35 pl-4" }, quoteBody);
+      return renderNode("blockquote", { key, className: "my-6 border-l-4 border-foreground/35 pl-4" }, quoteBody);
     }
     const cite = renderNode(
       "cite",
@@ -50,7 +50,7 @@ export const structuredTextDatoNodeRules = [
     );
     return renderNode(
       "blockquote",
-      { key, className: "my-6 border-l-4 border-primary/35 pl-4" },
+      { key, className: "my-6 border-l-4 border-foreground/35 pl-4" },
       renderFragment([quoteBody, cite] as ReactElement[], `${key}-frag`),
     );
   }),

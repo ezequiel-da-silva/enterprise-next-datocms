@@ -60,7 +60,7 @@ export function WishlistToggleButton({
       type="button"
       className={cn(
         "rounded-lg border border-border bg-background/95 text-foreground shadow-none",
-        pressed ? "text-primary" : "text-muted-foreground hover:text-foreground",
+        pressed ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         revealOnCardHover &&
           "opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
         revealOnCardHover && pressed && "md:opacity-100",

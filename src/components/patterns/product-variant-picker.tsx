@@ -302,7 +302,7 @@ export function ProductVariantPicker({
           <div className="flex items-start justify-between gap-3">
             <div aria-live="polite" className="min-w-0 flex-1 space-y-1">
               {badgeLabel ? (
-                <p className="inline-flex rounded-md bg-foreground px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-background">
+                <p className="inline-flex rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-secondary-foreground">
                   {badgeLabel}
                 </p>
               ) : null}
@@ -313,7 +313,7 @@ export function ProductVariantPicker({
                     <s className="text-base text-muted-foreground">{selected.compareAtPriceLabel}</s>
                     <span
                       data-discount-pill=""
-                      className="rounded-md bg-foreground px-2 py-0.5 text-xs font-semibold text-background"
+                      className="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"
                     >
                       {formatDiscountPill(selected.discountPercent)}
                     </span>
@@ -450,7 +450,7 @@ export function ProductVariantPicker({
             <p>
               <Link
                 href={refundPolicyHref}
-                className="font-medium text-primary underline-offset-4 hover:underline"
+                className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
               >
                 {refundPolicyLink.trim()}
               </Link>

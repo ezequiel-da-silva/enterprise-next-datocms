@@ -93,12 +93,12 @@ export function PdpVolumeB2bSelector({
               onClick={() => setQuantity(preset.qty)}
               className={`cursor-pointer rounded-xl border p-2.5 text-left transition-colors ${
                 isSelected
-                  ? "border-primary bg-primary/10 text-foreground"
+                  ? "border-ring bg-accent text-accent-foreground"
                   : "border-border bg-background text-muted-foreground hover:border-foreground/40"
               }`}
             >
               <span className="block text-xs font-semibold">{label}</span>
-              <span className="mt-0.5 inline-block text-[11px] font-bold text-primary">
+              <span className="mt-0.5 inline-block text-[11px] font-bold text-accent-foreground">
                 {preset.badge}
               </span>
             </button>

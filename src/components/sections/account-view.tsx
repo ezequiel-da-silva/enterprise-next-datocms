@@ -51,7 +51,7 @@ function OrderItem({ order, locale, copy }: { order: CustomerOrder; locale: AppL
             href={order.statusPageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="touch-target-text text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="touch-target-text text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
           >
             {copy.viewOrder} <span className="sr-only">{`${order.name} ${copy.viewOrderHint}`}</span>
           </a>

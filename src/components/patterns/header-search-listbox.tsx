@@ -87,7 +87,7 @@ type HeaderSearchPanelBodyProps = {
 };
 
 const OPTION_BASE =
-  "block rounded-md px-2 py-2 text-sm text-foreground no-underline outline-none transition-colors hover:bg-muted data-[active=true]:bg-muted data-[active=true]:ring-2 data-[active=true]:ring-ring";
+  "block rounded-md px-2 py-2 text-sm text-foreground no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground data-[active=true]:bg-accent data-[active=true]:text-accent-foreground data-[active=true]:ring-2 data-[active=true]:ring-ring";
 
 const GROUP_HEADING =
   "px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground";
@@ -132,7 +132,7 @@ function ProductOptionContent({
           {deal ? (
             <>
               <s className="text-muted-foreground">{deal.compareAtPriceLabel}</s>
-              <span className="rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold text-background">
+              <span className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground">
                 {formatDiscountPill(deal.discountPercent)}
               </span>
             </>
@@ -248,7 +248,7 @@ export function HeaderSearchPanelBody({
       <Link
         key={common.id}
         {...common}
-        className={cn(OPTION_BASE, "font-medium text-primary underline-offset-4")}
+        className={cn(OPTION_BASE, "font-medium text-foreground underline underline-offset-4")}
       >
         {option.kind === "see-all" ? copy.viewAll : copy.browseAll}
       </Link>

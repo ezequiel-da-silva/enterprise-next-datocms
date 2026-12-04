@@ -28,7 +28,7 @@ type PricingCardProps = {
 
 function CheckIcon() {
   return (
-    <svg viewBox="0 0 20 20" className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden>
+    <svg viewBox="0 0 20 20" className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden>
       <path
         fill="currentColor"
         d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4L8.5 12l6.8-6.8a1 1 0 0 1 1.4 0z"

@@ -38,7 +38,7 @@ export function BreadcrumbNav({ items, locale }: BreadcrumbNavProps) {
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
-                  className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="font-medium text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {item.label}
                 </Link>

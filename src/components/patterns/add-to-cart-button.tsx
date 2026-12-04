@@ -81,7 +81,7 @@ export function AddToCartButton({
         {state.status === "success" ? (
           <span className="text-foreground">
             {state.message}{" "}
-            <Link href={cartHref} className="touch-target-text font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={cartHref} className="touch-target-text font-medium text-foreground underline underline-offset-4 hover:no-underline">
               {copy.viewCart}
             </Link>
           </span>

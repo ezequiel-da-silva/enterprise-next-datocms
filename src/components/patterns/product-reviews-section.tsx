@@ -58,7 +58,7 @@ function StarRating({ rating, label }: { rating: number; label?: string }) {
 function VerifiedChip({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground">
-      <svg viewBox="0 0 16 16" className="size-3.5 text-primary" aria-hidden>
+      <svg viewBox="0 0 16 16" className="size-3.5 text-foreground" aria-hidden>
         <path
           fill="currentColor"
           d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm3.03 4.72-3.4 3.4a.75.75 0 0 1-1.06 0l-1.6-1.6a.75.75 0 1 1 1.06-1.06l1.07 1.07 2.87-2.87a.75.75 0 1 1 1.06 1.06Z"

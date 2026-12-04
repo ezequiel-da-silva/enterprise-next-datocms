@@ -35,7 +35,7 @@ export function PdpConversionBlocks({
   return (
     <div className="mt-8 space-y-6" data-ui-section="PdpConversionBlocks">
       {hormoziOffer ? (
-        <section className="space-y-4 rounded-2xl border border-primary/20 bg-primary/5 p-5">
+        <section className="space-y-4 rounded-2xl border border-border bg-accent p-5 text-accent-foreground">
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-foreground">{hormoziOffer.headline}</h2>
             <p className="text-sm text-muted-foreground">{hormoziOffer.valueProposition}</p>
@@ -63,7 +63,7 @@ export function PdpConversionBlocks({
                     ) : null}
                   </div>
                   {bonus.perceivedValueBrl ? (
-                    <span className="shrink-0 text-xs font-semibold text-primary">
+                    <span className="shrink-0 text-xs font-semibold text-accent-foreground">
                       {formatStorefrontMoney(
                         locale,
                         bonus.perceivedValueBrl.toFixed(2),
