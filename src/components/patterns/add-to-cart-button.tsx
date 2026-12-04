@@ -26,6 +26,10 @@ type AddToCartButtonProps = {
   /** When set, fires GA4 `add_to_cart` after a successful cart mutation. */
   currency?: string;
   item?: Ga4Item;
+  /** Units added per submit (1..99). Defaults to 1. */
+  quantity?: number;
+  /** Button classes (default: touch-target, full width, auto from sm). */
+  buttonClassName?: string;
 };
 
 const INITIAL_STATE: CartActionState = { status: "idle" };
@@ -39,6 +43,8 @@ export function AddToCartButton({
   copy,
   currency,
   item,
+  quantity = 1,
+  buttonClassName = "touch-target w-full sm:w-auto",
 }: AddToCartButtonProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const formRef = useRef<HTMLFormElement>(null);
@@ -53,12 +59,12 @@ export function AddToCartButton({
 
     if (currency && item && trackedSuccessKeyRef.current !== key) {
       trackedSuccessKeyRef.current = key;
-      const quantity = item.quantity ?? 1;
+      const itemQuantity = item.quantity ?? quantity;
       const price = item.price ?? 0;
       trackAddToCart({
         currency,
-        value: price * quantity,
-        items: [{ ...item, quantity }],
+        value: price * itemQuantity,
+        items: [{ ...item, quantity: itemQuantity }],
       });
     }
 
@@ -67,14 +73,14 @@ export function AddToCartButton({
     openedSuccessKeyRef.current = key;
     const trigger = formRef.current?.querySelector<HTMLElement>('button[type="submit"]');
     drawer.openWithCart(state.cart, trigger ?? null);
-  }, [state, drawer, currency, item]);
+  }, [state, drawer, currency, item, quantity]);
 
   return (
     <form ref={formRef} action={formAction} className="space-y-3">
       <input type="hidden" name="variantId" value={variantId} />
-      <input type="hidden" name="quantity" value="1" />
+      <input type="hidden" name="quantity" value={quantity} />
       <input type="hidden" name="locale" value={locale} />
-      <Button type="submit" className="touch-target w-full sm:w-auto" disabled={!available || pending}>
+      <Button type="submit" className={buttonClassName} disabled={!available || pending}>
         {!available ? copy.soldOut : pending ? copy.adding : copy.addToCart}
       </Button>
       <p role="status" className="min-h-5 text-sm">

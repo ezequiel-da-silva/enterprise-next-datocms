@@ -1,210 +1,208 @@
 "use client";
 
 import { Button } from "@/components/atoms/button";
-import type { AddToCartAction } from "@/components/patterns/add-to-cart-button";
-import { useOptionalCartDrawer } from "@/components/patterns/cart-drawer-context";
 import type { AppLocale } from "@/constants/i18n";
-import { B2B_MIN_QUANTITY, calculateVolumePricing } from "@/core/use-cases/volume-pricing";
+import {
+  B2B_MIN_QUANTITY,
+  VOLUME_TIERS,
+  type VolumePricingResult,
+} from "@/core/use-cases/volume-pricing";
 import { formatStorefrontMoney } from "@/lib/shopify/format-money";
-import { useActionState, useEffect, useState } from "react";
+import { cn } from "@/lib/cn";
 
-type Props = {
-  locale: AppLocale;
-  variantId: string;
-  sku: string;
-  productTitle: string;
-  unitPrice: number;
-  currencyCode: string;
-  whatsappB2bPhone: string;
-  addToCartAction: AddToCartAction;
+type LocaleText = Record<AppLocale, string>;
+
+const SECTION_LABEL: LocaleText = {
+  en: "Volume discount selector",
+  pt: "Desconto progressivo por volume",
+  es: "Descuento progresivo por volumen",
 };
 
-const QUICK_PRESETS = [
-  { labelPt: "1–2 un", labelEn: "1–2 units", labelEs: "1–2 uds", qty: 1, badge: "0% OFF" },
-  { labelPt: "3–5 un", labelEn: "3–5 units", labelEs: "3–5 uds", qty: 3, badge: "10% OFF" },
-  { labelPt: "6–14 un", labelEn: "6–14 units", labelEs: "6–14 uds", qty: 6, badge: "15% OFF" },
-  {
-    labelPt: "15+ (Lote B2B)",
-    labelEn: "15+ (B2B Bulk)",
-    labelEs: "15+ (Mayorista)",
-    qty: 15,
-    badge: "B2B",
-  },
-] as const;
+const UNITS: LocaleText = { en: "units", pt: "un", es: "uds" };
+const UNIT_SHORT: LocaleText = { en: "unit", pt: "un", es: "ud" };
 
-export function PdpVolumeB2bSelector({
-  locale,
-  variantId,
-  sku,
-  productTitle,
-  unitPrice,
-  currencyCode,
-  whatsappB2bPhone,
-  addToCartAction,
-}: Props) {
-  const [quantity, setQuantity] = useState<number>(1);
-  const [state, formAction, pending] = useActionState(addToCartAction, { status: "idle" });
-  const drawer = useOptionalCartDrawer();
+const B2B_CARD: LocaleText = {
+  en: "15+ (B2B Bulk)",
+  pt: "15+ (Lote B2B)",
+  es: "15+ (Mayorista)",
+};
 
-  useEffect(() => {
-    if (state.status === "success" && state.cart) {
-      drawer?.openWithCart(state.cart);
-    }
-  }, [state, drawer]);
+const B2B_NOTE: LocaleText = {
+  en: "Orders of 15+ units qualify for custom B2B wholesale pricing.",
+  pt: "Pedidos a partir de 15 unidades seguem tabela atacado/B2B com condição personalizada.",
+  es: "Pedidos desde 15 unidades aplican a tarifa mayorista B2B personalizada.",
+};
 
-  const pricing = calculateVolumePricing(unitPrice, quantity);
+const B2B_CTA: LocaleText = {
+  en: "Request Bulk Quote (WhatsApp)",
+  pt: "Solicitar Cotação de Lote (WhatsApp)",
+  es: "Solicitar Cotización de Lote (WhatsApp)",
+};
 
-  const sanitizedPhone = whatsappB2bPhone.replace(/\D/g, "");
-  const b2bMessage =
+type VolumeCard = {
+  id: string;
+  /** Quantity applied when the card is chosen. */
+  qty: number;
+  label: string;
+  badge: string | null;
+  selected: boolean;
+};
+
+function rangeLabel(locale: AppLocale, min: number, max: number | null): string {
+  const suffix = UNITS[locale];
+  if (max === null) return `${min}+ ${suffix}`;
+  if (min === max) return `${min} ${suffix}`;
+  return `${min}–${max} ${suffix}`;
+}
+
+/** Cards for the volume ladder. Without B2B the last retail tier is open-ended (`6+`). */
+export function buildVolumeCards(
+  locale: AppLocale,
+  quantity: number,
+  b2bEnabled: boolean,
+): VolumeCard[] {
+  const retail = VOLUME_TIERS.filter((tier) => tier.id !== "b2b");
+  const cards: VolumeCard[] = retail.map((tier, index) => {
+    const isLastRetail = index === retail.length - 1;
+    const max = isLastRetail && !b2bEnabled ? null : tier.maxQty;
+    const upper = max ?? Number.POSITIVE_INFINITY;
+    return {
+      id: tier.id,
+      qty: tier.minQty,
+      label: rangeLabel(locale, tier.minQty, max),
+      badge: tier.discountPercent > 0 ? `${tier.discountPercent}% OFF` : null,
+      selected: quantity >= tier.minQty && quantity <= upper,
+    };
+  });
+  if (b2bEnabled) {
+    cards.push({
+      id: "b2b",
+      qty: B2B_MIN_QUANTITY,
+      label: B2B_CARD[locale],
+      badge: "B2B",
+      selected: quantity >= B2B_MIN_QUANTITY,
+    });
+  }
+  return cards;
+}
+
+export function buildB2bWhatsappHref(args: {
+  locale: AppLocale;
+  phone: string;
+  productTitle: string;
+  sku: string;
+  quantity: number;
+}): string {
+  const { locale, phone, productTitle, sku, quantity } = args;
+  const message =
     locale === "pt"
       ? `Olá! Gostaria de solicitar cotação de lote B2B.\nProduto: ${productTitle}\nSKU: ${sku}\nQuantidade: ${quantity} unidades\nIdioma: ${locale}`
       : locale === "es"
         ? `¡Hola! Quiero solicitar cotización mayorista B2B.\nProducto: ${productTitle}\nSKU: ${sku}\nCantidad: ${quantity} unidades\nIdioma: ${locale}`
         : `Hello! I would like a B2B bulk quote.\nProduct: ${productTitle}\nSKU: ${sku}\nQuantity: ${quantity} units\nLocale: ${locale}`;
+  return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+}
 
-  const whatsappHref = `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(b2bMessage)}`;
+type B2bQuoteButtonProps = {
+  locale: AppLocale;
+  href: string;
+  className?: string;
+};
+
+/** Replaces Add to cart / Buy now once the quantity reaches the B2B tier. */
+export function B2bQuoteButton({ locale, href, className }: B2bQuoteButtonProps) {
+  return (
+    <Button asChild variant="primary" className={cn("touch-target min-h-12 w-full", className)}>
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {B2B_CTA[locale]}
+      </a>
+    </Button>
+  );
+}
+
+type Props = {
+  locale: AppLocale;
+  quantity: number;
+  onQuantityChange: (next: number) => void;
+  pricing: VolumePricingResult;
+  currencyCode: string;
+  /** WhatsApp B2B channel configured: adds the 15+ card and the quote CTA. */
+  b2bEnabled: boolean;
+  estimatedTotalLabel: string;
+};
+
+/**
+ * Controlled volume ladder. The quantity lives in `ProductVariantPicker` so the cards, the
+ * stepper, Add to cart, Buy now and the sticky bar always agree.
+ */
+export function PdpVolumeB2bSelector({
+  locale,
+  quantity,
+  onQuantityChange,
+  pricing,
+  currencyCode,
+  b2bEnabled,
+  estimatedTotalLabel,
+}: Props) {
+  const cards = buildVolumeCards(locale, quantity, b2bEnabled);
 
   return (
     <section
-      aria-label={
-        locale === "pt"
-          ? "Desconto progressivo por volume"
-          : locale === "es"
-            ? "Descuento progresivo por volumen"
-            : "Volume discount selector"
-      }
-      className="mt-6 space-y-4 rounded-2xl border border-border bg-background p-4"
+      aria-label={SECTION_LABEL[locale]}
+      className="space-y-3 rounded-2xl border border-border bg-background p-3 sm:p-4"
+      data-ui-section="PdpVolumeB2bSelector"
     >
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {QUICK_PRESETS.map((preset) => {
-          const isSelected =
-            (preset.qty === 1 && quantity >= 1 && quantity <= 2) ||
-            (preset.qty === 3 && quantity >= 3 && quantity <= 5) ||
-            (preset.qty === 6 && quantity >= 6 && quantity <= 14) ||
-            (preset.qty === 15 && quantity >= B2B_MIN_QUANTITY);
-
-          const label =
-            locale === "pt" ? preset.labelPt : locale === "es" ? preset.labelEs : preset.labelEn;
-
-          return (
-            <button
-              key={preset.qty}
-              type="button"
-              onClick={() => setQuantity(preset.qty)}
-              className={`cursor-pointer rounded-xl border p-2.5 text-left transition-colors ${
-                isSelected
-                  ? "border-ring bg-accent text-accent-foreground"
-                  : "border-border bg-background text-muted-foreground hover:border-foreground/40"
-              }`}
-            >
-              <span className="block text-xs font-semibold">{label}</span>
-              <span className="mt-0.5 inline-block text-[11px] font-bold text-accent-foreground">
-                {preset.badge}
+      <div
+        className={cn(
+          "grid grid-cols-2 gap-2",
+          cards.length >= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3",
+        )}
+      >
+        {cards.map((card) => (
+          <button
+            key={card.id}
+            type="button"
+            aria-pressed={card.selected}
+            onClick={() => onQuantityChange(card.qty)}
+            className={cn(
+              "cursor-pointer rounded-xl border p-2 text-left transition-colors sm:p-2.5",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              card.selected
+                ? "border-ring bg-accent text-accent-foreground"
+                : "border-border bg-background text-muted-foreground hover:border-foreground/40",
+            )}
+          >
+            <span className="block text-xs font-semibold">{card.label}</span>
+            {card.badge ? (
+              <span
+                className={cn(
+                  "mt-0.5 inline-block text-[11px] font-bold",
+                  card.selected ? "text-accent-foreground" : "text-foreground",
+                )}
+              >
+                {card.badge}
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex items-center justify-between gap-4">
-        <label htmlFor="pdp-volume-qty-input" className="text-sm font-medium text-foreground">
-          {locale === "pt" ? "Quantidade" : locale === "es" ? "Cantidad" : "Quantity"}
-        </label>
-        <div className="inline-flex items-center rounded-lg border border-border">
-          <button
-            type="button"
-            className="touch-target cursor-pointer px-3 py-1.5 text-sm font-bold"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            aria-label={
-              locale === "pt"
-                ? "Diminuir quantidade"
-                : locale === "es"
-                  ? "Disminuir cantidad"
-                  : "Decrease quantity"
-            }
-          >
-            −
+            ) : null}
           </button>
-          <input
-            id="pdp-volume-qty-input"
-            type="number"
-            min={1}
-            max={999}
-            value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-            className="w-16 border-x border-border bg-transparent py-1.5 text-center text-sm font-semibold tabular-nums"
-          />
-          <button
-            type="button"
-            className="touch-target cursor-pointer px-3 py-1.5 text-sm font-bold"
-            onClick={() => setQuantity((q) => q + 1)}
-            aria-label={
-              locale === "pt"
-                ? "Aumentar quantidade"
-                : locale === "es"
-                  ? "Aumentar cantidad"
-                  : "Increase quantity"
-            }
-          >
-            +
-          </button>
-        </div>
+        ))}
       </div>
-
-      {!pricing.isB2bLocked ? (
-        <div className="flex items-baseline justify-between text-sm">
-          <span className="text-muted-foreground">
-            {formatStorefrontMoney(locale, pricing.unitPriceFinal.toFixed(2), currencyCode)} / un
-            {pricing.tier.discountPercent > 0 ? ` (${pricing.tier.discountPercent}% OFF)` : ""}
-          </span>
-          <span className="text-base font-bold text-foreground">
-            {formatStorefrontMoney(locale, pricing.totalPriceFinal.toFixed(2), currencyCode)}
-          </span>
-        </div>
-      ) : (
-        <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-          {locale === "pt"
-            ? "Pedidos a partir de 15 unidades seguem tabela atacado/B2B com condição personalizada."
-            : locale === "es"
-              ? "Pedidos desde 15 unidades aplican a tarifa mayorista B2B personalizada."
-              : "Orders of 15+ units qualify for custom B2B wholesale pricing."}
-        </p>
-      )}
 
       {pricing.isB2bLocked ? (
-        <Button asChild variant="primary" className="w-full">
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-            {locale === "pt"
-              ? "Solicitar Cotação de Lote (WhatsApp)"
-              : locale === "es"
-                ? "Solicitar Cotización de Lote (WhatsApp)"
-                : "Request Bulk Quote (WhatsApp)"}
-          </a>
-        </Button>
+        <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">{B2B_NOTE[locale]}</p>
       ) : (
-        <form action={formAction}>
-          <input type="hidden" name="variantId" value={variantId} />
-          <input type="hidden" name="quantity" value={quantity} />
-          <input type="hidden" name="locale" value={locale} />
-          <Button type="submit" variant="primary" className="w-full" disabled={pending}>
-            {pending
-              ? locale === "pt"
-                ? "Adicionando..."
-                : locale === "es"
-                  ? "Añadiendo..."
-                  : "Adding..."
-              : locale === "pt"
-                ? "Adicionar ao Carrinho"
-                : locale === "es"
-                  ? "Añadir al Carrito"
-                  : "Add to Cart"}
-          </Button>
-          {state.status === "error" && state.message ? (
-            <p role="alert" className="mt-2 text-xs text-destructive">
-              {state.message}
-            </p>
-          ) : null}
-        </form>
+        <div className="flex items-baseline justify-between gap-3 text-sm">
+          <span className="text-muted-foreground">
+            {formatStorefrontMoney(locale, pricing.unitPriceFinal.toFixed(2), currencyCode)} /{" "}
+            {UNIT_SHORT[locale]}
+            {pricing.tier.discountPercent > 0 ? ` (${pricing.tier.discountPercent}% OFF)` : ""}
+          </span>
+          <span className="text-right">
+            <span className="mr-1.5 text-xs text-muted-foreground">{estimatedTotalLabel}</span>
+            <span className="text-base font-bold tabular-nums text-foreground">
+              {formatStorefrontMoney(locale, pricing.totalPriceFinal.toFixed(2), currencyCode)}
+            </span>
+          </span>
+        </div>
       )}
     </section>
   );

@@ -19,11 +19,23 @@ type BuyNowButtonProps = {
   available: boolean;
   locale: string;
   copy: BuyNowCopy;
+  /** Units for the ephemeral checkout (1..99). Defaults to 1. */
+  quantity?: number;
+  /** Extra classes for the button (full width by default). */
+  className?: string;
 };
 
 const INITIAL_STATE: BuyNowActionState = { status: "idle" };
 
-export function BuyNowButton({ action, variantId, available, locale, copy }: BuyNowButtonProps) {
+export function BuyNowButton({
+  action,
+  variantId,
+  available,
+  locale,
+  copy,
+  quantity = 1,
+  className = "w-full",
+}: BuyNowButtonProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const redirectedKeyRef = useRef<string | null>(null);
 
@@ -41,14 +53,14 @@ export function BuyNowButton({ action, variantId, available, locale, copy }: Buy
   }, [state]);
 
   return (
-    <form action={formAction} className="w-full sm:w-auto">
+    <form action={formAction} className="w-full">
       <input type="hidden" name="variantId" value={variantId} />
-      <input type="hidden" name="quantity" value="1" />
+      <input type="hidden" name="quantity" value={quantity} />
       <input type="hidden" name="locale" value={locale} />
       <Button
         type="submit"
         variant="outline"
-        className="touch-target w-full sm:w-auto"
+        className={`touch-target ${className}`}
         disabled={!available || pending}
       >
         {!available ? copy.soldOut : pending ? copy.buying : copy.buyNow}

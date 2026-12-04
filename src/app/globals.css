@@ -367,3 +367,14 @@
     @apply text-pretty text-base leading-relaxed text-muted-foreground;
   }
 }
+
+/*
+ * PDP sticky buy bar (fixed to the bottom below `lg`): reserve room under the footer so the bar
+ * never covers its last links. Scoped by the marker the picker renders (`data-product-sticky-bar`),
+ * so other routes are untouched.
+ */
+@media (max-width: 1023.98px) {
+  body:has([data-product-sticky-bar]) footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom) + var(--site-cookie-banner-height, 0px));
+  }
+}

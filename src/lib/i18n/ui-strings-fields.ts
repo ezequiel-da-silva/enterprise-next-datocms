@@ -135,6 +135,14 @@ export const PDP_TEXT_FIELDS = {
     | "viewSpecs"
     | "viewSizeGuide"
     | "reviewsEmpty"
+    | "specsTitle"
+    | "quantityLabel"
+    | "quantityDecrease"
+    | "quantityIncrease"
+    | "estimatedTotal"
+    | "relatedTitle"
+    | "reviewsFilterAll"
+    | "reviewsFilterPhotos"
   >,
   string
 >;

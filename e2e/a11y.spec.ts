@@ -25,6 +25,16 @@ for (const scheme of COLOR_SCHEMES) {
       await expectNoSeriousA11yViolations(page);
     });
 
+    test("product page (mobile 390)", async ({ page, request }) => {
+      const res = await request.get("/sitemap.xml");
+      const xml = res.ok() ? await res.text() : "";
+      const loc = xml.match(/<loc>([^<]*\/products\/[^<]+)<\/loc>/)?.[1];
+      test.skip(!loc, "no product URL in sitemap.xml");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await gotoMain(page, new URL(loc!).pathname);
+      await expectNoSeriousA11yViolations(page);
+    });
+
     test("collection PLP", async ({ page, request }) => {
       const path = "/en/collections/hydrogen";
       const res = await request.get(path);
