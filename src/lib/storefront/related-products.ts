@@ -41,3 +41,17 @@ export function fillShowcase<T extends { handle: string }>(
     .slice(0, Math.max(0, slots - shownRecent.length));
   return { recent: shownRecent, fill };
 }
+
+/**
+ * One merged showcase list: recently viewed first, then related products up to `slots` total,
+ * deduped by handle and without the current product.
+ */
+export function mergeShowcase<T extends { handle: string }>(
+  recent: readonly T[],
+  related: readonly T[],
+  excludeHandle: string | null,
+  slots = SHOWCASE_SLOTS,
+): T[] {
+  const { recent: shownRecent, fill } = fillShowcase(recent, related, excludeHandle, slots);
+  return [...shownRecent, ...fill];
+}

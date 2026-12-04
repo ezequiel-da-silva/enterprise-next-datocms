@@ -9,7 +9,7 @@ import {
   getRecentlyViewedSnapshot,
   subscribeRecentlyViewed,
 } from "@/lib/shopify/recently-viewed";
-import { fillShowcase } from "@/lib/storefront/related-products";
+import { mergeShowcase } from "@/lib/storefront/related-products";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** Below `sm`: peek carousel (about two cards in view, the next one cut off); `sm`+: normal grid. */
@@ -32,8 +32,8 @@ type RecentlyViewedSectionProps = {
   /** Close cart drawer when following a product link (drawer layout). */
   onProductNavigate?: () => void;
   /**
-   * Server-fetched related products (grid layout). Fill the strip up to 4 cards below the
-   * recently viewed ones, under `relatedTitle`.
+   * Server-fetched related products (grid layout). Merged after the recently viewed ones
+   * into a single list (up to 4 cards); `relatedTitle` is the heading when nothing was viewed.
    */
   relatedProducts?: StorefrontCollectionProduct[];
   relatedTitle?: string;
@@ -91,12 +91,16 @@ export function RecentlyViewedSection({
   }, [handlesKey, locale]);
 
   const viewed = !handlesKey ? [] : fetched?.key === handlesKey ? fetched.products : null;
-  // Still loading the viewed products: render nothing for them, but related items can already show.
-  const { recent: products, fill } =
+  // Still loading the viewed products: related items can already show. Grid layout renders ONE
+  // merged list (viewed first, then related up to 4 cards) under a single heading.
+  const merged =
     layout === "grid" && relatedProducts
-      ? fillShowcase(viewed ?? [], relatedProducts, excludeHandle)
-      : { recent: viewed ?? [], fill: [] };
-  if (products.length === 0 && fill.length === 0) return null;
+      ? mergeShowcase(viewed ?? [], relatedProducts, excludeHandle)
+      : null;
+  const products = merged ?? viewed ?? [];
+  if (products.length === 0) return null;
+  const hasViewed = (viewed ?? []).some((p) => p.handle !== excludeHandle);
+  const heading = merged && !hasViewed ? (relatedTitle ?? title) : title;
 
   const renderGrid = (items: StorefrontCollectionProduct[]) => (
     <ul className={SHOWCASE_GRID_CLASS}>
@@ -111,37 +115,22 @@ export function RecentlyViewedSection({
   return (
     <section
       data-ui-section="RecentlyViewed"
+      data-testid="pdp-showcase"
       className={className ?? "space-y-4"}
-      aria-label={title}
+      aria-label={heading}
     >
-      {products.length > 0 ? (
-        <div className="space-y-4">
-          <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          {layout === "drawer" ? (
-            <ul className="m-0 divide-y divide-border p-0">
-              {products.map((product) => (
-                <li key={product.handle} className="min-w-0 list-none">
-                  <CatalogProductRow
-                    locale={locale}
-                    product={product}
-                    onNavigate={onProductNavigate}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            renderGrid(products)
-          )}
-        </div>
-      ) : null}
-      {fill.length > 0 ? (
-        <div className="space-y-4" data-testid="pdp-related">
-          <h2 className="text-base font-semibold text-foreground">
-            {relatedTitle ?? title}
-          </h2>
-          {renderGrid(fill)}
-        </div>
-      ) : null}
+      <h2 className="text-base font-semibold text-foreground">{heading}</h2>
+      {layout === "drawer" ? (
+        <ul className="m-0 divide-y divide-border p-0">
+          {products.map((product) => (
+            <li key={product.handle} className="min-w-0 list-none">
+              <CatalogProductRow locale={locale} product={product} onNavigate={onProductNavigate} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        renderGrid(products)
+      )}
     </section>
   );
 }

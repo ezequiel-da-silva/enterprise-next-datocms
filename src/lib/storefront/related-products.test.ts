@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fillShowcase, pickRelatedProducts } from "./related-products";
+import { fillShowcase, mergeShowcase, pickRelatedProducts } from "./related-products";
 
 const p = (handle: string, availableForSale = true) => ({ handle, availableForSale });
 
@@ -25,6 +25,16 @@ describe("fillShowcase", () => {
     const { recent, fill } = fillShowcase([p("a"), p("b")], [p("a"), p("c"), p("d"), p("e")], "x");
     expect(recent.map((r) => r.handle)).toEqual(["a", "b"]);
     expect(fill.map((f) => f.handle)).toEqual(["c", "d"]);
+  });
+
+  it("mergeShowcase returns one list: viewed first, then related, deduped, capped at 4", () => {
+    const merged = mergeShowcase([p("b"), p("x"), p("a")], [p("a"), p("c"), p("d"), p("e")], "x");
+    expect(merged.map((m) => m.handle)).toEqual(["b", "a", "c", "d"]);
+  });
+
+  it("mergeShowcase falls back to related only when nothing was viewed", () => {
+    expect(mergeShowcase([], [p("a"), p("b")], null).map((m) => m.handle)).toEqual(["a", "b"]);
+    expect(mergeShowcase([], [], null)).toEqual([]);
   });
 
   it("adds no fill when four items were viewed", () => {
