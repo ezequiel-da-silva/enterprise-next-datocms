@@ -6,7 +6,9 @@
  *
  * Lista os produtos pela Storefront API e reenvia cada um como um webhook
  * assinado para `/api/webhooks/shopify` — mesmo caminho que a Shopify usa, por
- * isso o upsert + publish é exatamente o de produção.
+ * isso o upsert + publish é exatamente o de produção. O handler também lê o snapshot
+ * Admin e grava os metafields `custom.oferta_hormozi` / `custom.objecoes_belfort` (e os
+ * restantes `custom.*`) no `product_page`, por isso o backfill os preenche também.
  *
  * Só produtos publicados no canal **Headless** aparecem na Storefront API.
  *

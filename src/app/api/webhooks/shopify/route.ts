@@ -1,5 +1,6 @@
 import { syncCollectionPageFromShopify } from "@/infra/datocms/sync-collection-page";
-import { syncProductPageFromShopify } from "@/infra/datocms/sync-product-page";
+import { syncProductPageFromShopify, syncProductSnapshotToDato } from "@/infra/datocms/sync-product-page";
+import { fetchAdminProductSnapshot } from "@/infra/shopify/admin-product-metafields";
 import { logError, logWarn } from "@/infra/observability/log-error";
 import { productHandleForInventoryItem } from "@/infra/shopify/admin-inventory";
 import { sendPurchaseMeasurementProtocol } from "@/lib/analytics/ecommerce";
@@ -154,7 +155,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  const result = await syncProductPageFromShopify(product);
+  /* Prefer the Admin snapshot so `custom.*` metafields (Hormozi offer, Belfort objections, ...) reach Dato; fall back to the webhook payload when the Admin lookup is unavailable. */
+  const snapshot = await fetchAdminProductSnapshot(product.id).catch(() => null);
+  const result = snapshot
+    ? await syncProductSnapshotToDato(snapshot)
+    : await syncProductPageFromShopify(product);
   if (!result.ok) {
     if (result.reason === "not_configured") {
       return missingEnvResponse(["DATOCMS_USER_REVIEWS_CDA_TOKEN"]);

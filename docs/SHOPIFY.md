@@ -162,6 +162,18 @@ Lista os produtos pela Storefront API e reenvia cada um como webhook **assinado*
 
 Só entram produtos publicados no canal **Headless** (a Storefront API não vê os outros). Corre-o depois do passo 3.
 
+O mesmo handler lê o snapshot Admin e grava `custom.oferta_hormozi`, `custom.objecoes_belfort` e os restantes `custom.*` no `product_page` — o backfill também os preenche. Sem metafields na Shopify, `npx datocms cma:script scripts/setup-product-offer.ts` semeia uma oferta/objeções genéricas só no Dato (o próximo webhook sobrescreve com o valor real).
+
+### 2c. Desconto por volume (checkout)
+
+A PDP mostra os cartões de volume (3+ = 10%, 6+ = 15%, 15+ = B2B via WhatsApp) a partir de `VOLUME_TIERS` em `src/core/use-cases/volume-pricing.ts`, mas é **só apresentação**: o carrinho Shopify só cobra o desconto se existir um desconto automático equivalente.
+
+```bash
+npm run shopify:volume-discount -- --dry-run
+npm run shopify:volume-discount
+```
+
+Cria/atualiza um desconto automático por tier (`next-dato volume 3+`, `next-dato volume 6+`) com quantidade mínima e percentagem lidas de `VOLUME_TIERS`. Idempotente (compara título, percentagem e quantidade mínima). Precisa do scope `write_discounts` (já em `shopify.app.toml`): `npx shopify app deploy` e **atualizar a app na loja**. Se mudares `VOLUME_TIERS`, corre-o outra vez. O CTA B2B só aparece com `NEXT_PUBLIC_WHATSAPP_B2B_PHONE`.
 ### 3. Canal Headless (Storefront)
 
 1. Admin da loja → App Store → [Headless](https://apps.shopify.com/headless) → instalar.
