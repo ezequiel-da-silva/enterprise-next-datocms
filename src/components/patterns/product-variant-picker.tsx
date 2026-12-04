@@ -37,7 +37,7 @@ import { formatDiscountPill } from "@/lib/shopify/compare-at-price";
 import { formatInstallmentHint } from "@/lib/shopify/format-installment-hint";
 import type { WishlistItem } from "@/lib/wishlist/types";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type ProductPickerImage = {
   url: string;
@@ -214,6 +214,21 @@ export function ProductVariantPicker({
     pricing.tier.discountPercent > 0 && !pricing.isB2bLocked
       ? `-${pricing.tier.discountPercent}% OFF`
       : null;
+  /** The sticky bar hides action errors; bring the user back to the main buy box instead. */
+  const scrollToBuyBox = useCallback(() => {
+    primaryAtcRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
+  /** Buy now is the primary CTA when the action + copy are wired; otherwise Add to cart leads. */
+  const buyNowEnabled = Boolean(cart?.buyNowAction && cart?.buyNowCopy);
+  const addToCartItem = selected
+    ? {
+        item_id: selected.itemId,
+        item_name: selected.itemName,
+        price: selected.price,
+        quantity,
+        item_variant: selected.itemVariant,
+      }
+    : undefined;
   const b2bHref =
     b2bPhone && cart && selected
       ? buildB2bWhatsappHref({
@@ -339,13 +354,16 @@ export function ProductVariantPicker({
         {selected ? (
           <div className="order-1 flex items-start justify-between gap-3">
             <div aria-live="polite" className="min-w-0 flex-1 space-y-1">
-              {badgeLabel ? (
-                <p className="inline-flex rounded-md bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
-                  {badgeLabel}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <p className="type-heading">{selected.priceLabel}</p>
+                {badgeLabel ? (
+                  <span
+                    data-product-badge=""
+                    className="inline-flex rounded-md bg-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-foreground"
+                  >
+                    {badgeLabel}
+                  </span>
+                ) : null}
                 {selected.compareAtPriceLabel && selected.discountPercent != null ? (
                   <>
                     <s className="text-base text-muted-foreground">{selected.compareAtPriceLabel}</s>
@@ -435,47 +453,60 @@ export function ProductVariantPicker({
                   {pricing.isB2bLocked && b2bHref ? (
                     <B2bQuoteButton locale={cart.locale} href={b2bHref} />
                   ) : (
-                    <div className="grid grid-cols-[auto_1fr] items-start gap-2">
-                      <QuantityStepper
-                        value={quantity}
-                        onChange={setQuantity}
-                        labels={quantityLabels}
-                        max={CART_MAX_QUANTITY}
-                      />
-                      <AddToCartButton
-                        action={cart.action}
-                        variantId={selected.id}
-                        available={selected.available}
-                        locale={cart.locale}
-                        cartHref={cart.cartHref}
-                        copy={cart.copy}
-                        currency={selected.currency}
-                        quantity={quantity}
-                        buttonClassName="touch-target min-h-12 w-full"
-                        item={{
-                          item_id: selected.itemId,
-                          item_name: selected.itemName,
-                          price: selected.price,
-                          quantity,
-                          item_variant: selected.itemVariant,
-                        }}
-                      />
+                    <div className="space-y-2">
+                      {/* Main row: stepper + primary CTA (Buy now when available, else Add to cart). */}
+                      <div className="grid grid-cols-[auto_1fr] items-start gap-2">
+                        <QuantityStepper
+                          value={quantity}
+                          onChange={setQuantity}
+                          labels={quantityLabels}
+                          max={CART_MAX_QUANTITY}
+                        />
+                        {buyNowEnabled && cart.buyNowAction && cart.buyNowCopy ? (
+                          <BuyNowButton
+                            action={cart.buyNowAction}
+                            variantId={selected.id}
+                            available={selected.available}
+                            locale={cart.locale}
+                            copy={cart.buyNowCopy}
+                            quantity={quantity}
+                            variant="primary"
+                            className="min-h-12 w-full"
+                          />
+                        ) : (
+                          <AddToCartButton
+                            action={cart.action}
+                            variantId={selected.id}
+                            available={selected.available}
+                            locale={cart.locale}
+                            cartHref={cart.cartHref}
+                            copy={cart.copy}
+                            currency={selected.currency}
+                            quantity={quantity}
+                            buttonClassName="touch-target min-h-12 w-full"
+                            item={addToCartItem}
+                          />
+                        )}
+                      </div>
+                      {/* Secondary: keep shopping (opens the cart drawer, same Server Action as before). */}
+                      {buyNowEnabled ? (
+                        <AddToCartButton
+                          action={cart.action}
+                          variantId={selected.id}
+                          available={selected.available}
+                          locale={cart.locale}
+                          cartHref={cart.cartHref}
+                          copy={cart.copy}
+                          currency={selected.currency}
+                          quantity={quantity}
+                          variant="outline"
+                          buttonClassName="touch-target min-h-12 w-full"
+                          item={addToCartItem}
+                        />
+                      ) : null}
                     </div>
                   )}
                 </div>
-                {cart.buyNowAction && cart.buyNowCopy && !pricing.isB2bLocked ? (
-                  <div className="order-2 lg:order-3">
-                    <BuyNowButton
-                      action={cart.buyNowAction}
-                      variantId={selected.id}
-                      available={selected.available}
-                      locale={cart.locale}
-                      copy={cart.buyNowCopy}
-                      quantity={quantity}
-                      className="min-h-12 w-full"
-                    />
-                  </div>
-                ) : null}
               </>
             ) : cart.backInStockAction ? (
               <div ref={primaryAtcRef}>
@@ -564,6 +595,18 @@ export function ProductVariantPicker({
           >
             {pricing.isB2bLocked && b2bHref ? (
               <B2bQuoteButton locale={cart.locale} href={b2bHref} className="min-h-12 w-auto" />
+            ) : buyNowEnabled && cart.buyNowAction && cart.buyNowCopy ? (
+              <BuyNowButton
+                action={cart.buyNowAction}
+                variantId={selected.id}
+                available={selected.available}
+                locale={cart.locale}
+                copy={cart.buyNowCopy}
+                quantity={quantity}
+                variant="primary"
+                className="min-h-12 w-auto"
+                onError={scrollToBuyBox}
+              />
             ) : (
               <AddToCartButton
                 action={cart.action}
@@ -574,13 +617,7 @@ export function ProductVariantPicker({
                 copy={cart.copy}
                 currency={selected.currency}
                 quantity={quantity}
-                item={{
-                  item_id: selected.itemId,
-                  item_name: selected.itemName,
-                  price: selected.price,
-                  quantity,
-                  item_variant: selected.itemVariant,
-                }}
+                item={addToCartItem}
               />
             )}
           </ProductStickyBuyBarLazy>

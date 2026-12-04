@@ -30,6 +30,8 @@ type AddToCartButtonProps = {
   quantity?: number;
   /** Button classes (default: touch-target, full width, auto from sm). */
   buttonClassName?: string;
+  /** Visual weight only (does not change the action or the cart drawer). Defaults to `primary`. */
+  variant?: "primary" | "outline";
 };
 
 const INITIAL_STATE: CartActionState = { status: "idle" };
@@ -45,6 +47,7 @@ export function AddToCartButton({
   item,
   quantity = 1,
   buttonClassName = "touch-target w-full sm:w-auto",
+  variant = "primary",
 }: AddToCartButtonProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const formRef = useRef<HTMLFormElement>(null);
@@ -76,11 +79,11 @@ export function AddToCartButton({
   }, [state, drawer, currency, item, quantity]);
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-3">
+    <form ref={formRef} action={formAction} data-add-to-cart="" className="space-y-3">
       <input type="hidden" name="variantId" value={variantId} />
       <input type="hidden" name="quantity" value={quantity} />
       <input type="hidden" name="locale" value={locale} />
-      <Button type="submit" className={buttonClassName} disabled={!available || pending}>
+      <Button type="submit" variant={variant} className={buttonClassName} disabled={!available || pending}>
         {!available ? copy.soldOut : pending ? copy.adding : copy.addToCart}
       </Button>
       <p role="status" className="min-h-5 text-sm">

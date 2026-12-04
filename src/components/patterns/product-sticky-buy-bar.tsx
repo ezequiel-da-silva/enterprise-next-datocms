@@ -17,7 +17,7 @@ type ProductStickyBuyBarProps = {
 };
 
 /**
- * Fixed Add to cart strip once the primary buy control has scrolled above the viewport.
+ * Fixed Buy now strip (Add to cart when Buy now is unavailable) once the primary buy control has scrolled above the viewport.
  * Mobile: bottom bar (offset by the cookie banner and the safe area). Desktop (`lg+`): bar pinned
  * under the sticky header, with thumbnail. Stays under drawers (`z-50`) at `z-40`.
  */
@@ -58,7 +58,7 @@ export function ProductStickyBuyBar({
             ) : null}
           </p>
         </div>
-        <div className="shrink-0 [&_button]:min-h-12 [&_button]:touch-target [&_button]:w-auto [&_form]:space-y-0 [&_p]:hidden">
+        <div className="shrink-0 [&_button]:min-h-12 [&_button]:touch-target [&_button]:w-auto [&_button]:whitespace-nowrap [&_form]:w-auto [&_form]:space-y-0 [&_p]:sr-only">
           {children}
         </div>
       </Container>
