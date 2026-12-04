@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.67.0...next-dato-v0.67.1) (2026-12-04)
+
+
+### Chores
+
+* **deps:** bump the npm-minor-patch group with 4 updates ([ae4435c](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/ae4435c38efdb3b8ff2560b5d6fcc7aaab8a9521))
+
 ## [0.67.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.66.0...next-dato-v0.67.0) (2026-12-04)
 
 
