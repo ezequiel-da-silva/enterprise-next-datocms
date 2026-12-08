@@ -71,6 +71,7 @@ Triggers típicos: `main`, `master` (legado) e `develop` — ver cada YAML.
 | [`.github/dependabot.yml`](../.github/dependabot.yml) | weekly | npm + github-actions (**minor/patch only**; majors ignored — open those by hand when ready to migrate) |
 | [`.github/workflows/lighthouse.yml`](../.github/workflows/lighthouse.yml) | PR | `lighthouse` (desktop + mobile) |
 | [`.github/workflows/e2e.yml`](../.github/workflows/e2e.yml) | PR | `smoke` (`npm run test:e2e`) |
+| [`.github/workflows/e2e-shop.yml`](../.github/workflows/e2e-shop.yml) | nightly cron + `workflow_dispatch` | `shop` (`E2E_SHOP=1`; **não** required; skip se secrets Shopify/Dato ausentes) |
 | [`.github/workflows/release.yml`](../.github/workflows/release.yml) | push em `main` | `release-please` |
 | [`.github/workflows/dato-migrations-check.yml`](../.github/workflows/dato-migrations-check.yml) | PR → `main` / `master` | comentário de status das migrations |
 | [`.github/workflows/dato-release.yml`](../.github/workflows/dato-release.yml) | `workflow_dispatch` | release Dato (manual) |

@@ -1,7 +1,12 @@
 import type { CartSnapshot, CartSnapshotLine } from "@/core/entities/cart";
 import type { StorefrontCart, StorefrontCartLine } from "@/infra/shopify/cart";
 
-function mapLine(line: StorefrontCartLine): CartSnapshotLine {
+export type ToCartSnapshotOptions = {
+  /** When set, matching lines get `isFreeGift: true` (GID stays server-side for comparison only). */
+  freeGiftVariantId?: string | null;
+};
+
+function mapLine(line: StorefrontCartLine, freeGiftVariantId: string | null): CartSnapshotLine {
   return {
     id: line.id,
     variantId: line.variantId,
@@ -15,11 +20,13 @@ function mapLine(line: StorefrontCartLine): CartSnapshotLine {
     image: line.image?.url
       ? { url: line.image.url, alt: line.image.altText?.trim() || line.productTitle }
       : null,
+    isFreeGift: Boolean(freeGiftVariantId && line.variantId === freeGiftVariantId),
   };
 }
 
 /** Maps a Storefront cart into a client-safe snapshot for the quick-cart drawer. */
-export function toCartSnapshot(cart: StorefrontCart): CartSnapshot {
+export function toCartSnapshot(cart: StorefrontCart, options?: ToCartSnapshotOptions): CartSnapshot {
+  const freeGiftVariantId = options?.freeGiftVariantId?.trim() || null;
   return {
     id: cart.id,
     totalQuantity: cart.totalQuantity,
@@ -27,6 +34,6 @@ export function toCartSnapshot(cart: StorefrontCart): CartSnapshot {
     subtotal: cart.subtotal
       ? { amount: cart.subtotal.amount, currencyCode: cart.subtotal.currencyCode }
       : null,
-    lines: cart.lines.map(mapLine),
+    lines: cart.lines.map((line) => mapLine(line, freeGiftVariantId)),
   };
 }

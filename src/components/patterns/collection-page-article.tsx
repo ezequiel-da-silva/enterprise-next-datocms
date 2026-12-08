@@ -116,7 +116,7 @@ export async function CollectionPageArticle({
                 ))}
               </ul>
             ) : (
-              <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
                 {products.map((product) => (
                   <li key={product.handle}>
                     <CatalogProductCard

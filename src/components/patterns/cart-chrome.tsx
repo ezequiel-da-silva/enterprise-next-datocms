@@ -1,6 +1,6 @@
 "use client";
 
-import { CartDrawer } from "@/components/patterns/cart-drawer";
+import { CartDrawerLazy } from "@/components/patterns/cart-drawer-lazy";
 import { CartDrawerProvider } from "@/components/patterns/cart-drawer-context";
 import type { AppLocale } from "@/constants/i18n";
 import type { CartSnapshot } from "@/core/entities/cart";
@@ -24,7 +24,8 @@ type CartChromeProps = {
   shopPath: string;
   /** Suggested collections for the empty drawer (same source as cart page). */
   suggestedCollections?: EmptyStateCollection[];
-  freeGiftVariantId?: string | null;
+  /** Server-resolved: free-gift env is configured (never the variant GID). */
+  freeGiftEnabled?: boolean;
   prepareCheckoutUrl?: (locale: AppLocale) => Promise<string | null>;
   loadCartSnapshot: (locale: AppLocale) => Promise<CartSnapshot | null>;
   lineActions: CartDrawerLineActions;
@@ -41,7 +42,7 @@ export function CartChrome({
   shippingRate = null,
   shopPath,
   suggestedCollections = [],
-  freeGiftVariantId = null,
+  freeGiftEnabled = false,
   prepareCheckoutUrl,
   loadCartSnapshot,
   lineActions,
@@ -57,13 +58,13 @@ export function CartChrome({
       shippingRate={shippingRate}
       shopPath={shopPath}
       suggestedCollections={suggestedCollections}
-      freeGiftVariantId={freeGiftVariantId}
+      freeGiftEnabled={freeGiftEnabled}
       prepareCheckoutUrl={prepareCheckoutUrl}
       loadCartSnapshot={loadCartSnapshot}
       lineActions={lineActions}
     >
       {children}
-      <CartDrawer />
+      <CartDrawerLazy />
     </CartDrawerProvider>
   );
 }

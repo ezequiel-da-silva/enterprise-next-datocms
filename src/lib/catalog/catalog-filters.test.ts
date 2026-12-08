@@ -4,6 +4,7 @@ import { extractCatalogSizesFromOptions } from "@/lib/shopify/catalog-size-optio
 import {
   catalogFacetsActive,
   catalogFiltersActive,
+  catalogListingShouldNoIndex,
   catalogHref,
   catalogPriceBandBounds,
   productInPriceBand,
@@ -121,6 +122,19 @@ describe("catalogFiltersActive", () => {
     expect(catalogFiltersActive({ ...base, terrain: "powder" })).toBe(true);
     expect(catalogFiltersActive({ ...base, inStock: true })).toBe(true);
     expect(catalogFiltersActive({ ...base, sort: "price_desc" })).toBe(true);
+  });
+});
+
+describe("catalogListingShouldNoIndex", () => {
+  it("is false for the default listing and view-only changes", () => {
+    expect(catalogListingShouldNoIndex(base)).toBe(false);
+    expect(catalogListingShouldNoIndex({ ...base, view: "list" })).toBe(false);
+  });
+
+  it("is true for facets, non-default sort, or page > 1", () => {
+    expect(catalogListingShouldNoIndex({ ...base, terrain: "powder" })).toBe(true);
+    expect(catalogListingShouldNoIndex({ ...base, sort: "price_asc" })).toBe(true);
+    expect(catalogListingShouldNoIndex({ ...base, page: 2 })).toBe(true);
   });
 });
 

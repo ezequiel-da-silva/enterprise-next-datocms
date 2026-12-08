@@ -31,7 +31,7 @@ export function CartDrawer() {
     cartHref,
     shopPath,
     suggestedCollections,
-    freeGiftVariantId,
+    freeGiftEnabled,
     prepareCheckoutUrl,
     lineActions,
     close,
@@ -86,14 +86,14 @@ export function CartDrawer() {
       : null;
 
   const paidLines = (cart?.lines ?? []).filter(
-    (line) => !freeGiftVariantId || line.variantId !== freeGiftVariantId,
+    (line) => !line.isFreeGift,
   );
   const paidSubtotal = paidLines.reduce((acc, line) => acc + (Number(line.total.amount) || 0), 0);
   const paidItemCount = paidLines.reduce((acc, line) => acc + line.quantity, 0);
   const gamification = computeCartGamification(paidSubtotal, paidItemCount);
   const gamificationCurrency = subtotal?.currencyCode ?? marketCurrencyCode ?? "BRL";
   const showGamifiedBar = Boolean(
-    cart && cart.lines.length > 0 && (freeGiftVariantId || gamificationCurrency === "BRL"),
+    cart && cart.lines.length > 0 && (freeGiftEnabled || gamificationCurrency === "BRL"),
   );
 
   function handleLocalizedCheckout() {
@@ -236,7 +236,7 @@ export function CartDrawer() {
                   locale={locale}
                   copy={copy}
                   lineActions={lineActions}
-                  isFreeGift={Boolean(freeGiftVariantId && line.variantId === freeGiftVariantId)}
+                  isFreeGift={line.isFreeGift}
                   onApplySnapshot={applyCartSnapshot}
                   onNavigateProduct={close}
                 />

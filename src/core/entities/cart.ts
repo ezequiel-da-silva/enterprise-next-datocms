@@ -39,6 +39,8 @@ export type CartSnapshotLine = {
   unitPrice: CartSnapshotMoney;
   total: CartSnapshotMoney;
   image: { url: string; alt: string } | null;
+  /** Stamped server-side when the line is the automatic free-gift variant (client never sees the gift GID env). */
+  isFreeGift: boolean;
 };
 
 export type CartSnapshot = {

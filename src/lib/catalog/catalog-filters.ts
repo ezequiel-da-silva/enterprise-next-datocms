@@ -176,6 +176,14 @@ export function catalogFiltersActive(filters: CatalogFilters): boolean {
   return catalogFacetsActive(filters) || filters.sort !== "relevance";
 }
 
+/**
+ * Filtered / non-default sort / page>1 listings should not be indexed (canonical stays clean).
+ * View mode alone does not trigger noindex.
+ */
+export function catalogListingShouldNoIndex(filters: CatalogFilters): boolean {
+  return catalogFiltersActive(filters) || filters.page > 1;
+}
+
 function priceAmount(product: StorefrontCollectionProduct): number {
   const raw = product.priceRange.minVariantPrice.amount;
   const n = Number.parseFloat(raw);

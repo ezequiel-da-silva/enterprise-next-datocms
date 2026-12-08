@@ -174,6 +174,9 @@ npm run shopify:volume-discount
 ```
 
 Cria/atualiza um desconto automático por tier (`next-dato volume 3+`, `next-dato volume 6+`) com quantidade mínima e percentagem lidas de `VOLUME_TIERS`. Idempotente (compara título, percentagem e quantidade mínima). Precisa do scope `write_discounts` (já em `shopify.app.toml`): `npx shopify app deploy` e **atualizar a app na loja**. Se mudares `VOLUME_TIERS`, corre-o outra vez. O CTA B2B só aparece com `NEXT_PUBLIC_WHATSAPP_B2B_PHONE`.
+
+**Honesty gate:** a PDP só mostra badges `% OFF` / pill sticky de desconto quando `SHOPIFY_VOLUME_DISCOUNTS_LIVE=1` (ou `true`/`yes`). Por omissão (flag ausente ou off) os cartões de quantidade e o caminho B2B mantêm-se, sem copy de desconto retail — evita prometer percentagens que o checkout ainda não aplica. Depois de confirmares os descontos automáticos no Admin (`shopify:volume-discount`), liga a flag no ambiente.
+
 ### 3. Canal Headless (Storefront)
 
 1. Admin da loja → App Store → [Headless](https://apps.shopify.com/headless) → instalar.

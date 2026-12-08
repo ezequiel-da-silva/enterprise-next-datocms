@@ -15,9 +15,24 @@ import { homeBreadcrumbLabel, homeBreadcrumbPath } from "@/lib/seo/breadcrumb-la
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from "react";
+
+/** Mobile-drawer search — loaded on first menu open (desktop search stays eager in GlobalHeader). */
+const HeaderSearchDrawer = dynamic(
+  () => import("@/components/patterns/header-search").then((mod) => mod.HeaderSearch),
+  { ssr: false, loading: () => null },
+);
+
+export type HeaderSearchDrawerProps = {
+  action: string;
+  locale: AppLocale;
+  query?: string;
+  placeholder?: string | null;
+  submitLabel?: string | null;
+};
 
 function normalizePath(path: string | null | undefined): string {
   const trimmed = (path ?? "").trim().replace(/\/+$/, "");
@@ -267,8 +282,8 @@ type HeaderNavProps = {
   themeToggle: ReactNode;
   /** Campo de busca desktop (lg+); preview absoluto sob o chrome. */
   searchToggle: ReactNode;
-  /** Formulário já aberto no drawer móvel (Parkinson — sem lupa duplicada no header). */
-  searchBlock: ReactNode;
+  /** Props for the mobile-drawer search field (mounted on first menu open). */
+  searchDrawer?: HeaderSearchDrawerProps | null;
   /** Compact locale control for the desktop chrome. */
   localeSwitcher: ReactNode;
   /** Compact locale control for the mobile drawer footer (separate instance). */
@@ -285,7 +300,7 @@ export function HeaderNav({
   locale,
   themeToggle,
   searchToggle,
-  searchBlock,
+  searchDrawer = null,
   localeSwitcher,
   localeSwitcherDrawer,
   accountBlock,
@@ -301,6 +316,7 @@ export function HeaderNav({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [searchReady, setSearchReady] = useState(false);
   const pathname = usePathname() ?? `/${locale}`;
   const [lastPathname, setLastPathname] = useState(pathname);
   // Route changed (link, router.push from the search combobox): close the drawer.
@@ -310,6 +326,10 @@ export function HeaderNav({
   }
   const orderedLinks = useMemo(() => prioritizeCommerceNavLinks(menuLinks), [menuLinks]);
   const close = useCallback(() => setOpen(false), []);
+  const openMenu = useCallback(() => {
+    if (searchDrawer) setSearchReady(true);
+    setOpen(true);
+  }, [searchDrawer]);
   const labels = mobileMenuLabels(locale);
 
   const handleClose = useCallback(() => {
@@ -353,7 +373,10 @@ export function HeaderNav({
           className="touch-target cursor-pointer rounded-md border-transparent bg-transparent text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
           aria-expanded={open}
           aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            if (open) close();
+            else openMenu();
+          }}
         >
           <span className="sr-only">{open ? labels.close : labels.open}</span>
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -408,8 +431,10 @@ export function HeaderNav({
                     if (e.target instanceof Element && e.target.closest("a[href]")) handleClose();
                   }}
                 >
-                  {searchBlock ? (
-                    <div className="mb-4 min-w-0 border-b border-border pb-4">{searchBlock}</div>
+                  {searchReady && searchDrawer ? (
+                    <div className="mb-4 min-w-0 border-b border-border pb-4">
+                      <HeaderSearchDrawer variant="drawer" {...searchDrawer} />
+                    </div>
                   ) : null}
                   {/* Landmarks planos: o seletor de idioma é irmão da navegação, não filho. */}
                   <nav aria-label="Principal móvel">

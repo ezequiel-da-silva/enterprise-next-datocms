@@ -86,6 +86,11 @@ Secrets opcionais no GitHub (**Settings → Secrets and variables → Actions**)
 | `DATOCMS_DRAFT_CDA_TOKEN` | Se o build precisar de rascunhos |
 | `DATOCMS_PREVIEW_SECRET` | Smoke tests 401/422 no draft (CI usa fallback se ausente) |
 | `DATOCMS_REVALIDATE_SECRET` | Não usado no CI; obrigatório em produção para `POST /api/revalidate` e `POST /api/webhooks/datocms/product-page` |
+| `SHOPIFY_STOREFRONT_ACCESS_TOKEN` | Opcional — nightly [`e2e-shop.yml`](../.github/workflows/e2e-shop.yml) (conversão + filtros); job faz skip se ausente |
+| `SHOPIFY_STORE_DOMAIN` | Opcional — mesmo job shop E2E (domínio `*.myshopify.com`) |
+| `SHOPIFY_CLIENT_ID` | Opcional — shop E2E / app credentials no build |
+| `SHOPIFY_API_SECRET_KEY` | Opcional — shop E2E (nunca logar o valor) |
+| `SHOPIFY_CHECKOUT_DOMAIN` | Opcional — asserção do host de checkout no `shop-cart` |
 
 ## Ferramentas externas (staging / produção)
 

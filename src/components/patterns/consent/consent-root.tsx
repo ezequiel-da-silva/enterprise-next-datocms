@@ -4,10 +4,20 @@ import type { AppLocale } from "@/constants/i18n";
 import type { ConsentState } from "@/lib/consent/consent-cookie";
 import type { ConsentCopy } from "@/lib/i18n/consent-copy";
 import type { ShopifyPrivacyConfig } from "@/lib/shopify/customer-privacy-config";
+import dynamic from "next/dynamic";
 import { InitialConsentContext } from "./consent-store";
 import { CookieConsentBanner } from "./cookie-consent-banner";
-import { GoogleAnalytics, type StampGaClientIdAction } from "./google-analytics";
-import { SpeedInsightsRoot } from "./speed-insights-root";
+import type { StampGaClientIdAction } from "./google-analytics";
+
+const GoogleAnalytics = dynamic(
+  () => import("./google-analytics").then((mod) => mod.GoogleAnalytics),
+  { ssr: false, loading: () => null },
+);
+
+const SpeedInsightsRoot = dynamic(
+  () => import("./speed-insights-root").then((mod) => mod.SpeedInsightsRoot),
+  { ssr: false, loading: () => null },
+);
 
 type ConsentRootProps = {
   copy: ConsentCopy;

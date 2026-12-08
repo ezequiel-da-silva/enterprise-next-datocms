@@ -12,6 +12,7 @@ import { getProductCommerceMeta } from "@/infra/datocms/get-product-commerce-met
 import { getProductPageByHandle } from "@/infra/datocms/get-product-page";
 import { getCartCopy, getPdpCopy } from "@/infra/datocms/get-ui-strings";
 import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
+import { areVolumeCheckoutDiscountsLive } from "@/lib/shopify/volume-discounts-live";
 import { getProductsIndexPage, productsIndexLabel, productsIndexPath } from "@/infra/datocms/get-products-index-page";
 import { productPagePath } from "@/lib/datocms/product-page-path";
 import { getStaticParamsProductPages } from "@/infra/datocms/static-params";
@@ -180,6 +181,7 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       belfortObjections={commerceMeta?.objecoesBelfort ?? []}
       relatedProducts={relatedProducts}
       whatsappB2bPhone={process.env.NEXT_PUBLIC_WHATSAPP_B2B_PHONE?.trim() || null}
+      showVolumeDiscountBadges={areVolumeCheckoutDiscountsLive()}
     />
   );
 }

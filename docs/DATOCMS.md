@@ -369,7 +369,7 @@ Correr com `npx datocms cma:script <ficheiro> --profile=staging|default`. Idempo
 | `setup-navigation-mega-menu.ts` | Blocos mega-menu + allowlist em `navigation::menu_links` |
 | `seed-navigation-mega-menu-content.ts` | Conteúdo mega Loja (Nível / Terreno / Coleções + campaign); remove Loja plana; `MEGA_MENU_FORCE=1` |
 | `setup-ui-string-fieldsets.ts` | Consolida fieldsets Cart / Checkout / Global chrome / PDP |
-| `setup-product-page-publish-gates.ts` | Fieldset Snowboard specs + required publish gates |
+| `setup-product-page-publish-gates.ts` | Fieldset Snowboard specs + `required` global em profile/flex/terrain/rider_level/size_chart (também non-board; relaxar se o catálogo de acessórios crescer) |
 | `setup-product-qa.ts` | Seed `product_question` ligado a `product_page` (pares Q&A → FAQPage no PDP); `PRODUCT_QA_SEED=1` lista publicados; `PRODUCT_QA_FORCE=1` reescreve o primeiro incompleto |
 | `setup-home-landing.ts` | Home CMS + blocos (novos listings já em manual + whitelist) |
 | `curate-home-featured.ts` | Home Featured boards → `fetch_mode: manual` + pranchas publicadas (limit 4); idempotente |
@@ -382,6 +382,31 @@ Correr com `npx datocms cma:script <ficheiro> --profile=staging|default`. Idempo
 | `setup-snowboard-specs-model.ts` | Garante campos técnicos no `product_page`; `SNOWBOARD_SPECS_SEED=1` preenche boards demo (hydrogen, liquid, complete, multi-managed, videographer) |
 | `seed-ui-strings.ts` | Preenche só campos vazios de `ui_string` |
 | `bootstrap-staging-schema.ts` | Bootstrap sandbox (staging) |
+| `audit-product-aeo.ts` | **Somente leitura (CDA)** — auditoria editorial AEO/GEO das PDPs publicadas. `npm run dato:audit:aeo` (`--strict`, `--json`). Precisa de `DATOCMS_API_TOKEN`; não altera registos nem schema |
+| `backfill-product-aeo.ts` | CMA idempotente — preenche gaps AEO; `BACKFILL_APPLY=1` + `--profile` alinhado ao CDA. Non-board: stubs de publish-gate (ver secção AEO) |
+
+### Editorial AEO / GEO audit
+
+Checklist operacional (alinha a [QUALITY-GATES.md](./QUALITY-GATES.md) §5): descrição citável (≥40 chars por locale), pares FAQ (`product_question`), SEO title/description, `base_image.alt` — **todos** os SKUs. Specs snowboard + `size_chart` parseável só para perfil **board** (`classifyAeoProductKind` em `src/lib/datocms/aeo-product-audit.ts`: sinais `snowboard`/`prancha` no handle/título; overrides em `AEO_NON_BOARD_HANDLES` / `AEO_NON_BOARD_HANDLE_RE` para gift-card, ski-wax, etc.). Sem `productType` no Dato — estende esses sets quando surgir um acessório novo.
+
+```bash
+npm run dato:audit:aeo
+npm run dato:audit:aeo -- --strict
+npm run dato:audit:aeo -- --json
+```
+
+Backfill editorial gaps (CMA, idempotent — só campos que falham a auditoria):
+
+```bash
+# Dry-run (default). O CLI `datocms` não encaminha `--apply`; use BACKFILL_APPLY=1.
+npm run dato:backfill:product-aeo
+# Local `.env` CDA → Staging (236271): alinhar o profile CMA ao token do audit
+BACKFILL_APPLY=1 npx datocms cma:script scripts/backfill-product-aeo.ts --profile=staging --environment=main
+# Produção (201057):
+BACKFILL_APPLY=1 npx datocms cma:script scripts/backfill-product-aeo.ts --profile=default --environment=main
+```
+
+Lógica pura: `src/lib/datocms/aeo-product-backfill.ts`. Em **non-board** (gift-card, ski-wax, …) o backfill também escreve stubs `AEO_NON_BOARD_PUBLISH_GATE_SPECS` (`profile`/`flex`/`terrain`/`rider_level`/`size_chart`) quando há outros fills — o schema exige esses campos em **todo** `product_page` (ver abaixo); sem eles o publish devolve `INVALID_DRAFT` e a CDA não vê descrição/SEO/FAQ. A auditoria AEO **ignora** esses campos em non-board.
 
 Migrations de schema continuam em `migrations/` + `npm run dato:migrate:staging` / `dato:migrate:prod` — ver secções CLI acima.
 
@@ -460,6 +485,8 @@ Nas fichas `product_page` / `collection_page` o editor mexe em **copy** (`title`
 ### Campos técnicos `product_page` (snowboard)
 
 Schema via [`scripts/setup-snowboard-specs-model.ts`](../scripts/setup-snowboard-specs-model.ts). Publish gates: [`scripts/setup-product-page-publish-gates.ts`](../scripts/setup-product-page-publish-gates.ts) — fieldset **Snowboard specs**, `draft_saving_active`, e **`required`** em `profile` / `flex` / `terrain` / `rider_level` / `size_chart` (draft incompleto ok; publicar sem eles falha). Hint do modelo: preço/stock moram na Shopify.
+
+**Acessórios / non-board:** a obrigatoriedade aplica-se a **qualquer** `product_page` (gift-card, ski-wax, …), não só a pranchas. Enquanto o gate for global, o backfill AEO preenche stubs mínimos para o publish chegar à CDA; o audit editorial não exige specs em non-board. Se o catálogo crescer em acessórios, preferir **relaxar o `required`** nesses campos (ou condicionar por tipo de produto no schema) em vez de continuar a inventar stubs — ex.: retirar `required` via CMA/`setup-product-page-publish-gates` e manter a validação só no fluxo editorial/board.
 
 | api_key | Uso no front |
 |---------|----------------|

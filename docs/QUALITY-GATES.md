@@ -102,6 +102,8 @@ read, an `X-Robots-Tag` header, or a site-wide `Disallow: /` in `robots.txt`. Th
 
 ## 5. AEO / GEO (Answer & generative engines)
 
+**Aliases:** AIO (AI Overviews) and SXO (search + experience) map to the same gates plus UX — see skill [`search-visibility`](../.cursor/skills/search-visibility/SKILL.md). Implementation of metadata/JSON-LD stays in [`seo-aeo-feature`](../.cursor/skills/seo-aeo-feature/SKILL.md).
+
 **Pass when:**
 
 - JSON-LD uses `@context` + `@graph` with nonce (CSP-safe)
@@ -111,10 +113,11 @@ read, an `X-Robots-Tag` header, or a site-wide `Disallow: /` in `robots.txt`. Th
 - PDP: FAQPage from complete `product_page.questions` pairs (`buildProductPageJsonLd`); seed with `scripts/setup-product-qa.ts` when needed
 - Visible breadcrumbs align with BreadcrumbList
 - Product specs / size guide exposed as semantic HTML (`<dl>`, `<table>` / `<details>`), not image-only facts — crawlers and AEO can read them
+- Editorial catalog check (ops): `npm run dato:audit:aeo` — read-only CDA audit of published `product_page` (citável description, FAQ pairs, SEO + `base_image` alt for **all** SKUs; snowboard specs/`size_chart` only for **board** profile via `classifyAeoProductKind` — accessories like gift-card / ski-wax skip those gates). Use `--strict` to exit `1` on errors (CI/pre-release); `--json` for machine output. Requires `DATOCMS_API_TOKEN`.
 
 **Anti-patterns:** Async `JsonLdScript` inside sync ST block parent; JSON-LD without nonce; specs only as a JPG.
 
-**Skill:** [`.cursor/skills/seo-aeo-feature/SKILL.md`](../.cursor/skills/seo-aeo-feature/SKILL.md) · UX: [`.cursor/rules/ux-principles.mdc`](../.cursor/rules/ux-principles.mdc)
+**Skill:** [`.cursor/skills/seo-aeo-feature/SKILL.md`](../.cursor/skills/seo-aeo-feature/SKILL.md) · UX: [`.cursor/rules/ux-principles.mdc`](../.cursor/rules/ux-principles.mdc) · Visibility glossary: [`.cursor/skills/search-visibility/SKILL.md`](../.cursor/skills/search-visibility/SKILL.md)
 
 ---
 
@@ -142,7 +145,7 @@ read, an `X-Robots-Tag` header, or a site-wide `Disallow: /` in `robots.txt`. Th
 - Tests cover snake_case and camelCase CMS field aliases where relevant
 - `npm test` passes in CI
 - Playwright on PRs (`npm run test:e2e` → job `smoke`): `e2e/smoke.spec.ts` (home, blog, draft auth, contact honeypot `opacity: 0` on `company_website`), plus `a11y.spec.ts`, `consent.spec.ts`, and `account.spec.ts` (account skips when Customer Account is disabled)
-- Opt-in (not CI): `npm run test:e2e:shop` / catalog filters (`E2E_SHOP=1`), `npm run test:e2e:ga` (`ga4-pdp.spec.ts`), `E2E_AUDIT_PT=1` screenshots — need Storefront + `.env.prod` where noted
+- Opt-in shop: local `npm run test:e2e:shop` (`E2E_SHOP=1` + `.env.prod`); nightly/manual [`.github/workflows/e2e-shop.yml`](../.github/workflows/e2e-shop.yml) when Shopify Storefront secrets exist (not a required check; skips if secrets missing). Also `npm run test:e2e:ga`, `E2E_AUDIT_PT=1` screenshots — need Storefront + `.env.prod` where noted
 - No trivial snapshot tests unless explicitly requested
 
 **Anti-patterns:** Testing implementation details; skipping tests for new `resolve-*` helpers.

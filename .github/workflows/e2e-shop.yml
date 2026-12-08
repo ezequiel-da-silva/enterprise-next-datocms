@@ -1,0 +1,91 @@
+name: E2E shop (nightly)
+
+# Opt-in Storefront conversion + catalog filters. Not a required PR check.
+# Skips cleanly when Shopify/Dato secrets are missing (never fails the schedule for that).
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-shop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Check shop E2E secrets
+        id: gate
+        env:
+          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
+        run: |
+          if [ -z "$SHOPIFY_STOREFRONT_ACCESS_TOKEN" ] || [ -z "$DATOCMS_API_TOKEN" ]; then
+            echo "::notice::shop E2E skipped — SHOPIFY_STOREFRONT_ACCESS_TOKEN or DATOCMS_API_TOKEN not configured"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if npx playwright install chromium --with-deps; then
+              exit 0
+            fi
+            echo "::warning::Playwright Chromium install failed (attempt ${attempt}/3)"
+            if [ "${attempt}" -eq 3 ]; then
+              echo "::error::Playwright Chromium install failed after 3 attempts"
+              exit 1
+            fi
+            sleep $((attempt * 15))
+          done
+
+      - name: Production build
+        if: steps.gate.outputs.run == 'true'
+        run: npm run build
+        env:
+          NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
+          DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
+          SHOPIFY_CART_ENABLED: "1"
+          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_API_SECRET_KEY: ${{ secrets.SHOPIFY_API_SECRET_KEY }}
+          SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID: e2e-client
+          SHOPIFY_CUSTOMER_SESSION_SECRET: e2e-session-secret-at-least-32-characters
+
+      - name: Playwright shop
+        if: steps.gate.outputs.run == 'true'
+        run: npx playwright test e2e/shop-cart.spec.ts e2e/shop-catalog-filters.spec.ts
+        env:
+          E2E_SHOP: "1"
+          SHOPIFY_CART_ENABLED: "1"
+          NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
+          DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
+          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_API_SECRET_KEY: ${{ secrets.SHOPIFY_API_SECRET_KEY }}
+          SHOPIFY_CHECKOUT_DOMAIN: ${{ secrets.SHOPIFY_CHECKOUT_DOMAIN }}
+          SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID: e2e-client
+          SHOPIFY_CUSTOMER_SESSION_SECRET: e2e-session-secret-at-least-32-characters

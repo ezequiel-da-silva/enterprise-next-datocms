@@ -13,6 +13,7 @@ import { CartChrome } from "@/components/patterns/cart-chrome";
 import { GlobalHeader } from "@/components/patterns/global-header";
 import { SiteAnnouncementStrip } from "@/components/patterns/site-announcement-strip";
 import { SiteFooter } from "@/components/patterns/site-footer";
+import { isFreeGiftConfigured } from "@/lib/shopify/free-gift";
 import { WishlistProvider } from "@/components/patterns/wishlist-provider";
 import { JsonLdScript } from "@/components/patterns/seo-manager";
 import { buildThemeBootScript } from "@/lib/theme-boot-script";
@@ -275,7 +276,7 @@ export default async function RootLayout({
               shippingRate={marketPolicy?.shippingRate ?? null}
               shopPath={cartShopPath}
               suggestedCollections={suggestedCollections}
-              freeGiftVariantId={process.env.SHOPIFY_FREE_GIFT_VARIANT_ID?.trim() || null}
+              freeGiftEnabled={isFreeGiftConfigured()}
               prepareCheckoutUrl={prepareLocalizedCheckoutUrl}
               loadCartSnapshot={getCartSnapshot}
               lineActions={{ updateLine: updateCartLineForDrawer, removeLine: removeCartLineForDrawer }}

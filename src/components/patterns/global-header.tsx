@@ -80,17 +80,15 @@ export function GlobalHeader({
       submitLabel={data?.headerSearchSubmitLabel}
     />
   ) : null;
-  const searchBlock: ReactNode = showSearch ? (
-    <HeaderSearch
-      key="header-search-block"
-      variant="drawer"
-      action={searchPath}
-      locale={locale}
-      query={searchQuery}
-      placeholder={data?.headerSearchPlaceholder}
-      submitLabel={data?.headerSearchSubmitLabel}
-    />
-  ) : null;
+  const searchDrawer = showSearch
+    ? {
+        action: searchPath,
+        locale,
+        query: searchQuery,
+        placeholder: data?.headerSearchPlaceholder,
+        submitLabel: data?.headerSearchSubmitLabel,
+      }
+    : null;
   const localeSwitcher: ReactNode = (
     <LocaleSwitcher key="header-locale-switcher" locale={locale} hrefs={localeHrefs} />
   );
@@ -148,7 +146,7 @@ export function GlobalHeader({
               locale={locale}
               themeToggle={themeToggle}
               searchToggle={searchToggle}
-              searchBlock={searchBlock}
+              searchDrawer={searchDrawer}
               localeSwitcher={localeSwitcher}
               localeSwitcherDrawer={localeSwitcherDrawer}
               shopAllHref={shopAllHref}
