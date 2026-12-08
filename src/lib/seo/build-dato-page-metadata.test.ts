@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
+import {
+  buildDatoPageMetadata,
+  withCatalogListingNoIndex,
+} from "@/lib/seo/build-dato-page-metadata";
 import type { TitleMetaLinkTag } from "react-datocms/seo";
 
 /** Simula o fallback global do Dato: título genérico igual para todas as páginas. */
@@ -179,5 +182,24 @@ describe("buildDatoPageMetadata title resolution", () => {
       card: "summary_large_image",
       images: ["https://www.datocms-assets.com/hero.jpg"],
     });
+  });
+});
+
+describe("withCatalogListingNoIndex", () => {
+  it("sets noindex,follow and keeps the existing canonical", () => {
+    const meta = buildDatoPageMetadata({
+      path: "/en/collections/boards",
+      seoMetaTags: null,
+      faviconMetaTags: null,
+      seoSettingsSocial: EMPTY_SEO,
+      fallbackTitle: "Boards",
+    });
+    const next = withCatalogListingNoIndex(meta);
+    expect(next.robots).toEqual({
+      index: false,
+      follow: true,
+      googleBot: { index: false, follow: true },
+    });
+    expect(next.alternates?.canonical).toBe(meta.alternates?.canonical);
   });
 });

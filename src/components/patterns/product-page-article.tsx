@@ -109,6 +109,8 @@ type ProductPageArticleProps = {
   hormoziOffer?: HormoziOffer | null;
   belfortObjections?: BelfortObjectionItem[];
   whatsappB2bPhone?: string | null;
+  /** When true, PDP volume "% OFF" badges are shown (Shopify automatic discounts live). */
+  showVolumeDiscountBadges?: boolean;
   /** Server-fetched related products (primary collection → best sellers) for the showcase fill. */
   relatedProducts?: StorefrontCollectionProduct[];
 };
@@ -309,6 +311,7 @@ export function ProductPageArticle({
   hormoziOffer = null,
   belfortObjections = [],
   whatsappB2bPhone = null,
+  showVolumeDiscountBadges = false,
   relatedProducts = [],
 }: ProductPageArticleProps) {
   const path = productPagePath(locale, handle);
@@ -524,6 +527,7 @@ export function ProductPageArticle({
             }}
             estimatedTotalLabel={pdpCopy.estimatedTotal}
             whatsappB2bPhone={whatsappB2bPhone}
+            showVolumeDiscountBadges={showVolumeDiscountBadges}
             buyBoxExtras={
               <PdpConversionBlocks
                 locale={locale}

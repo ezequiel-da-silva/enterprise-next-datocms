@@ -134,6 +134,8 @@ type ProductVariantPickerProps = {
   estimatedTotalLabel: string;
   /** WhatsApp B2B number; enables the 15+ card and the quote CTA. */
   whatsappB2bPhone?: string | null;
+  /** When true, volume "% OFF" badges / sticky pill are shown (Admin discounts confirmed live). */
+  showVolumeDiscountBadges?: boolean;
   /** Server-rendered blocks shown between the price and the options (offer, guarantee). */
   buyBoxExtras?: ReactNode;
 };
@@ -185,6 +187,7 @@ export function ProductVariantPicker({
   quantityLabels,
   estimatedTotalLabel,
   whatsappB2bPhone = null,
+  showVolumeDiscountBadges = false,
   buyBoxExtras = null,
 }: ProductVariantPickerProps) {
   const initial = variants.find((variant) => variant.available) ?? variants[0];
@@ -211,7 +214,9 @@ export function ProductVariantPicker({
         )
       : (selected?.priceLabel ?? "");
   const stickyDiscountBadge =
-    pricing.tier.discountPercent > 0 && !pricing.isB2bLocked
+    showVolumeDiscountBadges &&
+    pricing.tier.discountPercent > 0 &&
+    !pricing.isB2bLocked
       ? `-${pricing.tier.discountPercent}% OFF`
       : null;
   /** The sticky bar hides action errors; bring the user back to the main buy box instead. */
@@ -446,6 +451,7 @@ export function ProductVariantPicker({
                     pricing={pricing}
                     currencyCode={selected.currency}
                     b2bEnabled={b2bEnabled}
+                    showDiscountBadges={showVolumeDiscountBadges}
                     estimatedTotalLabel={estimatedTotalLabel}
                   />
                 </div>

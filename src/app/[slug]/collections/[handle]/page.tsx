@@ -18,12 +18,16 @@ import { getStaticParamsCollectionPages } from "@/infra/datocms/static-params";
 import { getStorefrontCollectionByHandle } from "@/infra/shopify/storefront";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import {
+  catalogListingShouldNoIndex,
   filterAndSortCatalogProducts,
   parseCatalogSearchParams,
 } from "@/lib/catalog/catalog-filters";
 import { collectionPagePath } from "@/lib/datocms/collection-page-path";
 import { enrichCatalogProducts } from "@/lib/datocms/resolve-products-section";
-import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
+import {
+  buildDatoPageMetadata,
+  withCatalogListingNoIndex,
+} from "@/lib/seo/build-dato-page-metadata";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
@@ -41,12 +45,13 @@ export async function generateStaticParams() {
   return getStaticParamsCollectionPages();
 }
 
-export async function generateMetadata({ params }: CollectionPlpProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: CollectionPlpProps): Promise<Metadata> {
   const { slug, handle } = await params;
   if (!isAppLocale(slug) || !handle.trim()) {
     return buildUnavailableMetadata("Collection");
   }
   const locale = slug as AppLocale;
+  const filters = parseCatalogSearchParams(await searchParams);
   const { isEnabled } = await draftMode();
   const [result, seoResult, storefront] = await Promise.all([
     getCollectionPageByHandle(locale, handle, isEnabled),
@@ -58,7 +63,7 @@ export async function generateMetadata({ params }: CollectionPlpProps): Promise<
   }
   const page = result.data.collectionPage;
   const identity = buildSiteIdentity({ seo: pickSiteSeo(seoResult) });
-  return buildDatoPageMetadata({
+  const meta = buildDatoPageMetadata({
     path: collectionPagePath(locale, handle),
     seoMetaTags: page._seoMetaTags,
     faviconMetaTags: result.data._site.faviconMetaTags,
@@ -68,6 +73,7 @@ export async function generateMetadata({ params }: CollectionPlpProps): Promise<
     fallbackDescription: page.description?.trim() || identity.description,
     hreflangPaths: buildLocaleAlternatePaths((l) => collectionPagePath(l, handle)),
   });
+  return catalogListingShouldNoIndex(filters) ? withCatalogListingNoIndex(meta) : meta;
 }
 
 export default async function CollectionPlpPage({ params, searchParams }: CollectionPlpProps) {

@@ -382,6 +382,28 @@ Correr com `npx datocms cma:script <ficheiro> --profile=staging|default`. Idempo
 | `setup-snowboard-specs-model.ts` | Garante campos técnicos no `product_page`; `SNOWBOARD_SPECS_SEED=1` preenche boards demo (hydrogen, liquid, complete, multi-managed, videographer) |
 | `seed-ui-strings.ts` | Preenche só campos vazios de `ui_string` |
 | `bootstrap-staging-schema.ts` | Bootstrap sandbox (staging) |
+| `audit-product-aeo.ts` | **Somente leitura (CDA)** — auditoria editorial AEO/GEO das PDPs publicadas. `npm run dato:audit:aeo` (`--strict`, `--json`). Precisa de `DATOCMS_API_TOKEN`; não altera registos nem schema |
+
+### Editorial AEO / GEO audit
+
+Checklist operacional (alinha a [QUALITY-GATES.md](./QUALITY-GATES.md) §5): descrição citável (≥40 chars por locale), pares FAQ (`product_question`), SEO title/description, `base_image.alt` — **todos** os SKUs. Specs snowboard + `size_chart` parseável só para perfil **board** (`classifyAeoProductKind` em `src/lib/datocms/aeo-product-audit.ts`: sinais `snowboard`/`prancha` no handle/título; overrides em `AEO_NON_BOARD_HANDLES` / `AEO_NON_BOARD_HANDLE_RE` para gift-card, ski-wax, etc.). Sem `productType` no Dato — estende esses sets quando surgir um acessório novo.
+
+```bash
+npm run dato:audit:aeo
+npm run dato:audit:aeo -- --strict
+npm run dato:audit:aeo -- --json
+```
+
+Backfill editorial gaps (CMA, idempotent — só campos que falham a auditoria):
+
+```bash
+npm run dato:backfill:product-aeo
+BACKFILL_APPLY=1 npm run dato:backfill:product-aeo
+```
+
+(Default = dry-run. O CLI `datocms` não encaminha `--apply`; use `BACKFILL_APPLY=1`.)
+
+Requer `npx datocms login` / profile `default`. Lógica pura: `src/lib/datocms/aeo-product-backfill.ts`.
 
 Migrations de schema continuam em `migrations/` + `npm run dato:migrate:staging` / `dato:migrate:prod` — ver secções CLI acima.
 

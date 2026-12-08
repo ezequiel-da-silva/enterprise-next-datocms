@@ -29,6 +29,7 @@ import { GA_CLIENT_ID_CART_ATTR, GA_CLIENT_ID_COOKIE, isValidGaClientId } from "
 import { getClientIpKey } from "@/lib/security/client-ip";
 import { checkRateLimit } from "@/infra/security/rate-limit";
 import { toCartSnapshot } from "@/lib/shopify/cart-snapshot";
+import { getFreeGiftVariantId } from "@/lib/shopify/free-gift";
 import { CART_COOKIE, CART_COUNT_COOKIE, cartCookieOptions, isCartEnabled } from "@/lib/shopify/cart-cookie";
 import { activeAccessToken, CUSTOMER_COOKIE, readCustomerSession } from "@/lib/shopify/customer-session";
 import { refresh } from "next/cache";
@@ -81,9 +82,8 @@ export async function stampGaClientIdOnExistingCart(locale: AppLocale): Promise<
   }
 }
 
-function getFreeGiftVariantId(): string | null {
-  const id = process.env.SHOPIFY_FREE_GIFT_VARIANT_ID?.trim();
-  return id && id.startsWith("gid://shopify/ProductVariant/") ? id : null;
+function snapshotCart(cart: StorefrontCart): CartSnapshot {
+  return toCartSnapshot(cart, { freeGiftVariantId: getFreeGiftVariantId() });
 }
 
 /**
@@ -219,7 +219,7 @@ export async function addToCart(_prev: CartActionState, formData: FormData): Pro
     status: "success",
     message: copy.added,
     totalQuantity: cartForResponse.totalQuantity,
-    cart: toCartSnapshot(cartForResponse),
+    cart: snapshotCart(cartForResponse),
   };
 }
 
@@ -253,7 +253,7 @@ export async function buyNow(_prev: BuyNowActionState, formData: FormData): Prom
     return { status: "error", message: copy.errorGeneric };
   }
 
-  const snapshot = toCartSnapshot(result.cart);
+  const snapshot = snapshotCart(result.cart);
   const currency = snapshot.subtotal?.currencyCode ?? "USD";
   const value = Number(snapshot.subtotal?.amount) || 0;
   return {
@@ -282,7 +282,7 @@ export async function getCartSnapshot(locale: AppLocale): Promise<CartSnapshot |
     return null;
   }
   cookieStore.set(CART_COUNT_COOKIE, String(cart.totalQuantity), cartCookieOptions());
-  return toCartSnapshot(cart);
+  return snapshotCart(cart);
 }
 
 async function updateCartLineMutation(formData: FormData): Promise<CartSnapshot | null> {
@@ -296,14 +296,14 @@ async function updateCartLineMutation(formData: FormData): Promise<CartSnapshot 
   const locale = readLocale(formData);
   if (await isGiftLineId(cartId, input.data.lineId, locale)) {
     const current = await getCart(cartId, locale);
-    return current ? toCartSnapshot(current) : null;
+    return current ? snapshotCart(current) : null;
   }
   const result =
     input.data.quantity === 0
       ? await removeCartLines(cartId, [input.data.lineId], locale)
       : await updateCartLines(cartId, [{ id: input.data.lineId, quantity: input.data.quantity }], locale);
   const finalCart = await persist(result, input.data.quantity === 0 ? "remove" : "update", { locale });
-  return finalCart ? toCartSnapshot(finalCart) : null;
+  return finalCart ? snapshotCart(finalCart) : null;
 }
 
 async function removeCartLineMutation(formData: FormData): Promise<CartSnapshot | null> {
@@ -314,11 +314,11 @@ async function removeCartLineMutation(formData: FormData): Promise<CartSnapshot 
   const locale = readLocale(formData);
   if (await isGiftLineId(cartId, input.data.lineId, locale)) {
     const current = await getCart(cartId, locale);
-    return current ? toCartSnapshot(current) : null;
+    return current ? snapshotCart(current) : null;
   }
   const result = await removeCartLines(cartId, [input.data.lineId], locale);
   const finalCart = await persist(result, "remove", { locale });
-  return finalCart ? toCartSnapshot(finalCart) : null;
+  return finalCart ? snapshotCart(finalCart) : null;
 }
 
 export async function updateCartLine(formData: FormData): Promise<void> {

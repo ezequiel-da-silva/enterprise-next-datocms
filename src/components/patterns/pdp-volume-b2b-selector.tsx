@@ -60,6 +60,8 @@ export function buildVolumeCards(
   locale: AppLocale,
   quantity: number,
   b2bEnabled: boolean,
+  /** When false (default for honesty), retail "% OFF" badges are omitted until Admin discounts are live. */
+  showDiscountBadges = false,
 ): VolumeCard[] {
   const retail = VOLUME_TIERS.filter((tier) => tier.id !== "b2b");
   const cards: VolumeCard[] = retail.map((tier, index) => {
@@ -70,7 +72,8 @@ export function buildVolumeCards(
       id: tier.id,
       qty: tier.minQty,
       label: rangeLabel(locale, tier.minQty, max),
-      badge: tier.discountPercent > 0 ? `${tier.discountPercent}% OFF` : null,
+      badge:
+        showDiscountBadges && tier.discountPercent > 0 ? `${tier.discountPercent}% OFF` : null,
       selected: quantity >= tier.minQty && quantity <= upper,
     };
   });
@@ -128,6 +131,8 @@ type Props = {
   currencyCode: string;
   /** WhatsApp B2B channel configured: adds the 15+ card and the quote CTA. */
   b2bEnabled: boolean;
+  /** When true, retail "% OFF" badges and unit-price OFF copy are shown (Admin discounts live). */
+  showDiscountBadges?: boolean;
   estimatedTotalLabel: string;
 };
 
@@ -142,9 +147,10 @@ export function PdpVolumeB2bSelector({
   pricing,
   currencyCode,
   b2bEnabled,
+  showDiscountBadges = false,
   estimatedTotalLabel,
 }: Props) {
-  const cards = buildVolumeCards(locale, quantity, b2bEnabled);
+  const cards = buildVolumeCards(locale, quantity, b2bEnabled, showDiscountBadges);
 
   return (
     <section
@@ -195,7 +201,9 @@ export function PdpVolumeB2bSelector({
           <span className="text-muted-foreground">
             {formatStorefrontMoney(locale, pricing.unitPriceFinal.toFixed(2), currencyCode)} /{" "}
             {UNIT_SHORT[locale]}
-            {pricing.tier.discountPercent > 0 ? ` (${pricing.tier.discountPercent}% OFF)` : ""}
+            {showDiscountBadges && pricing.tier.discountPercent > 0
+              ? ` (${pricing.tier.discountPercent}% OFF)`
+              : ""}
           </span>
           <span className="text-right">
             <span className="mr-1.5 text-xs text-muted-foreground">{estimatedTotalLabel}</span>

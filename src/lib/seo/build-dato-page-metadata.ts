@@ -178,3 +178,18 @@ export function withSearchQueryNoIndex(meta: Metadata, canonicalPath: string, qu
     },
   };
 }
+
+/** PLP with facets / non-default sort / page>1: noindex,follow; keep the clean canonical. */
+export function withCatalogListingNoIndex(meta: Metadata): Metadata {
+  return {
+    ...meta,
+    robots: {
+      index: false,
+      follow: true,
+      googleBot: {
+        index: false,
+        follow: true,
+      },
+    },
+  };
+}
