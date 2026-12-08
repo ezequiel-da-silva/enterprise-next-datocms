@@ -9,9 +9,9 @@ type SearchFormProps = {
 };
 
 const FALLBACK_PLACEHOLDER: Record<AppLocale, string> = {
-  en: "Search products, pages or articles…",
-  pt: "Buscar produtos, páginas ou artigos…",
-  es: "Buscar productos, páginas o artículos…",
+  en: "Search products…",
+  pt: "Buscar produtos…",
+  es: "Buscar productos…",
 };
 
 const FALLBACK_SUBMIT: Record<AppLocale, string> = {

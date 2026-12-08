@@ -8,8 +8,13 @@ import { CheckoutTrustStrip } from "@/components/patterns/checkout-trust-strip";
 import { EmptyStateCollectionGrid } from "@/components/patterns/empty-state-collection-grid";
 import { FreeShippingMeter } from "@/components/patterns/free-shipping-meter";
 import { RecentlyViewedSection } from "@/components/patterns/recently-viewed-section";
-import { computeCartGamification } from "@/core/use-cases/cart-gamification";
+import {
+  computeCartGamification,
+  deriveCartRewardTiers,
+} from "@/core/use-cases/cart-gamification";
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
+import { cartBeginCheckoutPayload } from "@/lib/analytics/cart-begin-checkout";
+import { trackBeginCheckout } from "@/lib/analytics/ecommerce";
 import { resolveFreeShippingRemaining, resolveItemCountLabel } from "@/lib/i18n/cart-copy";
 import { chromeCopy } from "@/lib/i18n/chrome-copy";
 import { computeFreeShippingProgress } from "@/lib/shopify/free-shipping-progress";
@@ -90,13 +95,25 @@ export function CartDrawer() {
   );
   const paidSubtotal = paidLines.reduce((acc, line) => acc + (Number(line.total.amount) || 0), 0);
   const paidItemCount = paidLines.reduce((acc, line) => acc + line.quantity, 0);
-  const gamification = computeCartGamification(paidSubtotal, paidItemCount);
+  const rewardTiers = deriveCartRewardTiers({
+    freeShippingThreshold,
+    freeGiftEnabled,
+  });
+  const gamification = computeCartGamification(paidSubtotal, paidItemCount, rewardTiers);
   const gamificationCurrency = subtotal?.currencyCode ?? marketCurrencyCode ?? "BRL";
+  /** Two-step reward bar only when both frete + brinde targets exist; else FreeShippingMeter alone. */
   const showGamifiedBar = Boolean(
-    cart && cart.lines.length > 0 && (freeGiftEnabled || gamificationCurrency === "BRL"),
+    cart &&
+      cart.lines.length > 0 &&
+      rewardTiers.freeShipping != null &&
+      rewardTiers.freeGift != null,
   );
 
   function handleLocalizedCheckout() {
+    if (cart) {
+      const payload = cartBeginCheckoutPayload(cart);
+      if (payload) trackBeginCheckout(payload);
+    }
     if (!prepareCheckoutUrl) {
       if (checkoutUrl) window.location.assign(checkoutUrl);
       return;
@@ -147,29 +164,22 @@ export function CartDrawer() {
           </button>
         </header>
 
-        {showGamifiedBar ? (
+        {showGamifiedBar && rewardTiers.freeShipping != null && rewardTiers.freeGift != null ? (
           <div className="shrink-0 space-y-2 border-b border-border bg-muted/30 px-4 py-3">
             <div className="flex items-center justify-between gap-2 text-xs font-medium text-foreground">
               <span>
                 {gamification.nextMilestone
                   ? `Faltam ${formatStorefrontMoney(
                       locale,
-                      gamification.nextMilestone.remainingBrl.toFixed(2),
+                      gamification.nextMilestone.remaining.toFixed(2),
                       gamificationCurrency,
                     )} para ${
                       gamification.nextMilestone.kind === "freeShipping"
                         ? "Frete Grátis"
-                        : gamification.nextMilestone.kind === "freeGift"
-                          ? "Brinde Exclusivo"
-                          : "Pontos em Dobro (2x)"
+                        : "Brinde Exclusivo"
                     }`
                   : "Todas as recompensas desbloqueadas!"}
               </span>
-              {gamification.doublePointsUnlocked ? (
-                <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
-                  2x Pontos
-                </span>
-              ) : null}
             </div>
             <div
               role="progressbar"
@@ -184,15 +194,20 @@ export function CartDrawer() {
                 style={{ width: `${gamification.progressPercent}%` }}
               />
             </div>
-            <div className="grid grid-cols-3 text-[11px] text-muted-foreground">
+            <div className="grid grid-cols-2 text-[11px] text-muted-foreground">
               <span className={gamification.freeShippingUnlocked ? "font-semibold text-foreground" : ""}>
-                R$ 149 · Frete Grátis
+                {formatStorefrontMoney(
+                  locale,
+                  rewardTiers.freeShipping.toFixed(2),
+                  gamificationCurrency,
+                )}{" "}
+                · Frete Grátis
               </span>
-              <span className={`text-center ${gamification.freeGiftUnlocked ? "font-semibold text-foreground" : ""}`}>
-                R$ 219 · Brinde
-              </span>
-              <span className={`text-right ${gamification.doublePointsUnlocked ? "font-semibold text-foreground" : ""}`}>
-                R$ 299 · 2x Pontos
+              <span
+                className={`text-right ${gamification.freeGiftUnlocked ? "font-semibold text-foreground" : ""}`}
+              >
+                {formatStorefrontMoney(locale, rewardTiers.freeGift.toFixed(2), gamificationCurrency)} ·
+                Brinde
               </span>
             </div>
             {gamification.showMultiPackageNotice ? (

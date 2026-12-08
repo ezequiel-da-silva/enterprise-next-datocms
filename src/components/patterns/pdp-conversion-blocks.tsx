@@ -17,7 +17,25 @@ type Props = {
   currentPrice: number;
   hormoziOffer: HormoziOffer | null;
   socialProofs?: SocialProofMedia[];
+  /**
+   * When true, the guarantee footer inside the full offer card is desktop-only
+   * (`lg:block`) because {@link PdpGuaranteeNote} already sits next to the mobile CTA.
+   */
+  deferGuaranteeToNearCta?: boolean;
 };
+
+/** Compact guarantee under the ATC on mobile; hidden from `lg` when the full offer card shows it. */
+export function PdpGuaranteeNote({ offer }: { offer: HormoziOffer }) {
+  return (
+    <div
+      data-ui-section="PdpGuaranteeNote"
+      className="rounded-lg border border-border bg-muted/40 p-3 text-xs lg:hidden"
+    >
+      <p className="font-semibold text-foreground">{offer.guaranteeTitle}</p>
+      <p className="mt-0.5 text-muted-foreground">{offer.guaranteeDetails}</p>
+    </div>
+  );
+}
 
 export function PdpConversionBlocks({
   locale,
@@ -25,6 +43,7 @@ export function PdpConversionBlocks({
   currentPrice,
   hormoziOffer,
   socialProofs = [],
+  deferGuaranteeToNearCta = false,
 }: Props) {
   if (!hormoziOffer && socialProofs.length === 0) {
     return null;
@@ -71,7 +90,13 @@ export function PdpConversionBlocks({
             </ul>
           ) : null}
 
-          <div className="rounded-lg border border-border bg-background p-3 text-xs">
+          <div
+            className={
+              deferGuaranteeToNearCta
+                ? "hidden rounded-lg border border-border bg-background p-3 text-xs lg:block"
+                : "rounded-lg border border-border bg-background p-3 text-xs"
+            }
+          >
             <p className="font-semibold text-foreground">{hormoziOffer.guaranteeTitle}</p>
             <p className="mt-0.5 text-muted-foreground">{hormoziOffer.guaranteeDetails}</p>
           </div>
@@ -121,7 +146,6 @@ export function PdpConversionBlocks({
           </div>
         </section>
       ) : null}
-
     </div>
   );
 }

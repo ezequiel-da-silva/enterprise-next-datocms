@@ -1,73 +1,110 @@
-export const CART_TIER_THRESHOLDS_BRL = {
-  freeShipping: 149.0,
-  freeGift: 219.0,
-  doublePoints: 299.0,
-} as const;
+/**
+ * Cart reward ladder derived from `market_policy.free_shipping_threshold`.
+ * Free-gift unlock uses the historical Meta 2 ratio (219/149), then rounds to the
+ * nearest multiple of 5 so drawer copy stays clean (e.g. 199 → 290, not 292.26).
+ */
 
-export type CartGamificationState = {
-  paidSubtotalBrl: number;
-  paidItemCount: number;
-  freeShippingUnlocked: boolean;
-  freeGiftUnlocked: boolean;
-  doublePointsUnlocked: boolean;
-  progressPercent: number;
-  nextMilestone:
-    | {
-        kind: "freeShipping" | "freeGift" | "doublePoints";
-        remainingBrl: number;
-        targetBrl: number;
-      }
-    | null;
-  showMultiPackageNotice: boolean;
+/** Historical Meta 2 gift ÷ free-shipping ratio (R$219 / R$149). */
+export const FREE_GIFT_TO_SHIPPING_RATIO = 219 / 149;
+
+export type CartRewardTiers = {
+  freeShipping: number | null;
+  freeGift: number | null;
 };
 
 /**
- * Calcula metas sobre o subtotal PAGO (excluindo a linha do brinde) para evitar loops de add/remove.
+ * Gift subtotal target from the CMS free-shipping threshold.
+ * Rounds to the nearest R$5; always strictly above free shipping.
+ */
+export function deriveFreeGiftThreshold(freeShippingThreshold: number): number {
+  const safe = Math.max(0, Number.isFinite(freeShippingThreshold) ? freeShippingThreshold : 0);
+  const raw = safe * FREE_GIFT_TO_SHIPPING_RATIO;
+  let rounded = Math.round(raw / 5) * 5;
+  if (rounded <= safe) {
+    rounded = Math.round((safe + 5) / 5) * 5;
+    if (rounded <= safe) rounded = safe + 5;
+  }
+  return rounded;
+}
+
+export function deriveCartRewardTiers(input: {
+  freeShippingThreshold: number | null;
+  freeGiftEnabled: boolean;
+}): CartRewardTiers {
+  const fs = input.freeShippingThreshold;
+  const freeShipping =
+    typeof fs === "number" && Number.isFinite(fs) && fs > 0 ? fs : null;
+  if (!freeShipping) {
+    return { freeShipping: null, freeGift: null };
+  }
+  return {
+    freeShipping,
+    freeGift: input.freeGiftEnabled ? deriveFreeGiftThreshold(freeShipping) : null,
+  };
+}
+
+export type CartGamificationState = {
+  paidSubtotal: number;
+  paidItemCount: number;
+  freeShippingUnlocked: boolean;
+  freeGiftUnlocked: boolean;
+  progressPercent: number;
+  nextMilestone:
+    | {
+        kind: "freeShipping" | "freeGift";
+        remaining: number;
+        target: number;
+      }
+    | null;
+  showMultiPackageNotice: boolean;
+  tiers: CartRewardTiers;
+};
+
+/**
+ * Progress over paid subtotal (excluding the free-gift line) using policy-derived tiers.
  */
 export function computeCartGamification(
-  paidSubtotalBrl: number,
+  paidSubtotal: number,
   paidItemCount: number,
+  tiers: CartRewardTiers,
 ): CartGamificationState {
-  const safeSubtotal = Math.max(0, Number.isFinite(paidSubtotalBrl) ? paidSubtotalBrl : 0);
-  const freeShippingUnlocked = safeSubtotal >= CART_TIER_THRESHOLDS_BRL.freeShipping;
-  const freeGiftUnlocked = safeSubtotal >= CART_TIER_THRESHOLDS_BRL.freeGift;
-  const doublePointsUnlocked = safeSubtotal >= CART_TIER_THRESHOLDS_BRL.doublePoints;
+  const safeSubtotal = Math.max(0, Number.isFinite(paidSubtotal) ? paidSubtotal : 0);
+  const freeShipping = tiers.freeShipping;
+  const freeGift = tiers.freeGift;
 
-  const progressPercent = Math.min(
-    100,
-    Math.round((safeSubtotal / CART_TIER_THRESHOLDS_BRL.doublePoints) * 100),
-  );
+  const freeShippingUnlocked = freeShipping != null ? safeSubtotal >= freeShipping : false;
+  const freeGiftUnlocked = freeGift != null ? safeSubtotal >= freeGift : false;
+
+  const lastTarget = freeGift ?? freeShipping;
+  const progressPercent =
+    lastTarget != null && lastTarget > 0
+      ? Math.min(100, Math.round((safeSubtotal / lastTarget) * 100))
+      : 0;
 
   let nextMilestone: CartGamificationState["nextMilestone"] = null;
-  if (!freeShippingUnlocked) {
+  if (freeShipping != null && !freeShippingUnlocked) {
     nextMilestone = {
       kind: "freeShipping",
-      remainingBrl: round2(CART_TIER_THRESHOLDS_BRL.freeShipping - safeSubtotal),
-      targetBrl: CART_TIER_THRESHOLDS_BRL.freeShipping,
+      remaining: round2(freeShipping - safeSubtotal),
+      target: freeShipping,
     };
-  } else if (!freeGiftUnlocked) {
+  } else if (freeGift != null && !freeGiftUnlocked) {
     nextMilestone = {
       kind: "freeGift",
-      remainingBrl: round2(CART_TIER_THRESHOLDS_BRL.freeGift - safeSubtotal),
-      targetBrl: CART_TIER_THRESHOLDS_BRL.freeGift,
-    };
-  } else if (!doublePointsUnlocked) {
-    nextMilestone = {
-      kind: "doublePoints",
-      remainingBrl: round2(CART_TIER_THRESHOLDS_BRL.doublePoints - safeSubtotal),
-      targetBrl: CART_TIER_THRESHOLDS_BRL.doublePoints,
+      remaining: round2(freeGift - safeSubtotal),
+      target: freeGift,
     };
   }
 
   return {
-    paidSubtotalBrl: round2(safeSubtotal),
+    paidSubtotal: round2(safeSubtotal),
     paidItemCount: Math.max(0, paidItemCount),
     freeShippingUnlocked,
     freeGiftUnlocked,
-    doublePointsUnlocked,
     progressPercent,
     nextMilestone,
     showMultiPackageNotice: paidItemCount >= 3,
+    tiers,
   };
 }
 

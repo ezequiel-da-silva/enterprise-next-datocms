@@ -33,6 +33,7 @@ type ProductPageRow = {
   badge: string | null;
   profile: string | null;
   terrain: string | null;
+  riderLevel: string | null;
   flex: number | null;
   baseImage: { url: string; alt: string | null; width: number | null; height: number | null } | null;
   reviews?: { rating: number | null }[] | null;
@@ -68,6 +69,7 @@ const loadProductPages = cache(async (locale: AppLocale, includeDrafts: boolean)
     const badge = row.badge?.trim() || null;
     const profile = row.profile?.trim() || null;
     const terrain = row.terrain?.trim() || null;
+    const riderLevel = row.riderLevel?.trim() || null;
     const flex = typeof row.flex === "number" && Number.isFinite(row.flex) ? row.flex : null;
     const ratingSummary = computeRatingAggregate(
       (row.reviews ?? []).flatMap((review, index) => {
@@ -90,6 +92,7 @@ const loadProductPages = cache(async (locale: AppLocale, includeDrafts: boolean)
         badge,
         profile,
         terrain,
+        riderLevel,
         flex,
         baseImage: mapBaseImage(row.baseImage),
         ratingSummary,

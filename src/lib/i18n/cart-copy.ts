@@ -93,7 +93,7 @@ export const CART_COPY: Record<AppLocale, CartCopy> = {
     remove: "Remover",
     subtotal: "Subtotal",
     checkout: "Finalizar compra",
-    checkoutNote: "Frete e impostos no próximo passo. Finalizas com segurança no checkout da Shopify.",
+    checkoutNote: "Frete e impostos no próximo passo. Você finaliza com segurança no checkout da Shopify.",
     checkoutUnavailable: "O checkout está temporariamente indisponível.",
     closeDrawer: "Fechar carrinho",
     freeShippingRemainingTemplate: "Faltam {amount} para frete grátis",

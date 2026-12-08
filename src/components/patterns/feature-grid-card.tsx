@@ -14,8 +14,9 @@ import type { ReactNode } from "react";
 
 export type FeatureGridCardHeading = "h2" | "h3";
 
+/** Peek strip ~46vw below `sm`; two-up tablet; denser desktop cards. */
 const CARD_IMAGE_SIZES =
-  "(max-width: 767px) calc(100vw - 2rem), (max-width: 1023px) calc((min(100vw, 64rem) - 3rem) / 2), 360px";
+  "(max-width: 639px) calc(50vw - 1.5rem), (max-width: 1023px) calc((min(100vw, 64rem) - 3rem) / 2), 360px";
 const FULL_BLEED_SIZES = "(max-width: 1023px) calc(100vw - 2rem), 1024px";
 
 export type CardItemProps = {
@@ -23,8 +24,11 @@ export type CardItemProps = {
   locale: AppLocale;
   content: FeatureGridCardContent;
   heading?: FeatureGridCardHeading;
-  /** Primeiro cartão visível: a imagem entra sem lazy. */
-  priority?: boolean;
+  /**
+   * First visible card: eager + fetchPriority high without Next `priority`
+   * (avoids unused `<link rel="preload">` on Shopify CDN).
+   */
+  eager?: boolean;
 };
 
 function CatalogImage({
@@ -33,14 +37,14 @@ function CatalogImage({
   className,
   sizes,
   decorative = false,
-  priority = false,
+  eager = false,
 }: {
   image: StorefrontProductImage;
   alt: string;
   className: string;
   sizes: string;
   decorative?: boolean;
-  priority?: boolean;
+  eager?: boolean;
 }) {
   return (
     <Image
@@ -50,8 +54,8 @@ function CatalogImage({
       height={image.height && image.height > 0 ? image.height : 600}
       sizes={sizes}
       className={className}
-      priority={priority}
-      fetchPriority={priority ? "high" : undefined}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
     />
   );
 }
@@ -71,7 +75,7 @@ function maybeCatalogLink(href: string | null, children: ReactNode, className?: 
   );
 }
 
-export function CardItem({ card, locale, content, heading = "h3", priority = false }: CardItemProps) {
+export function CardItem({ card, locale, content, heading = "h3", eager = false }: CardItemProps) {
   const TitleTag = heading;
   const hasMedia = Boolean(content.catalogImage?.url || content.image?.url);
   const isInteractive = Boolean(content.href || content.link);
@@ -86,7 +90,7 @@ export function CardItem({ card, locale, content, heading = "h3", priority = fal
                 image={content.catalogImage}
                 alt={content.title}
                 sizes={CARD_IMAGE_SIZES}
-                priority={priority}
+                eager={eager}
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             ) : (
@@ -96,7 +100,7 @@ export function CardItem({ card, locale, content, heading = "h3", priority = fal
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 sizes={CARD_IMAGE_SIZES}
                 fallbackAlt={content.title || undefined}
-                priority={priority}
+                priority={eager}
               />
             )}
           </figure>
@@ -158,11 +162,11 @@ export type FullBleedCardProps = {
   locale: AppLocale;
   content: FeatureGridCardContent;
   heading?: FeatureGridCardHeading;
-  /** Primeiro cartão visível: a imagem entra sem lazy. */
-  priority?: boolean;
+  /** First visible card: eager fetch without Next `priority` preload. */
+  eager?: boolean;
 };
 
-export function FullBleedCard({ card, locale, content, heading = "h3", priority = false }: FullBleedCardProps) {
+export function FullBleedCard({ card, locale, content, heading = "h3", eager = false }: FullBleedCardProps) {
   const TitleTag = heading;
   const imageIsDecorative = Boolean(content.title || content.description);
   const hasDatoImage = Boolean(content.image?.url);
@@ -178,7 +182,7 @@ export function FullBleedCard({ card, locale, content, heading = "h3", priority 
             decorative={imageIsDecorative}
             className="h-full w-full object-cover"
             sizes={FULL_BLEED_SIZES}
-            priority={priority}
+            eager={eager}
           />
         </figure>
       ) : hasDatoImage ? (
@@ -189,7 +193,7 @@ export function FullBleedCard({ card, locale, content, heading = "h3", priority 
             decorative={imageIsDecorative}
             className="h-full w-full object-cover"
             sizes={FULL_BLEED_SIZES}
-            priority={priority}
+            priority={eager}
           />
         </figure>
       ) : null}

@@ -65,7 +65,7 @@ const EN: CatalogFiltersCopy = {
 
 const PT: CatalogFiltersCopy = {
   clearFilters: "Limpar tudo",
-  inStockOnly: "Só em stock",
+  inStockOnly: "Só em estoque",
   sortLabel: "Ordenar por",
   sortRelevance: "Relevância",
   sortPriceAsc: "Preço: menor para maior",
@@ -76,12 +76,12 @@ const PT: CatalogFiltersCopy = {
   profileLabel: "Perfil",
   sizeLabel: "Tamanho",
   priceLabel: "Preço",
-  activeFiltersLabel: "Filtros activos",
+  activeFiltersLabel: "Filtros ativos",
   filtersLabel: "Filtros",
   openFiltersLabel: "Filtrar",
   closeFiltersLabel: "Fechar filtros",
   viewModeLabel: "Disposição dos produtos",
-  viewGrid: "Grelha",
+  viewGrid: "Grade",
   viewList: "Lista",
   paginationNavLabel: "Paginação",
   paginationPrevious: "Página anterior",

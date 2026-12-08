@@ -208,9 +208,10 @@ export function CatalogFilters({
       </aside>
 
       <div className="min-w-0 space-y-4">
-        <div className="sticky top-16 z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur-sm lg:static lg:mx-0 lg:border-b-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
-          <p className="type-body m-0 text-muted-foreground">{resultsLabel}</p>
-          <div className="flex flex-wrap items-center gap-3">
+        <p className="type-body m-0 text-muted-foreground lg:hidden">{resultsLabel}</p>
+        <div className="sticky top-16 z-30 -mx-4 flex items-center gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur-sm lg:static lg:mx-0 lg:justify-between lg:border-b-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+          <p className="type-body m-0 hidden text-muted-foreground lg:block">{resultsLabel}</p>
+          <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-wrap sm:gap-3 lg:ml-auto">
             <CatalogFiltersDrawer
               filtersLabel={copy.filtersLabel}
               openFiltersLabel={copy.openFiltersLabel}

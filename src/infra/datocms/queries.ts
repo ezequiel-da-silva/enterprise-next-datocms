@@ -1450,6 +1450,7 @@ export const LIST_PRODUCT_PAGES = /* GraphQL */ `
       badge
       profile
       terrain
+      riderLevel
       flex
       baseImage {
         url

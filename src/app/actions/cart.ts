@@ -22,7 +22,8 @@ import {
   type CartMutationResult,
   type StorefrontCart,
 } from "@/infra/shopify/cart";
-import { CART_TIER_THRESHOLDS_BRL } from "@/core/use-cases/cart-gamification";
+import { deriveFreeGiftThreshold } from "@/core/use-cases/cart-gamification";
+import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
 import { logError } from "@/infra/observability/log-error";
 import { getCartCopy } from "@/infra/datocms/get-ui-strings";
 import { GA_CLIENT_ID_CART_ATTR, GA_CLIENT_ID_COOKIE, isValidGaClientId } from "@/lib/analytics/ga-client-id";
@@ -32,6 +33,7 @@ import { toCartSnapshot } from "@/lib/shopify/cart-snapshot";
 import { getFreeGiftVariantId } from "@/lib/shopify/free-gift";
 import { CART_COOKIE, CART_COUNT_COOKIE, cartCookieOptions, isCartEnabled } from "@/lib/shopify/cart-cookie";
 import { activeAccessToken, CUSTOMER_COOKIE, readCustomerSession } from "@/lib/shopify/customer-session";
+import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -87,9 +89,9 @@ function snapshotCart(cart: StorefrontCart): CartSnapshot {
 }
 
 /**
- * Reconciles the automatic free gift (Meta 2: R$ 219,00) on paid subtotal:
- * - paidSubtotal >= 219 -> ensures gift line exists with quantity locked at 1
- * - paidSubtotal < 219  -> removes gift line automatically
+ * Reconciles the automatic free gift on paid subtotal using the same threshold as the
+ * drawer ladder (`deriveFreeGiftThreshold(market_policy.free_shipping_threshold)`).
+ * Without a positive CMS free-shipping threshold, the gift is not auto-added.
  */
 async function reconcileFreeGift(
   cart: StorefrontCart,
@@ -103,7 +105,16 @@ async function reconcileFreeGift(
     .filter((line) => line.variantId !== giftVariantId)
     .reduce((acc, line) => acc + (Number(line.total.amount) || 0), 0);
 
-  const eligible = paidSubtotal >= CART_TIER_THRESHOLDS_BRL.freeGift;
+  const policy = await getMarketPolicy(shopifyCountryFromLocale(locale));
+  const freeShipping = policy?.freeShippingThreshold;
+  if (typeof freeShipping !== "number" || !(freeShipping > 0)) {
+    if (giftLine) {
+      const removed = await removeCartLines(cart.id, [giftLine.id], locale);
+      return removed.ok ? removed.cart : cart;
+    }
+    return cart;
+  }
+  const eligible = paidSubtotal >= deriveFreeGiftThreshold(freeShipping);
 
   if (eligible && !giftLine) {
     const added = await addCartLines(

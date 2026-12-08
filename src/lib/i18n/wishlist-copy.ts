@@ -30,9 +30,9 @@ export const WISHLIST_COPY: Record<AppLocale, WishlistCopy> = {
   },
   pt: {
     title: "Favoritos",
-    lead: "Produtos que guardaste para mais tarde.",
+    lead: "Produtos que você guardou para mais tarde.",
     emptyTitle: "Sua lista de desejos está vazia",
-    emptyDescription: "Guarda as pranchas que gostares e encontra-as aqui mais tarde.",
+    emptyDescription: "Guarde as pranchas de que você gostar e encontre-as aqui mais tarde.",
     emptyCta: "Explorar pranchas",
     add: "Adicionar aos favoritos",
     remove: "Remover dos favoritos",

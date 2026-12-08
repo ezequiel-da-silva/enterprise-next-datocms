@@ -136,8 +136,10 @@ type ProductVariantPickerProps = {
   whatsappB2bPhone?: string | null;
   /** When true, volume "% OFF" badges / sticky pill are shown (Admin discounts confirmed live). */
   showVolumeDiscountBadges?: boolean;
-  /** Server-rendered blocks shown between the price and the options (offer, guarantee). */
+  /** Server-rendered blocks shown between the price and the options (offer stack / social). */
   buyBoxExtras?: ReactNode;
+  /** Compact guarantee placed right under the ATC trust strip on mobile (`lg:hidden` inside). */
+  buyBoxTrustNearCta?: ReactNode;
 };
 
 function optionGroups(variants: ProductPickerVariant[]): { name: string; values: string[] }[] {
@@ -189,6 +191,7 @@ export function ProductVariantPicker({
   whatsappB2bPhone = null,
   showVolumeDiscountBadges = false,
   buyBoxExtras = null,
+  buyBoxTrustNearCta = null,
 }: ProductVariantPickerProps) {
   const initial = variants.find((variant) => variant.available) ?? variants[0];
   const [selection, setSelection] = useState<Record<string, string>>(() => selectionOf(initial));
@@ -204,7 +207,21 @@ export function ProductVariantPicker({
   const selected = variants.find((variant) => matchesAll(variant, selection)) ?? initial;
   const b2bPhone = whatsappB2bPhone?.trim() || null;
   const b2bEnabled = Boolean(b2bPhone);
-  const pricing = resolveVolumePricing(selected?.price ?? 0, quantity, { b2bEnabled });
+  /** Volume ladder / B2B only when Admin discounts are live (`showVolumeDiscountBadges`). */
+  const volumePricingEnabled = showVolumeDiscountBadges;
+  const pricingLive = resolveVolumePricing(selected?.price ?? 0, quantity, {
+    b2bEnabled: volumePricingEnabled && b2bEnabled,
+  });
+  const listUnit = selected?.price ?? 0;
+  const pricing = volumePricingEnabled
+    ? pricingLive
+    : {
+        ...pricingLive,
+        unitPriceFinal: listUnit,
+        totalPriceFinal: Math.round((listUnit * quantity + Number.EPSILON) * 100) / 100,
+        savingsTotal: 0,
+        isB2bLocked: false,
+      };
   const stickyPriceLabel =
     selected && quantity > 1 && !pricing.isB2bLocked
       ? formatStorefrontMoney(
@@ -214,9 +231,7 @@ export function ProductVariantPicker({
         )
       : (selected?.priceLabel ?? "");
   const stickyDiscountBadge =
-    showVolumeDiscountBadges &&
-    pricing.tier.discountPercent > 0 &&
-    !pricing.isB2bLocked
+    volumePricingEnabled && pricing.tier.discountPercent > 0 && !pricing.isB2bLocked
       ? `-${pricing.tier.discountPercent}% OFF`
       : null;
   /** The sticky bar hides action errors; bring the user back to the main buy box instead. */
@@ -354,7 +369,7 @@ export function ProductVariantPicker({
         galleryCopy={galleryCopy}
       />
 
-      {/* Mobile order keeps title, price and Add to cart in the first fold: the offer card (extras) drops below the trust lines; `lg` restores price → offer → options → buy. */}
+      {/* Mobile: price → options → CTA + guarantee note → shipping/specs links; offer/social extras stay below. `lg`: price → offer → options → buy. */}
       <div className="flex flex-col gap-4 lg:gap-6">
         {selected ? (
           <div className="order-1 flex items-start justify-between gap-3">
@@ -442,21 +457,26 @@ export function ProductVariantPicker({
           <div className="order-3 flex flex-col gap-3 lg:order-4">
             {selected.available ? (
               <>
-                {/* Mobile: CTA row first so Add to cart lands in the first fold; `lg`: volume cards first. */}
-                <div className="order-3 lg:order-1">
-                  <PdpVolumeB2bSelector
-                    locale={cart.locale}
-                    quantity={quantity}
-                    onQuantityChange={setQuantity}
-                    pricing={pricing}
-                    currencyCode={selected.currency}
-                    b2bEnabled={b2bEnabled}
-                    showDiscountBadges={showVolumeDiscountBadges}
-                    estimatedTotalLabel={estimatedTotalLabel}
-                  />
-                </div>
-                <div ref={primaryAtcRef} className="order-1 lg:order-2">
-                  {pricing.isB2bLocked && b2bHref ? (
+                {/* Volume ladder only when checkout discounts are live; otherwise B2C qty + CTAs. */}
+                {volumePricingEnabled ? (
+                  <div className="order-3 lg:order-1">
+                    <PdpVolumeB2bSelector
+                      locale={cart.locale}
+                      quantity={quantity}
+                      onQuantityChange={setQuantity}
+                      pricing={pricing}
+                      currencyCode={selected.currency}
+                      b2bEnabled={b2bEnabled}
+                      showDiscountBadges={showVolumeDiscountBadges}
+                      estimatedTotalLabel={estimatedTotalLabel}
+                    />
+                  </div>
+                ) : null}
+                <div
+                  ref={primaryAtcRef}
+                  className={volumePricingEnabled ? "order-1 lg:order-2" : undefined}
+                >
+                  {volumePricingEnabled && pricing.isB2bLocked && b2bHref ? (
                     <B2bQuoteButton locale={cart.locale} href={b2bHref} />
                   ) : (
                     <div className="space-y-2">
@@ -537,12 +557,13 @@ export function ProductVariantPicker({
                 />
               </div>
             )}
-            <div className="order-4">
+            <div className="order-4 space-y-3">
               <CheckoutTrustStrip
                 locale={cart.locale}
                 paymentsLabel={chromeCopy(cart.locale).footerPaymentsLabel}
                 secureNote={checkoutTrust}
               />
+              {buyBoxTrustNearCta}
             </div>
           </div>
         ) : null}

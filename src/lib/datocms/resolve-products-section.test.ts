@@ -146,6 +146,7 @@ describe("readProductPageCards", () => {
         badge: null,
         profile: null,
         terrain: null,
+        riderLevel: null,
         flex: null,
         baseImage: null,
         ratingSummary: null,
@@ -156,6 +157,7 @@ describe("readProductPageCards", () => {
         badge: null,
         profile: null,
         terrain: null,
+        riderLevel: null,
         flex: null,
         baseImage: null,
         ratingSummary: null,
@@ -350,6 +352,7 @@ describe("overlayDatoTitles", () => {
           badge: null,
           profile: null,
           terrain: null,
+          riderLevel: null,
           flex: null,
           baseImage: null,
           ratingSummary: null,
@@ -395,6 +398,7 @@ describe("enrichCatalogProducts", () => {
           badge: "new",
           profile: "camber",
           terrain: "all_mountain",
+          riderLevel: "intermediate",
           flex: 6,
           baseImage,
           ratingSummary: { average: 4.5, count: 2 },
@@ -406,6 +410,7 @@ describe("enrichCatalogProducts", () => {
       badge: "new",
       profile: "camber",
       terrain: "all_mountain",
+      riderLevel: "intermediate",
       flex: 6,
       hoverImage: baseImage,
       compareAtPrice: { amount: "750", currencyCode: "USD" },
@@ -440,6 +445,7 @@ describe("enrichCatalogProducts", () => {
           badge: null,
           profile: null,
           terrain: null,
+          riderLevel: null,
           flex: null,
           baseImage: null,
           ratingSummary: null,
@@ -450,6 +456,7 @@ describe("enrichCatalogProducts", () => {
     expect(first?.badge).toBeNull();
     expect(first?.profile).toBeNull();
     expect(first?.terrain).toBeNull();
+    expect(first?.riderLevel).toBeNull();
     expect(first?.flex).toBeNull();
   });
 });
@@ -485,6 +492,7 @@ describe("publishedStorefrontProducts", () => {
           badge: null,
           profile: null,
           terrain: null,
+          riderLevel: null,
           flex: null,
           baseImage: null,
           ratingSummary: null,
@@ -497,6 +505,7 @@ describe("publishedStorefrontProducts", () => {
         badge: null,
         profile: null,
         terrain: null,
+        riderLevel: null,
         flex: null,
         ratingSummary: null,
       },
