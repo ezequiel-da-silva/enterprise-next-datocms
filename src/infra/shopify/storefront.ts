@@ -365,6 +365,7 @@ export type StorefrontCollectionProduct = {
   /** Dato snowboard specs (catalog facets); null until enriched. */
   profile?: string | null;
   terrain?: string | null;
+  riderLevel?: string | null;
   flex?: number | null;
   priceRange: { minVariantPrice: StorefrontMoney };
   /** Lowest compare-at across variants when Shopify exposes a range / variants. */

@@ -7,6 +7,7 @@ import {
 import { WishlistToggleButton } from "@/components/patterns/wishlist-toggle-button";
 import type { AppLocale } from "@/constants/i18n";
 import type { StorefrontCollectionProduct } from "@/infra/shopify/storefront";
+import { catalogCardSpecLine } from "@/lib/catalog/catalog-card-specs";
 import { productPagePath } from "@/lib/datocms/product-page-path";
 import { PDP_COPY, snowboardBadgeLabel } from "@/lib/i18n/pdp-copy";
 import { formatDiscountPill, resolveCompareAtDeal } from "@/lib/shopify/compare-at-price";
@@ -47,6 +48,7 @@ export function CatalogProductCard({
   const soldOut = !product.availableForSale;
   const soldOutLabel = PDP_COPY[locale].soldOut;
   const marketingBadge = snowboardBadgeLabel(locale, product.badge);
+  const specLine = catalogCardSpecLine(locale, product);
   const showQuickAdd = Boolean(quickAdd) && !soldOut;
   const selectItem = {
     item_id: product.handle,
@@ -116,11 +118,12 @@ export function CatalogProductCard({
         itemListId={itemListId}
         itemListName={itemListName}
         item={selectItem}
-        className="flex flex-1 flex-col gap-1.5 px-1 pb-2 pt-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="flex min-w-0 flex-1 flex-col gap-1.5 px-1 pb-2 pt-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <h3 className="text-balance text-sm font-medium tracking-tight text-foreground group-hover:underline sm:text-base">
           {product.title}
         </h3>
+        {specLine ? <p className="truncate text-xs text-muted-foreground">{specLine}</p> : null}
         {product.ratingSummary && product.ratingSummary.count > 0 ? (
           <p
             className="text-xs text-muted-foreground"

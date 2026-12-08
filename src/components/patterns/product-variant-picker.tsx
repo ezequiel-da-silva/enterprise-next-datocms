@@ -136,8 +136,10 @@ type ProductVariantPickerProps = {
   whatsappB2bPhone?: string | null;
   /** When true, volume "% OFF" badges / sticky pill are shown (Admin discounts confirmed live). */
   showVolumeDiscountBadges?: boolean;
-  /** Server-rendered blocks shown between the price and the options (offer, guarantee). */
+  /** Server-rendered blocks shown between the price and the options (offer stack / social). */
   buyBoxExtras?: ReactNode;
+  /** Compact guarantee placed right under the ATC trust strip on mobile (`lg:hidden` inside). */
+  buyBoxTrustNearCta?: ReactNode;
 };
 
 function optionGroups(variants: ProductPickerVariant[]): { name: string; values: string[] }[] {
@@ -189,6 +191,7 @@ export function ProductVariantPicker({
   whatsappB2bPhone = null,
   showVolumeDiscountBadges = false,
   buyBoxExtras = null,
+  buyBoxTrustNearCta = null,
 }: ProductVariantPickerProps) {
   const initial = variants.find((variant) => variant.available) ?? variants[0];
   const [selection, setSelection] = useState<Record<string, string>>(() => selectionOf(initial));
@@ -366,7 +369,7 @@ export function ProductVariantPicker({
         galleryCopy={galleryCopy}
       />
 
-      {/* Mobile order keeps title, price and Add to cart in the first fold: the offer card (extras) drops below the trust lines; `lg` restores price → offer → options → buy. */}
+      {/* Mobile: price → options → CTA + guarantee note → shipping/specs links; offer/social extras stay below. `lg`: price → offer → options → buy. */}
       <div className="flex flex-col gap-4 lg:gap-6">
         {selected ? (
           <div className="order-1 flex items-start justify-between gap-3">
@@ -554,12 +557,13 @@ export function ProductVariantPicker({
                 />
               </div>
             )}
-            <div className="order-4">
+            <div className="order-4 space-y-3">
               <CheckoutTrustStrip
                 locale={cart.locale}
                 paymentsLabel={chromeCopy(cart.locale).footerPaymentsLabel}
                 secureNote={checkoutTrust}
               />
+              {buyBoxTrustNearCta}
             </div>
           </div>
         ) : null}

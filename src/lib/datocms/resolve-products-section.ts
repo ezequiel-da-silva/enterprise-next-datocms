@@ -86,6 +86,7 @@ export type ProductPageCard = {
   badge: string | null;
   profile: string | null;
   terrain: string | null;
+  riderLevel: string | null;
   flex: number | null;
   baseImage: StorefrontProductImage | null;
   /** Aggregate from `product_page.reviews`; null when none rated. */
@@ -109,6 +110,7 @@ export function readProductPageCards(record: Record<string, unknown>, camel: str
       badge: null,
       profile: null,
       terrain: null,
+      riderLevel: null,
       flex: null,
       baseImage: null,
       ratingSummary: null,
@@ -182,6 +184,7 @@ export function enrichCatalogProducts(
       badge: product.badge ?? null,
       profile: product.profile ?? null,
       terrain: product.terrain ?? null,
+      riderLevel: product.riderLevel ?? null,
       flex: product.flex ?? null,
       ratingSummary: product.ratingSummary ?? null,
     }));
@@ -195,6 +198,7 @@ export function enrichCatalogProducts(
         badge: product.badge ?? null,
         profile: product.profile ?? null,
         terrain: product.terrain ?? null,
+        riderLevel: product.riderLevel ?? null,
         flex: product.flex ?? null,
         ratingSummary: product.ratingSummary ?? null,
       };
@@ -206,6 +210,7 @@ export function enrichCatalogProducts(
       badge: page.badge,
       profile: page.profile,
       terrain: page.terrain,
+      riderLevel: page.riderLevel,
       flex: page.flex,
       hoverImage: page.baseImage ?? product.hoverImage,
       ratingSummary: page.ratingSummary,

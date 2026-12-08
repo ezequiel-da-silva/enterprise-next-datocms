@@ -4,7 +4,10 @@ import type { AddToCartAction } from "@/components/patterns/add-to-cart-button";
 import type { BackInStockAction } from "@/components/patterns/back-in-stock-form";
 import type { BuyNowAction } from "@/components/patterns/buy-now-button";
 import { BreadcrumbNav } from "@/components/patterns/breadcrumb-nav";
-import { PdpConversionBlocks } from "@/components/patterns/pdp-conversion-blocks";
+import {
+  PdpConversionBlocks,
+  PdpGuaranteeNote,
+} from "@/components/patterns/pdp-conversion-blocks";
 import {
   ProductQaSection,
   type ProductQuestionItem,
@@ -528,6 +531,9 @@ export function ProductPageArticle({
             estimatedTotalLabel={pdpCopy.estimatedTotal}
             whatsappB2bPhone={whatsappB2bPhone}
             showVolumeDiscountBadges={showVolumeDiscountBadges}
+            buyBoxTrustNearCta={
+              hormoziOffer ? <PdpGuaranteeNote offer={hormoziOffer} /> : null
+            }
             buyBoxExtras={
               <PdpConversionBlocks
                 locale={locale}
@@ -538,6 +544,7 @@ export function ProductPageArticle({
                   Number(storefront.priceRange.minVariantPrice.amount) || 0
                 }
                 hormoziOffer={hormoziOffer}
+                deferGuaranteeToNearCta={Boolean(hormoziOffer)}
               />
             }
           />

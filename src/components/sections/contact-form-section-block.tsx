@@ -19,7 +19,7 @@ type ContactFormSectionBlockProps = {
 
 const FALLBACK_SECTION_LABEL: Record<AppLocale, string> = {
   en: "Contact form",
-  pt: "Formulário de contacto",
+  pt: "Formulário de contato",
   es: "Formulario de contacto",
 };
 

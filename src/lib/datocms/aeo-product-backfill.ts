@@ -275,7 +275,7 @@ function seoFor(name: string, kind: AeoProductKind): Record<AeoAuditLocale, { ti
     pt_BR: {
       title: clip(boardTitle, 60),
       description: clip(
-        `${name}: specs, guia de tamanhos e FAQ para riders escolherem comprimento, flex e terreno com factos claros.`,
+        `${name}: specs, guia de tamanhos e FAQ para riders escolherem comprimento, flex e terreno com fatos claros.`,
         160,
       ),
     },
@@ -299,7 +299,7 @@ function faqFor(kind: AeoProductKind, name: string): { question: AeoLocalizedCop
       },
       answer: {
         en: `${name} ships according to your market policy at checkout. Returns follow the store refund policy — keep the confirmation email and contact support if the item is unused and within the return window.`,
-        pt_BR: `${name} envia conforme a política de frete do teu mercado no checkout. Devoluções seguem a política de reembolso da loja — guarda o e-mail de confirmação e fala com o suporte se o item estiver sem uso e dentro do prazo.`,
+        pt_BR: `${name} envia conforme a política de frete do seu mercado no checkout. Devoluções seguem a política de reembolso da loja — guarde o e-mail de confirmação e fale com o suporte se o item estiver sem uso e dentro do prazo.`,
         es: `${name} se envía según la política de tu mercado en el checkout. Las devoluciones siguen la política de reembolso — guarda el email de confirmación y contacta soporte si el artículo está sin usar y dentro del plazo.`,
       },
     };
@@ -307,12 +307,12 @@ function faqFor(kind: AeoProductKind, name: string): { question: AeoLocalizedCop
   return {
     question: {
       en: "How do I pick the right length and what if I need to return it?",
-      pt_BR: "Como escolho o comprimento certo e e se precisar devolver?",
+      pt_BR: "Como escolho o comprimento certo e se precisar devolver?",
       es: "¿Cómo elijo el largo correcto y qué pasa si necesito devolverla?",
     },
     answer: {
       en: `Use the ${name} size guide (length, rider weight, waist width). Prefer a shorter length for quicker turns or longer for stability. Shipping and returns follow the store policy shown at checkout; unused boards in the return window can be sent back with your order confirmation.`,
-      pt_BR: `Usa o guia de tamanhos da ${name} (comprimento, peso, cintura). Prefere mais curto para virar rápido ou mais longo para estabilidade. Frete e devolução seguem a política da loja no checkout; pranchas sem uso no prazo podem voltar com a confirmação do pedido.`,
+      pt_BR: `Use o guia de tamanhos da ${name} (comprimento, peso, cintura). Prefira mais curto para virar rápido ou mais longo para estabilidade. Frete e devolução seguem a política da loja no checkout; pranchas sem uso no prazo podem voltar com a confirmação do pedido.`,
       es: `Usa la guía de tallas de ${name} (largo, peso, cintura). Prefiere más corta para giros rápidos o más larga para estabilidad. Envío y devolución siguen la política de la tienda; tablas sin usar en el plazo pueden devolverse con la confirmación del pedido.`,
     },
   };

@@ -95,11 +95,11 @@ const EN: PdpCopy = {
 const PT: PdpCopy = {
   lowStockTemplate: "Restam apenas {count} unidades em estoque",
   lowStock: (count) => `Restam apenas ${count} unidades em estoque`,
-  inStock: "Em stock",
+  inStock: "Em estoque",
   soldOut: "Esgotado",
   viewImage: "Ver imagem",
   unavailableSuffix: "(esgotado)",
-  checkoutTrust: "Pagamento seguro — finalizas no checkout da Shopify.",
+  checkoutTrust: "Pagamento seguro — você finaliza no checkout da Shopify.",
   paymentHint: "Formas de pagamento confirmadas no checkout Shopify.",
   buyNow: "Comprar agora",
   buying: "A abrir o checkout seguro…",
@@ -187,7 +187,7 @@ const TERRAIN_LABELS: Record<AppLocale, Record<string, string>> = {
 
 const RIDER_LABELS: Record<AppLocale, Record<string, string>> = {
   en: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert" },
-  pt: { beginner: "Iniciante", intermediate: "Intermédio", advanced: "Avançado", expert: "Perito" },
+  pt: { beginner: "Iniciante", intermediate: "Intermediário", advanced: "Avançado", expert: "Especialista" },
   es: { beginner: "Principiante", intermediate: "Intermedio", advanced: "Avanzado", expert: "Experto" },
 };
 
