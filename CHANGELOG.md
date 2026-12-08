@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.68.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.67.1...next-dato-v0.68.0) (2026-12-08)
+
+
+### Features
+
+* **cart:** implement dynamic reward tiers for free shipping and gifts based on market policy thresholds; update gamification logic and tests ([6566887](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/6566887104831e176750620181d061bd542f9505))
+* **product:** add terrain and rider level specifications to catalog product cards; implement guarantee note in PDP conversion blocks and update related components ([de8ee40](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/de8ee40c956f8c43c4a939775ac8c4a42f9bf253))
+* **ui:** enhance catalog components with new FacetStockSwitch for stock filtering, improve layout and accessibility in various components ([e4d04a9](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/e4d04a952edfa70014c661ef5b62d900d352d430))
+
+
+### Refactoring
+
+* **ui:** update catalog components for improved layout and accessibility; remove unnecessary props and enhance image handling ([3860a73](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/3860a73a42c62b3504036863056d3f3508e8bcd4))
+* **ui:** update grid classes for recently viewed and featured sections to improve mobile responsiveness and remove visible scrollbars ([c7bda1e](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/c7bda1e2894127d79dbc6dc9957dc43816bc640f))
+
 ## [0.67.1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.67.0...next-dato-v0.67.1) (2026-12-04)
 
 
