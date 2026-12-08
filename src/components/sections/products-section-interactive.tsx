@@ -23,9 +23,9 @@ const CARD_SIZES = "(max-width: 767px) calc(50vw - 1.5rem), (max-width: 1023px) 
 /** Featured mobile peek strip (~46% + next card); denser from `sm`. */
 const FEATURED_CARD_SIZES =
   "(max-width: 639px) calc(50vw - 1.5rem), (max-width: 1023px) 50vw, 240px";
-/** Below `sm`: horizontal peek strip; `sm`+: multi-column grid (matches PDP showcase). */
+/** Below `sm`: CSS peek strip (touch swipe); `sm`+: multi-column grid. No visible scrollbar. */
 const FEATURED_GRID_CLASS =
-  "m-0 grid list-none auto-cols-[46%] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 [scrollbar-width:none] sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden";
+  "m-0 grid list-none auto-cols-[46%] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain p-0 pb-2 [scrollbar-width:none] sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden";
 const DEFAULT_GRID_CLASS =
   "m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3";
 
@@ -108,6 +108,7 @@ export function ProductsSectionInteractive({
           <ul className={featuredLayout ? FEATURED_GRID_CLASS : DEFAULT_GRID_CLASS}>
             {visibleProducts.map((product) => (
               <li key={product.handle} className="min-w-0 snap-start">
+
                 <CatalogProductCard
                   locale={locale}
                   product={product}

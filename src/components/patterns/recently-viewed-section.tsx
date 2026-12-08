@@ -12,9 +12,9 @@ import {
 import { mergeShowcase } from "@/lib/storefront/related-products";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-/** Below `sm`: peek carousel (about two cards in view, the next one cut off); `sm`+: normal grid. */
+/** Below `sm`: CSS peek strip (touch); `sm`+: grid. No visible scrollbar. */
 const SHOWCASE_GRID_CLASS =
-  "m-0 grid list-none auto-cols-[46%] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 [scrollbar-width:none] sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden";
+  "m-0 grid list-none auto-cols-[46%] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain p-0 pb-2 [scrollbar-width:none] sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden";
 
 const CARD_SIZES = "(max-width: 767px) calc(50vw - 1.5rem), (max-width: 1023px) 33vw, 240px";
 
