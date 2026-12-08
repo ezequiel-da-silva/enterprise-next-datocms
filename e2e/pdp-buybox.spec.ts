@@ -34,6 +34,9 @@ test.describe("PDP buy box (desktop)", () => {
     await expect(input).toHaveValue("2");
 
     const volume = page.locator('[data-ui-section="PdpVolumeB2bSelector"]');
+    // B2C default: volume ladder hidden unless SHOPIFY_VOLUME_DISCOUNTS_LIVE is on.
+    test.skip((await volume.count()) === 0, "volume ladder off — B2C buy box (stepper-only)");
+
     const card = volume.getByRole("button").nth(1); // second tier (3+), unpressed at qty 2
     await card.click();
     await expect(card).toHaveAttribute("aria-pressed", "true");
