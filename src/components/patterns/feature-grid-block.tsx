@@ -80,7 +80,7 @@ export async function FeatureGridBlock({ record, locale }: FeatureGridBlockProps
         locale={locale}
         content={content}
         heading={cardHeading}
-        priority={index === 0}
+        eager={index === 0}
       />
     ) : (
       <FullBleedCard
@@ -89,12 +89,12 @@ export async function FeatureGridBlock({ record, locale }: FeatureGridBlockProps
         locale={locale}
         content={content}
         heading={cardHeading}
-        priority={index === 0}
+        eager={index === 0}
       />
     ),
   );
 
-  /** Short card grids stay stacked/visible (Miller / Continuity); Embla only when >4. */
+  /** Short card grids: mobile peek strip (Featured pattern); Embla only when >4. */
   const useStaticCardsGrid =
     options.variant === "cards" && resolved.length > 1 && resolved.length <= 4;
   const useCarousel = resolved.length > 1 && !useStaticCardsGrid;
@@ -116,9 +116,9 @@ export async function FeatureGridBlock({ record, locale }: FeatureGridBlockProps
       />
 
       {useStaticCardsGrid ? (
-        <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="m-0 grid list-none auto-cols-[46%] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain p-0 pb-2 [scrollbar-width:none] sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
           {items.map((item) => (
-            <li key={item.key} className="min-w-0">
+            <li key={item.key} className="min-w-0 snap-start">
               {item}
             </li>
           ))}

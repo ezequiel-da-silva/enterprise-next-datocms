@@ -61,7 +61,6 @@ export function CatalogProductCard({
     <article className="group relative flex h-full flex-col overflow-hidden">
       <WishlistToggleButton
         locale={locale}
-        revealOnCardHover
         className="absolute right-3 top-3 z-20"
         item={{
           handle: product.handle,

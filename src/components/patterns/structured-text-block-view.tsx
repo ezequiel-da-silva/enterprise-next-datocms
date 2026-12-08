@@ -1,6 +1,6 @@
 import type { AppLocale } from "@/constants/i18n";
 import type { LatestPostsCatalog } from "@/infra/datocms/types-blog";
-import type { CatalogFilters } from "@/lib/catalog/catalog-filters";
+import { catalogFacetsActive, type CatalogFilters } from "@/lib/catalog/catalog-filters";
 import type { ProductsListingCatalog } from "@/lib/datocms/resolve-products-section";
 import type { ContactActionState } from "@/core/entities/contact";
 import type { UserReviewSubmitAction } from "@/core/entities/user-review";
@@ -250,6 +250,7 @@ export function StructuredTextBlockView({
     case "VideoBlockRecord":
       return <VideoBlockView record={record} locale={locale} videoCopy={videoCopy} />;
     case "FeatureGridRecord":
+      if (catalogFilters != null && catalogFacetsActive(catalogFilters)) return null;
       return <FeatureGridBlock record={record as FeatureGridRecord} locale={locale} />;
     case "FaqGroupRecord":
       return <FaqGroupBlock record={record} />;

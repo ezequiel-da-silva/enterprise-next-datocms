@@ -28,6 +28,12 @@ function viewDeckLabel(locale: AppLocale): string {
   return "Show deck";
 }
 
+function noImageLabel(locale: AppLocale): string {
+  if (locale === "pt") return "Sem imagem";
+  if (locale === "es") return "Sin imagen";
+  return "No image";
+}
+
 /**
  * Studio-style product media: soft muted ground, contain (not crop), optional base/hover.
  * Fine pointers get CSS group-hover; coarse/touch get an explicit toggle.
@@ -53,12 +59,29 @@ export function CatalogProductMedia({
     return (
       <div
         className={cn(
-          "relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-xl bg-muted/30",
+          "relative flex aspect-[4/5] w-full shrink-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-border bg-muted/20",
           soldOut && "opacity-75",
         )}
       >
         {/* Keeps the card's image link named when the product has no featured image. */}
         <span className="sr-only">{title}</span>
+        <svg
+          className="size-8 text-muted-foreground/70"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <circle cx="9" cy="10" r="1.5" />
+          <path d="m21 15-4.5-4.5L7 20" />
+        </svg>
+        <span className="text-xs text-muted-foreground" aria-hidden>
+          {noImageLabel(locale)}
+        </span>
       </div>
     );
   }

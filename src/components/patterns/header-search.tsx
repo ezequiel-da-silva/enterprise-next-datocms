@@ -360,7 +360,7 @@ export function HeaderSearch({
           className={
             drawer
               ? "mt-3 max-h-[60dvh] w-full overflow-y-auto rounded-md border border-border bg-background px-3 py-3"
-              : "absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,28rem)] w-[min(100vw-2rem,28rem)] overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg xl:w-[min(100vw-2rem,32rem)]"
+              : "absolute left-0 right-auto top-full z-50 mt-2 max-h-[min(70vh,28rem)] w-full overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg"
           }
         >
           <HeaderSearchPanelBody
