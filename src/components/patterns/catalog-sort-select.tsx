@@ -24,14 +24,17 @@ export function CatalogSortSelect({ pathname, filters, copy }: CatalogSortSelect
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="catalog-sort" className="text-sm font-medium text-foreground">
+    <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
+      <label
+        htmlFor="catalog-sort"
+        className="hidden text-sm font-medium text-foreground sm:inline"
+      >
         {copy.sortLabel}
       </label>
-      <div className="relative min-w-0">
+      <div className="relative min-w-0 flex-1 sm:flex-initial">
         <select
           id="catalog-sort"
-          className="filter-select touch-target cursor-pointer appearance-none rounded-lg border border-border bg-background py-2 pl-3 pr-9 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="filter-select h-10 w-full cursor-pointer appearance-none rounded-lg border border-border bg-background py-0 pl-3 pr-9 text-sm leading-10 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto"
           value={filters.sort}
           aria-label={copy.sortLabel}
           onChange={(event) => {

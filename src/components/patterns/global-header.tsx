@@ -76,7 +76,6 @@ export function GlobalHeader({
       action={searchPath}
       locale={locale}
       query={searchQuery}
-      placeholder={data?.headerSearchPlaceholder}
       submitLabel={data?.headerSearchSubmitLabel}
     />
   ) : null;
@@ -85,7 +84,6 @@ export function GlobalHeader({
         action: searchPath,
         locale,
         query: searchQuery,
-        placeholder: data?.headerSearchPlaceholder,
         submitLabel: data?.headerSearchSubmitLabel,
       }
     : null;
@@ -116,22 +114,15 @@ export function GlobalHeader({
         >
           <span className="sr-only">{homeLabel}</span>
           {logo?.url ? (
-            <span
-              className="relative block h-8 max-w-[10rem] shrink-0 overflow-hidden px-1"
-              style={{
-                aspectRatio: `${logo.width ?? 160} / ${logo.height ?? 40}`,
-              }}
-            >
-              <Image
-                src={logo.url}
-                alt=""
-                width={logo.width ?? 160}
-                height={logo.height ?? 40}
-                sizes="160px"
-                loading="eager"
-                className="h-full w-full object-contain object-left"
-              />
-            </span>
+            <Image
+              src={logo.url}
+              alt=""
+              width={logo.width ?? 160}
+              height={logo.height ?? 40}
+              sizes="160px"
+              loading="eager"
+              className="h-8 w-auto max-w-[10rem] object-contain object-left"
+            />
           ) : (
             <span aria-hidden className="text-sm font-semibold tracking-tight text-foreground">
               {SITE_WORDMARK}
