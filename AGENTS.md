@@ -56,9 +56,13 @@ Always on: `architecture`, `git-conventions`. Attached by globs: `web-excellence
 - `add-datocms-block` — new Structured Text block workflow
 - `pre-merge-quality` — run quality gates before PR
 - `seo-aeo-feature` — metadata + JSON-LD
+- `search-visibility` — SEO/AEO/GEO/AIO/SXO glossary → routes to `seo-aeo-feature` / `ux-audit`
+- `shopify-headless-next-dato` — Storefront cart, webhooks, volume discounts, GA4, shop/GA E2E
 - `ux-audit` — UI/flow review against UX laws (Jakob, Fitts, Peak-End, …)
 
 Official DatoCMS skills: [`.agents/skills/`](.agents/skills/) (`datocms-cli`, `datocms-cma`, …).
+
+Meta-skills (user + Cursor builtin): `find-skills` (discover/install from skills.sh) and `/create-skill` (author project skills under `.cursor/skills/`) — see [docs/AI-PLAYBOOK.md](docs/AI-PLAYBOOK.md) § Meta-skills; filter marketplace installs against this playbook before adding anything.
 
 Playbook: [docs/AI-PLAYBOOK.md](docs/AI-PLAYBOOK.md) · Gates: [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md) · GitHub: [docs/GITHUB.md](docs/GITHUB.md) · Security: [docs/SECURITY.md](docs/SECURITY.md) · Shopify: [docs/SHOPIFY.md](docs/SHOPIFY.md)
 

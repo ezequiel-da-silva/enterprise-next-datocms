@@ -19,7 +19,8 @@ How AI agents should work in this repository. Start every session with [AGENTS.m
 | UI / commercial flows / UX audit | `ux-principles.mdc` + `ui-visual.mdc` | `ux-audit` |
 | CSP, draft, API, forms | `security.mdc` + [SECURITY.md](./SECURITY.md) | — |
 | Dato webhook / cache tags | `datocms-next.mdc` + [DATOCMS.md](./DATOCMS.md) | — |
-| Shopify webhooks / Headless / PDP / GA e2e | [SHOPIFY.md](./SHOPIFY.md) (`test:e2e:ga`) | — |
+| Shopify webhooks / Headless / PDP / GA e2e | [SHOPIFY.md](./SHOPIFY.md) (`test:e2e:ga`) | `shopify-headless-next-dato` |
+| SEO / AEO / GEO / AIO / SXO (routing + glossary) | `web-excellence.mdc` + QUALITY-GATES § AEO/GEO | `search-visibility` → implement via `seo-aeo-feature` |
 | Schema / migrations / CLI | [DATOCMS.md](./DATOCMS.md) (CLI passo a passo) | `.agents/skills/datocms-cli` |
 | RSC, error boundaries, client boundaries | `react-rsc.mdc` | — |
 | Layer / import boundaries | `architecture.mdc` | — |
@@ -60,9 +61,31 @@ Prefer this order (**Occam** / `ux-principles`):
 | `add-datocms-block` | Adding or extending a Structured Text block |
 | `pre-merge-quality` | Before commit/PR — run gates |
 | `seo-aeo-feature` | Metadata, sitemap, JSON-LD, FAQ schema |
+| `search-visibility` | SEO/AEO/GEO/AIO/SXO glossary + routing (implements via `seo-aeo-feature`) |
+| `shopify-headless-next-dato` | Cart, Storefront, webhooks, volume discounts, GA4, shop/GA E2E |
 | `ux-audit` | New/refactored UI or commercial flow; UX law review |
 
 Official DatoCMS CLI/CMA skills: [`.agents/skills/`](../.agents/skills/). Bootstrap: [DATOCMS.md](./DATOCMS.md).
+
+### Meta-skills (discovery / authoring)
+
+User-scoped discovery + Cursor built-in authoring. Value is **pointual** — not “install everything from the marketplace.”
+
+| Tool | Where | Use when |
+|------|--------|----------|
+| `find-skills` | User: `~/.cursor/skills/find-skills` (also `~/.agents/skills/find-skills` via Skills CLI) | User asks to find/install a skill, “is there a skill for X”, or wants to extend agent capabilities. Search via `npx skills find` / [skills.sh](https://skills.sh/). |
+| `/create-skill` | Cursor built-in (`~/.cursor/skills-cursor/create-skill`) | Encoding a **recurring next-dato** workflow missing from the routing table above. Save under `.cursor/skills/` and add a row to this playbook. Do **not** copy the builtin into the repo. |
+| `shopify-storefront-graphql` | User (Shopify toolkit) | Storefront GraphQL API shapes — **defer** to `shopify-headless-next-dato` + [SHOPIFY.md](./SHOPIFY.md) for cookies, proxy, routes. |
+| `frontend-design` | User (Anthropic) | Anti–AI-slop UI heuristics — **always defer** to `ui-visual.mdc`, tokens, and `ux-audit` on conflict. |
+| `web-perf` | User (Cloudflare) | CWV / performance checklist — complements Lighthouse CI; do not override CSP/`next.config` security rules. |
+
+**Before recommending or installing a marketplace skill:**
+
+1. Does this playbook / an existing `.cursor/skills/` or `.agents/skills/` entry already cover it? → do not install.
+2. Is it generic Next/Tailwind/CSP that conflicts with this stack? → copy only the useful bit into a **local** skill or `docs/`; do not treat it as repo truth.
+3. Official Dato? → prefer [`.agents/skills/`](../.agents/skills/).
+
+Never auto-install gap skills (Shopify, GA4, a11y, …) without explicit user confirmation. Do not commit `find-skills` into this git repo.
 
 ### Vendor skills vs this repo
 

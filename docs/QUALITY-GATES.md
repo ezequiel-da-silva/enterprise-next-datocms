@@ -102,6 +102,8 @@ read, an `X-Robots-Tag` header, or a site-wide `Disallow: /` in `robots.txt`. Th
 
 ## 5. AEO / GEO (Answer & generative engines)
 
+**Aliases:** AIO (AI Overviews) and SXO (search + experience) map to the same gates plus UX — see skill [`search-visibility`](../.cursor/skills/search-visibility/SKILL.md). Implementation of metadata/JSON-LD stays in [`seo-aeo-feature`](../.cursor/skills/seo-aeo-feature/SKILL.md).
+
 **Pass when:**
 
 - JSON-LD uses `@context` + `@graph` with nonce (CSP-safe)

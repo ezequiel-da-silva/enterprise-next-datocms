@@ -125,9 +125,7 @@ export async function CmsPageArticle({
         data-page-leading-hero={page.heroPage ? "" : undefined}
         className={
           page.heroPage
-            ? isHome
-              ? "pb-12 pt-[var(--site-chrome-overlay-space)]"
-              : "pb-12 pt-[calc(var(--site-chrome-overlay-space)+1.5rem)]"
+            ? "pb-12 pt-[calc(var(--site-chrome-overlay-space)+1.5rem)]"
             : "py-12"
         }
       >

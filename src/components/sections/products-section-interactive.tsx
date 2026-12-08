@@ -18,7 +18,16 @@ import {
 } from "@/lib/i18n/products-section-copy";
 import { useId, useState } from "react";
 
-const CARD_SIZES = "(max-width: 767px) calc(100vw - 2rem), (max-width: 1023px) 50vw, 360px";
+/** Two-up mobile / tablet; full card width on large. */
+const CARD_SIZES = "(max-width: 767px) calc(50vw - 1.5rem), (max-width: 1023px) 50vw, 360px";
+/** Featured mobile peek strip (~46% + next card); denser from `sm`. */
+const FEATURED_CARD_SIZES =
+  "(max-width: 639px) calc(50vw - 1.5rem), (max-width: 1023px) 50vw, 240px";
+/** Below `sm`: horizontal peek strip; `sm`+: multi-column grid (matches PDP showcase). */
+const FEATURED_GRID_CLASS =
+  "m-0 grid list-none auto-cols-[46%] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 [scrollbar-width:none] sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden";
+const DEFAULT_GRID_CLASS =
+  "m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3";
 
 type ProductsSectionInteractiveProps = {
   locale: AppLocale;
@@ -96,19 +105,13 @@ export function ProductsSectionInteractive({
         />
       ) : (
         <>
-          <ul
-            className={
-              featuredLayout
-                ? "m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4"
-                : "m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3"
-            }
-          >
+          <ul className={featuredLayout ? FEATURED_GRID_CLASS : DEFAULT_GRID_CLASS}>
             {visibleProducts.map((product) => (
-              <li key={product.handle} className="min-w-0">
+              <li key={product.handle} className="min-w-0 snap-start">
                 <CatalogProductCard
                   locale={locale}
                   product={product}
-                  sizes={CARD_SIZES}
+                  sizes={featuredLayout ? FEATURED_CARD_SIZES : CARD_SIZES}
                   quickAdd={quickAdd}
                   itemListId="shop"
                   itemListName="Shop"
