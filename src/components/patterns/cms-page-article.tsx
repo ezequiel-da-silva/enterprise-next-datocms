@@ -20,7 +20,6 @@ import type { CatalogFiltersCopy } from "@/lib/i18n/catalog-filters-copy";
 import type { ProductsSectionCmsCopy } from "@/lib/i18n/products-section-copy";
 import type { VideoUiCopy } from "@/lib/i18n/video-ui-copy";
 import { crumbsToNavItems, homeBreadcrumbLabel } from "@/lib/seo/breadcrumb-labels";
-import { getNonce } from "@/lib/nonce";
 import type { MarketPolicyTableRow } from "@/lib/seo/market-policy-table";
 
 type CmsPageArticleProps = {
@@ -92,7 +91,6 @@ export async function CmsPageArticle({
         locale,
         pageType: jsonLdPageType,
       });
-  const nonce = await getNonce();
   const heroH1 = heroFirstBlockSuppliesH1(page.heroPage);
   const isHome = page.slug.toLowerCase() === "home";
   const lastBlock = page.contentPage.at(-1);
@@ -115,7 +113,7 @@ export async function CmsPageArticle({
 
   return (
     <>
-      <JsonLdScriptSync graph={jsonLd} nonce={nonce} />
+      <JsonLdScriptSync graph={jsonLd} />
       <Container
         as="article"
         /* `lg` = mesma coluna do header/footer (`max-w-6xl`). */

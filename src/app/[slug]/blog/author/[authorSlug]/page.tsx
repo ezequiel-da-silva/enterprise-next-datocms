@@ -27,7 +27,7 @@ import { buildHreflangPathsFromSlugLocales } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { postListingJsonLdItem } from "@/lib/blog/excerpt";
 import type { CdaStructuredTextValue } from "datocms-structured-text-utils";
-import { draftMode } from "next/headers";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { stripStega } from "react-datocms/stega";
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
     return buildUnavailableMetadata("Autor");
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, seoResult] = await Promise.all([
     getAuthorBySlug(toDatoSiteLocale(locale), authorSlug, isEnabled),
     getSiteSeo(locale, isEnabled),
@@ -75,7 +75,7 @@ export default async function AuthorProfilePage({ params }: AuthorPageProps) {
     notFound();
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [authorResult, blogPage] = await Promise.all([
     getAuthorBySlug(toDatoSiteLocale(locale), authorSlug, isEnabled),
     getBlogIndexPage(locale, isEnabled),

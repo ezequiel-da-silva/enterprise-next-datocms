@@ -49,11 +49,11 @@ for (const scheme of COLOR_SCHEMES) {
       test.skip(res.status() !== 200, `PLP unavailable (${path} → ${res.status()})`);
       await page.setViewportSize({ width: 390, height: 844 });
       await gotoMain(page, path);
-      const openFilters = page.locator('button[aria-haspopup="dialog"]').filter({
-        hasText: /filter|filtro/i,
-      });
-      await expect(openFilters.first()).toBeVisible();
-      await openFilters.first().click();
+      const openFilters = page
+        .locator('[data-ui-section="CatalogFilters"] button[aria-haspopup="dialog"]')
+        .filter({ hasText: /filter|filtro/i });
+      await expect(openFilters).toBeVisible();
+      await openFilters.click();
       const drawer = page.locator('[data-ui-section="CatalogFiltersDrawer"][role="dialog"]');
       await expect(drawer).toBeVisible({ timeout: 15_000 });
       await expectNoSeriousA11yViolations(page);

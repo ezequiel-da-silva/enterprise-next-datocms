@@ -1,6 +1,6 @@
 import { getDefaultOpenGraphImage, getSiteBaseUrl } from "@/lib/seo/site-config";
 import { searchResultsPath } from "@/lib/datocms/search-query";
-import type { AppLocale } from "@/constants/i18n";
+import { isAppLocale, type AppLocale } from "@/constants/i18n";
 import { buildHreflangAlternates } from "@/lib/seo/hreflang";
 import { appLocaleFromPath, openGraphAlternateLocales, openGraphLocale } from "@/lib/seo/locale-tags";
 import type { Metadata } from "next";
@@ -10,6 +10,12 @@ import {
   resolveSpecializedImage,
   type SpecializedImageBlockLike,
 } from "@/lib/datocms/resolve-specialized-image";
+
+/** Locale home (`/en`, `/pt`, `/es`) — Open Graph must be `website`, not `article`. */
+function isLocaleHomePath(path: string): boolean {
+  const parts = path.split("/").filter(Boolean);
+  return parts.length === 1 && isAppLocale(parts[0]!);
+}
 
 /** Hero / cover quando o campo SEO de imagem está vazio. */
 export function cmsContentOgImage(input: {
@@ -80,6 +86,7 @@ export function buildDatoPageMetadata({
     url: canonical,
     locale: openGraphLocale(pageLocale),
     ...(alternateLocale ? { alternateLocale } : {}),
+    ...(isLocaleHomePath(canonicalPath) ? { type: "website" as const } : {}),
   };
   const twitterBase = typeof fromTags.twitter === "object" && fromTags.twitter ? fromTags.twitter : {};
   const twitterTitle = resolvedTitle ? { title: resolvedTitle } : {};

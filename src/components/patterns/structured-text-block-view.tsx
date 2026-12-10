@@ -49,7 +49,6 @@ import type { CatalogFiltersCopy } from "@/lib/i18n/catalog-filters-copy";
 import type { ProductsSectionCmsCopy } from "@/lib/i18n/products-section-copy";
 import { videoUiCopy, type VideoUiCopy } from "@/lib/i18n/video-ui-copy";
 import { buildVideoObjectJsonLd } from "@/lib/seo/build-video-object-jsonld";
-import { getNonce } from "@/lib/nonce";
 import Image from "next/image";
 import { Suspense } from "react";
 
@@ -99,7 +98,7 @@ function readVideoCaptions(
   return { url, label: file?.title?.trim() || captionsFallback };
 }
 
-async function VideoBlockView({
+function VideoBlockView({
   record,
   locale,
   videoCopy: videoCopyProp,
@@ -132,8 +131,6 @@ async function VideoBlockView({
       width: resolved.width,
       height: resolved.height,
     });
-  const nonce = videoLd ? await getNonce() : undefined;
-
   return (
     <figure
       {...cmsBlockAttrs(record)}
@@ -141,7 +138,7 @@ async function VideoBlockView({
       data-datocms-content-link-url={record._editingUrl ?? undefined}
       className="my-8"
     >
-      {videoLd ? <JsonLdScriptSync graph={videoLd} nonce={nonce} /> : null}
+      {videoLd ? <JsonLdScriptSync graph={videoLd} /> : null}
       <video
         controls
         className="h-auto w-full max-w-full rounded-xl"

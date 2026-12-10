@@ -30,7 +30,7 @@ import { excerptPlainText, readPostExcerpt } from "@/lib/blog/excerpt";
 import { resolveSpecializedImage } from "@/lib/datocms/resolve-specialized-image";
 import { collectStructuredTextProductHandles } from "@/lib/datocms/st-product-handles";
 import type { CdaStructuredTextValue } from "datocms-structured-text-utils";
-import { draftMode } from "next/headers";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     return buildUnavailableMetadata("Artigo");
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, seoResult] = await Promise.all([
     getPostBySlug(toDatoSiteLocale(locale), postSlug, isEnabled),
     getSiteSeo(locale, isEnabled),
@@ -78,7 +78,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, blogPage, videoCopy] = await Promise.all([
     getPostBySlug(toDatoSiteLocale(locale), postSlug, isEnabled),
     getBlogIndexPage(locale, isEnabled),

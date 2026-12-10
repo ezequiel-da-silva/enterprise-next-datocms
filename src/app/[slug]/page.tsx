@@ -5,12 +5,11 @@ import { submitUserReview } from "@/app/actions/submit-user-review";
 import {
   APP_LOCALES,
   DEFAULT_APP_LOCALE,
-  REQUEST_LOCALE_HEADER,
-  appLocaleFromParam,
   isAppLocale,
   toDatoSiteLocale,
   type AppLocale,
 } from "@/constants/i18n";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import { contentNeedsLatestPostsCatalog, loadLatestPostsCatalog } from "@/infra/datocms/get-blog";
 import {
   contentNeedsProductsCatalog,
@@ -48,7 +47,6 @@ import { getStaticParamsPages } from "@/infra/datocms/static-params";
 import { buildHreflangPathsFromSlugLocales, buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { resolveCatalogQuickAdd } from "@/lib/shopify/catalog-quick-add";
-import { draftMode, headers } from "next/headers";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -67,11 +65,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { isEnabled } = await draftMode();
-  const headerStore = await headers();
-  const headerLocale = appLocaleFromParam(headerStore.get(REQUEST_LOCALE_HEADER) ?? "") ?? DEFAULT_APP_LOCALE;
-
-  const cmsLocale: AppLocale = isAppLocale(slug) ? slug : headerLocale;
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
+  const cmsLocale: AppLocale = isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE;
   const pageSlug = isAppLocale(slug) ? "home" : slug;
 
   const [result, seoResult] = await Promise.all([
@@ -129,20 +124,19 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       cmsPageCanonicalPath(s, l),
     ),
   });
-  const query = readSearchQuery((await searchParams).q);
-  if (!query) return meta;
+  /* Avoid awaiting searchParams on locale homes — keeps `/en` / `/pt` ISR-able. */
+  if (isAppLocale(slug) && pageSlug === "home") return meta;
   const configuredSearchPage = await getSearchPage(cmsLocale, isEnabled);
   if (configuredSearchPage?.id !== page.id) return meta;
+  const query = readSearchQuery((await searchParams).q);
+  if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
 }
 
 export default async function DynamicPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const { isEnabled } = await draftMode();
-  const headerStore = await headers();
-  const headerLocale = appLocaleFromParam(headerStore.get(REQUEST_LOCALE_HEADER) ?? "") ?? DEFAULT_APP_LOCALE;
-
-  const cmsLocale: AppLocale = isAppLocale(slug) ? slug : headerLocale;
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
+  const cmsLocale: AppLocale = isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE;
   const pageSlug = isAppLocale(slug) ? "home" : slug;
 
   const result = await getPageBySlug(pageSlug, isEnabled, cmsLocale);
@@ -199,7 +193,15 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
   const productsCatalog = needsProducts
     ? loadProductsListingCatalog(page.contentPage, cmsLocale, isEnabled)
     : undefined;
-  const queryParams = await searchParams;
+  const needsSearch = contentNeedsSearchResults(page.contentPage);
+  /*
+   * Only await searchParams when the page actually needs querystring (search / PLP filters).
+   * Locale homes without those blocks stay ISR (`s-maxage`) instead of no-store.
+   */
+  const queryParams =
+    needsSearch || needsProducts || configuredSearchPage?.id === page.id
+      ? await searchParams
+      : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(cmsLocale),
     getVideoUiCopy(cmsLocale),
@@ -207,7 +209,6 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
     getCartCopy(cmsLocale),
   ]);
 
-  const needsSearch = contentNeedsSearchResults(page.contentPage);
   const query = needsSearch ? readSearchQuery(queryParams.q) : "";
   const searchResults = query ? searchSite(query, cmsLocale) : undefined;
   const hideSearchForm = needsSearch

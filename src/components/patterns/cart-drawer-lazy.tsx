@@ -16,6 +16,7 @@ const CartDrawer = dynamic(
 export function CartDrawerLazy() {
   const { open } = useCartDrawer();
   const [shouldLoad, setShouldLoad] = useState(false);
+  // Latch during render (React “adjusting state when a prop changes”) — not an effect.
   if (open && !shouldLoad) {
     setShouldLoad(true);
   }

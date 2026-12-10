@@ -1,4 +1,3 @@
-import { getNonce } from "@/lib/nonce";
 import { stripStega } from "react-datocms/stega";
 
 export type JsonLdNode = Record<string, unknown>;
@@ -8,11 +7,13 @@ type JsonLdProps = {
 };
 
 type JsonLdScriptSyncProps = JsonLdProps & {
+  /** Optional — only needed on nonce CSP (session/draft) paths. */
   nonce?: string;
 };
 
 /**
  * Variante síncrona — usar quando o nonce já foi resolvido no componente pai async.
+ * Em rotas públicas (CSP estático) omitir `nonce`.
  */
 export function JsonLdScriptSync({ graph, nonce }: JsonLdScriptSyncProps) {
   const payload = (Array.isArray(graph) ? graph : [graph]).map((node) => {
@@ -38,16 +39,15 @@ export function JsonLdScriptSync({ graph, nonce }: JsonLdScriptSyncProps) {
 }
 
 /**
- * Injeta JSON-LD (Schema.org) com nonce CSP — prioriza crawlers e AEO.
+ * Injeta JSON-LD (Schema.org) sem ler `headers()`/`getNonce()` — seguro para ISR em rotas públicas.
  */
-export async function JsonLdScript({ graph }: JsonLdProps) {
-  const nonce = await getNonce();
-  return <JsonLdScriptSync graph={graph} nonce={nonce} />;
+export function JsonLdScript({ graph }: JsonLdProps) {
+  return <JsonLdScriptSync graph={graph} />;
 }
 
 /**
- * Ponto único de integração SEO na UI: JSON-LD com nonce (metadata fica em `generateMetadata`).
+ * Ponto único de integração SEO na UI: JSON-LD (metadata fica em `generateMetadata`).
  */
-export async function SeoManager(props: JsonLdProps) {
+export function SeoManager(props: JsonLdProps) {
   return <JsonLdScript {...props} />;
 }

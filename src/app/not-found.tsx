@@ -1,13 +1,13 @@
 import { Button } from "@/components/atoms/button";
 import { DatoResponsivePicture } from "@/components/patterns/dato-responsive-picture";
 import { StructuredTextRenderer } from "@/components/patterns/structured-text-renderer";
-import { DEFAULT_APP_LOCALE, REQUEST_LOCALE_HEADER, appLocaleFromParam, type AppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, type AppLocale } from "@/constants/i18n";
 import { blogIndexPath, getBlogIndexPage } from "@/infra/datocms/get-blog-index-page";
 import { getGlobalSettings, pickGlobalSetting } from "@/infra/datocms/get-global-settings";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import { buildMetadata } from "@/lib/seo";
 import { getSiteName } from "@/lib/seo/site-config";
 import type { Metadata } from "next";
-import { draftMode, headers } from "next/headers";
 import Link from "next/link";
 import { cache } from "react";
 
@@ -59,10 +59,13 @@ function blogLinkLabel(locale: AppLocale): string {
   return "Go to blog";
 }
 
+/**
+ * Root `not-found` must stay free of `headers()` / `draftMode()` — Next includes it in the
+ * App Router tree and those APIs would force every public page into dynamic rendering.
+ */
 const getNotFoundCmsContext = cache(async () => {
-  const headerStore = await headers();
-  const locale = appLocaleFromParam(headerStore.get(REQUEST_LOCALE_HEADER) ?? "") ?? DEFAULT_APP_LOCALE;
-  const { isEnabled } = await draftMode();
+  const locale = DEFAULT_APP_LOCALE;
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, blogPage] = await Promise.all([
     getGlobalSettings(locale, isEnabled),
     getBlogIndexPage(locale, isEnabled),

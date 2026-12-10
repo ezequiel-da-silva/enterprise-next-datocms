@@ -1,5 +1,6 @@
 "use client";
 
+import { brandChromeColors } from "@/config/theme.config";
 import { errorCopy, errorLocaleFromPath } from "@/lib/i18n/error-copy";
 import { usePathname } from "next/navigation";
 
@@ -30,8 +31,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           alignItems: "center",
           justifyContent: "center",
           padding: "1.5rem",
-          background: "#0B1120",
-          color: "#F8FAFC",
+          background: brandChromeColors.darkBackground,
+          color: brandChromeColors.darkForeground,
         }}
       >
         <div style={{ maxWidth: "28rem", textAlign: "center" }}>
@@ -50,7 +51,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 textAlign: "left",
                 fontSize: "0.75rem",
                 overflow: "auto",
-                background: "#1E293B",
+                background: brandChromeColors.darkMuted,
                 borderRadius: "0.375rem",
               }}
             >
@@ -65,8 +66,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               padding: "0.625rem 1rem",
               borderRadius: "0.375rem",
               border: "none",
-              background: "#818CF8",
-              color: "#0F172A",
+              background: brandChromeColors.darkPrimary,
+              color: brandChromeColors.darkPrimaryForeground,
               fontWeight: 600,
               cursor: "pointer",
             }}

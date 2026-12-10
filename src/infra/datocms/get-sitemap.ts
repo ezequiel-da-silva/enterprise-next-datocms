@@ -1,5 +1,6 @@
-import { APP_LOCALES, type AppLocale } from "@/constants/i18n";
+import { APP_LOCALES, DEFAULT_APP_LOCALE, type AppLocale } from "@/constants/i18n";
 import { datocmsFetch } from "@/infra/datocms/client";
+import { isSearchPageAliasSlug } from "@/infra/datocms/get-search-page";
 import {
   LIST_COLLECTION_HANDLES,
   LIST_LEGAL_PAGE_SLUGS,
@@ -11,7 +12,16 @@ import { getSiteBaseUrl } from "@/lib/seo/site-config";
 import { cache } from "react";
 import type { MetadataRoute } from "next";
 
+const LOCALE_HREFLANG: Record<AppLocale, string> = {
+  en: "en",
+  pt: "pt-BR",
+  es: "es",
+};
+
 const SITEMAP_TAG = "datocms:sitemap";
+
+/** Demo / fixture CMS slugs that must never appear in the public sitemap. */
+const SITEMAP_BLOCKED_SLUGS = new Set(["page-two"]);
 
 type DatoLocaleKey = "en" | "pt_BR" | "es";
 
@@ -53,13 +63,52 @@ function updatedAt(value: string): Date {
   return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
+function shouldOmitCmsSlug(slug: string): boolean {
+  const key = slug.trim().toLowerCase();
+  if (!key || key === "home") return true;
+  if (SITEMAP_BLOCKED_SLUGS.has(key)) return true;
+  if (isSearchPageAliasSlug(key)) return true;
+  return false;
+}
+
+function sitemapLanguages(
+  pathForLocale: (locale: AppLocale) => string,
+): NonNullable<MetadataRoute.Sitemap[number]["alternates"]> {
+  const base = getSiteBaseUrl();
+  const languages: Record<string, string> = {};
+  for (const locale of APP_LOCALES) {
+    const path = pathForLocale(locale);
+    const normalized = path.startsWith("/") ? path : `/${path}`;
+    languages[LOCALE_HREFLANG[locale]] = new URL(normalized, base).toString();
+  }
+  const defaultPath = pathForLocale(DEFAULT_APP_LOCALE);
+  const normalizedDefault = defaultPath.startsWith("/") ? defaultPath : `/${defaultPath}`;
+  languages["x-default"] = new URL(normalizedDefault, base).toString();
+  return { languages };
+}
+
+function withAlternates(
+  entry: Omit<MetadataRoute.Sitemap[number], "alternates">,
+  pathForLocale: (locale: AppLocale) => string,
+): MetadataRoute.Sitemap[number] {
+  return {
+    ...entry,
+    alternates: sitemapLanguages(pathForLocale),
+  };
+}
+
 function localeHomes(base: URL, now = new Date()): MetadataRoute.Sitemap {
-  return APP_LOCALES.map((locale) => ({
-    url: new URL(`/${locale}`, base).toString(),
-    lastModified: now,
-    changeFrequency: "daily" as const,
-    priority: 1,
-  }));
+  return APP_LOCALES.map((locale) =>
+    withAlternates(
+      {
+        url: new URL(`/${locale}`, base).toString(),
+        lastModified: now,
+        changeFrequency: "daily" as const,
+        priority: 1,
+      },
+      (l) => `/${l}`,
+    ),
+  );
 }
 
 function mergePagesBySlug(rows: SlugRow[][]): Map<string, Date> {
@@ -118,23 +167,33 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
     for (const row of rows) {
       if (!isIndexable(row)) continue;
       const slug = row.slug?.trim();
-      if (!slug || slug.toLowerCase() === "home") continue;
-      entries.push({
-        url: new URL(cmsPageCanonicalPath(slug, appLocale), base).toString(),
-        lastModified: updatedAt(row._updatedAt),
-        changeFrequency: "monthly",
-        priority: 0.5,
-      });
+      if (!slug || shouldOmitCmsSlug(slug)) continue;
+      entries.push(
+        withAlternates(
+          {
+            url: new URL(cmsPageCanonicalPath(slug, appLocale), base).toString(),
+            lastModified: updatedAt(row._updatedAt),
+            changeFrequency: "monthly",
+            priority: 0.5,
+          },
+          (l) => cmsPageCanonicalPath(slug, l),
+        ),
+      );
     }
   }
 
   for (const locale of APP_LOCALES) {
-    entries.push({
-      url: new URL(`/${locale}`, base).toString(),
-      lastModified: pagesMerged.get("home") ?? new Date(),
-      changeFrequency: "daily",
-      priority: 1,
-    });
+    entries.push(
+      withAlternates(
+        {
+          url: new URL(`/${locale}`, base).toString(),
+          lastModified: pagesMerged.get("home") ?? new Date(),
+          changeFrequency: "daily",
+          priority: 1,
+        },
+        (l) => `/${l}`,
+      ),
+    );
   }
 
   const postBuckets: [DatoLocaleKey, PostRow[]][] = [
@@ -148,12 +207,17 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
       if (!isIndexable(row)) continue;
       const slug = row.postSlug?.trim();
       if (!slug) continue;
-      entries.push({
-        url: new URL(`/${appLocale}/blog/${slug}`, base).toString(),
-        lastModified: updatedAt(row._updatedAt),
-        changeFrequency: "weekly",
-        priority: 0.8,
-      });
+      entries.push(
+        withAlternates(
+          {
+            url: new URL(`/${appLocale}/blog/${slug}`, base).toString(),
+            lastModified: updatedAt(row._updatedAt),
+            changeFrequency: "weekly",
+            priority: 0.8,
+          },
+          (l) => `/${l}/blog/${slug}`,
+        ),
+      );
     }
   }
 
@@ -168,12 +232,17 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
       if (!isIndexable(row)) continue;
       const slug = row.categorySlug?.trim();
       if (!slug) continue;
-      entries.push({
-        url: new URL(`/${appLocale}/blog/category/${slug}`, base).toString(),
-        lastModified: updatedAt(row._updatedAt),
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
+      entries.push(
+        withAlternates(
+          {
+            url: new URL(`/${appLocale}/blog/category/${slug}`, base).toString(),
+            lastModified: updatedAt(row._updatedAt),
+            changeFrequency: "weekly",
+            priority: 0.6,
+          },
+          (l) => `/${l}/blog/category/${slug}`,
+        ),
+      );
     }
   }
 
@@ -192,12 +261,17 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
       const key = `${appLocale}:${slug}`;
       if (authorSeen.has(key)) continue;
       authorSeen.add(key);
-      entries.push({
-        url: new URL(`/${appLocale}/blog/author/${slug}`, base).toString(),
-        lastModified: updatedAt(row._updatedAt),
-        changeFrequency: "monthly",
-        priority: 0.5,
-      });
+      entries.push(
+        withAlternates(
+          {
+            url: new URL(`/${appLocale}/blog/author/${slug}`, base).toString(),
+            lastModified: updatedAt(row._updatedAt),
+            changeFrequency: "monthly",
+            priority: 0.5,
+          },
+          (l) => `/${l}/blog/author/${slug}`,
+        ),
+      );
     }
   }
 
@@ -213,13 +287,18 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
       for (const row of legalResult.data.allLegalPages) {
         if (!isIndexable(row)) continue;
         const slug = row.slug?.trim();
-        if (!slug) continue;
-        entries.push({
-          url: new URL(cmsPageCanonicalPath(slug, locale), base).toString(),
-          lastModified: updatedAt(row._updatedAt),
-          changeFrequency: "monthly",
-          priority: 0.4,
-        });
+        if (!slug || shouldOmitCmsSlug(slug)) continue;
+        entries.push(
+          withAlternates(
+            {
+              url: new URL(cmsPageCanonicalPath(slug, locale), base).toString(),
+              lastModified: updatedAt(row._updatedAt),
+              changeFrequency: "monthly",
+              priority: 0.4,
+            },
+            (l) => cmsPageCanonicalPath(slug, l),
+          ),
+        );
       }
     }
   }
@@ -236,12 +315,17 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
       for (const row of productResult.data.allProductPages) {
         const handle = row.shopifyHandle?.trim();
         if (!handle) continue;
-        entries.push({
-          url: new URL(`/${locale}/products/${handle}`, base).toString(),
-          lastModified: updatedAt(row._updatedAt),
-          changeFrequency: "weekly",
-          priority: 0.6,
-        });
+        entries.push(
+          withAlternates(
+            {
+              url: new URL(`/${locale}/products/${handle}`, base).toString(),
+              lastModified: updatedAt(row._updatedAt),
+              changeFrequency: "weekly",
+              priority: 0.6,
+            },
+            (l) => `/${l}/products/${handle}`,
+          ),
+        );
       }
     }
   }
@@ -258,12 +342,17 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
       for (const row of collectionResult.data.allCollectionPages) {
         const handle = row.shopifyHandle?.trim();
         if (!handle) continue;
-        entries.push({
-          url: new URL(`/${locale}/collections/${handle}`, base).toString(),
-          lastModified: updatedAt(row._updatedAt),
-          changeFrequency: "weekly",
-          priority: 0.55,
-        });
+        entries.push(
+          withAlternates(
+            {
+              url: new URL(`/${locale}/collections/${handle}`, base).toString(),
+              lastModified: updatedAt(row._updatedAt),
+              changeFrequency: "weekly",
+              priority: 0.55,
+            },
+            (l) => `/${l}/collections/${handle}`,
+          ),
+        );
       }
     }
   }

@@ -70,4 +70,8 @@ describe("formatFooterMarketSummary", () => {
   it("includes country and currency", () => {
     expect(formatFooterMarketSummary("en", "US", "USD", base, CHROME_COPY.en)).toContain("US · USD");
   });
+
+  it("reflects BR · BRL for the Portuguese market", () => {
+    expect(formatFooterMarketSummary("pt", "BR", "BRL", base, CHROME_COPY.pt)).toContain("BR · BRL");
+  });
 });

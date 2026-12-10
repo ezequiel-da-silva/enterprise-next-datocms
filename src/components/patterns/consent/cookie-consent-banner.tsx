@@ -69,12 +69,21 @@ export function CookieConsentBanner({ copy, privacyPolicyUrl, shopifyPrivacy }: 
       data-cookie-consent=""
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background shadow-lg"
     >
-      <Container size="lg" name="CookieConsentBanner" className="flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between">
-        <div className="min-w-0 space-y-1">
-          <h2 ref={headingRef} id={titleId} tabIndex={-1} className="text-sm font-semibold text-foreground outline-none">
+      <Container
+        size="lg"
+        name="CookieConsentBanner"
+        className="flex flex-row flex-wrap items-center gap-2 py-2 md:gap-4 md:py-3 md:justify-between"
+      >
+        <div className="min-w-0 flex-1 basis-[12rem] space-y-0.5">
+          <h2
+            ref={headingRef}
+            id={titleId}
+            tabIndex={-1}
+            className="text-xs font-semibold text-foreground outline-none md:text-sm"
+          >
             {copy.title}
           </h2>
-          <p id={descriptionId} className="text-sm text-muted-foreground">
+          <p id={descriptionId} className="text-xs text-muted-foreground md:text-sm">
             {copy.description}
             {privacyPolicyUrl ? (
               <>
@@ -88,15 +97,15 @@ export function CookieConsentBanner({ copy, privacyPolicyUrl, shopifyPrivacy }: 
               </>
             ) : null}
           </p>
-          <p id={essentialNoteId} className="text-xs text-muted-foreground">
+          <p id={essentialNoteId} className="text-[0.65rem] leading-snug text-muted-foreground md:text-xs">
             {copy.essentialNote}
           </p>
         </div>
-        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <Button variant="outline" className="min-h-11" onClick={() => choose("denied")}>
+        <div className="flex shrink-0 flex-row gap-2">
+          <Button variant="outline" className="min-h-11 px-3 text-xs md:text-sm" onClick={() => choose("denied")}>
             {copy.rejectNonEssential}
           </Button>
-          <Button variant="primary" className="min-h-11" onClick={() => choose("granted")}>
+          <Button variant="primary" className="min-h-11 px-3 text-xs md:text-sm" onClick={() => choose("granted")}>
             {copy.acceptAll}
           </Button>
         </div>

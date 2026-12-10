@@ -35,6 +35,11 @@ import type { ProductGalleryCopy } from "@/lib/i18n/product-gallery-copy";
 import { resolveLowStockMessage } from "@/lib/i18n/pdp-copy";
 import { formatDiscountPill } from "@/lib/shopify/compare-at-price";
 import { formatInstallmentHint } from "@/lib/shopify/format-installment-hint";
+import {
+  matchesAll,
+  optionGroups,
+  selectionOf,
+} from "@/lib/shopify/product-variant-selection";
 import type { WishlistItem } from "@/lib/wishlist/types";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -141,26 +146,6 @@ type ProductVariantPickerProps = {
   /** Compact guarantee placed right under the ATC trust strip on mobile (`lg:hidden` inside). */
   buyBoxTrustNearCta?: ReactNode;
 };
-
-function optionGroups(variants: ProductPickerVariant[]): { name: string; values: string[] }[] {
-  const groups = new Map<string, string[]>();
-  for (const variant of variants) {
-    for (const option of variant.options) {
-      const values = groups.get(option.name) ?? [];
-      if (!values.includes(option.value)) values.push(option.value);
-      groups.set(option.name, values);
-    }
-  }
-  return [...groups].map(([name, values]) => ({ name, values }));
-}
-
-function matchesAll(variant: ProductPickerVariant, selection: Record<string, string>): boolean {
-  return variant.options.every((option) => selection[option.name] === option.value);
-}
-
-function selectionOf(variant: ProductPickerVariant | undefined): Record<string, string> {
-  return Object.fromEntries((variant?.options ?? []).map((option) => [option.name, option.value]));
-}
 
 export function ProductVariantPicker({
   variants,

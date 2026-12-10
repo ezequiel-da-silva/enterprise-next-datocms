@@ -1,0 +1,235 @@
+import {
+  getCartSnapshot,
+  prepareLocalizedCheckoutUrl,
+  removeCartLineForDrawer,
+  stampGaClientIdOnExistingCart,
+  updateCartLineForDrawer,
+} from "@/app/actions/cart";
+import { DraftChrome, DraftContentLink } from "@/components/patterns/draft-chrome";
+import { SkipLink } from "@/components/patterns/skip-link";
+import { CartChrome } from "@/components/patterns/cart-chrome";
+import { GlobalHeader } from "@/components/patterns/global-header";
+import { SiteAnnouncementStrip } from "@/components/patterns/site-announcement-strip";
+import { SiteFooter } from "@/components/patterns/site-footer";
+import { WishlistProvider } from "@/components/patterns/wishlist-provider";
+import { JsonLdScript } from "@/components/patterns/seo-manager";
+import { ConsentRoot } from "@/components/patterns/consent/consent-root";
+import { DEFAULT_APP_LOCALE, isAppLocale, type AppLocale } from "@/constants/i18n";
+import { getEmptyStateCollections } from "@/infra/datocms/get-empty-state-collections";
+import { pickNavigationData, getNavigation } from "@/infra/datocms/get-navigation";
+import {
+  collectionsIndexPath,
+  getCollectionsIndexPage,
+} from "@/infra/datocms/get-collections-index-page";
+import {
+  getProductsIndexPage,
+  productsIndexPath,
+} from "@/infra/datocms/get-products-index-page";
+import { getSearchPage, searchPagePath } from "@/infra/datocms/get-search-page";
+import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
+import {
+  getCartCopy,
+  getChromeCopy,
+  getConsentCopy,
+} from "@/infra/datocms/get-ui-strings";
+import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
+import { getShopPrivacyPolicyUrl } from "@/infra/shopify/storefront";
+import {
+  formatAnnouncementStrip,
+  formatFooterMarketSummary,
+} from "@/lib/seo/format-announcement-strip";
+import {
+  currencyForShopifyCountry,
+  formatMarketPolicyTrustNote,
+} from "@/lib/seo/format-market-policy-trust";
+import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
+import { readGaMeasurementId } from "@/lib/analytics/ga-config";
+import { isSpeedInsightsEnabled } from "@/lib/analytics/speed-insights-config";
+import { readShopifyPrivacyConfig } from "@/lib/shopify/customer-privacy-config";
+import { isCartEnabled } from "@/lib/shopify/cart-cookie";
+import { isCustomerAccountEnabled } from "@/lib/shopify/customer-session";
+import { isFreeGiftConfigured } from "@/lib/shopify/free-gift";
+import { toCartDrawerCopy } from "@/lib/i18n/cart-drawer-copy";
+import { buildLocaleSwitcherHrefs } from "@/lib/i18n/locale-switch-href";
+import { buildMetadata } from "@/lib/seo";
+import { schemaLanguage } from "@/lib/seo/locale-tags";
+import { buildSiteJsonLdGraph } from "@/lib/seo/json-ld-site";
+import { buildSiteIdentity, siteDefaultDocumentTitle } from "@/lib/seo/site-identity";
+import type { Metadata } from "next";
+import { cache } from "react";
+
+type LocaleLayoutProps = {
+  children: React.ReactNode;
+  params: Promise<{ slug: string }>;
+};
+
+/** `[slug]` is locale (`/en`) or a legacy unprefixed CMS slug (`/page-two` → default locale chrome). */
+function resolveLayoutLocale(slug: string): AppLocale {
+  return isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE;
+}
+
+const loadLocaleChrome = cache(async (appLocale: AppLocale) => {
+  const includeDrafts = false;
+  const homePath = `/${appLocale}`;
+  const [navigationResult, seoResult, searchPage] = await Promise.all([
+    getNavigation(appLocale, includeDrafts),
+    getSiteSeo(appLocale, includeDrafts),
+    getSearchPage(appLocale, includeDrafts),
+  ]);
+  const localeHrefs = buildLocaleSwitcherHrefs(homePath);
+  const navigation = pickNavigationData(navigationResult);
+  const identity = buildSiteIdentity({
+    seo: pickSiteSeo(seoResult),
+    logoUrl: navigation?.logo?.url,
+    socialLinks: navigation?.socialLinks,
+  });
+  return {
+    appLocale,
+    navigation,
+    localeHrefs,
+    identity,
+    searchPath: searchPagePath(appLocale, searchPage),
+  };
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const appLocale = resolveLayoutLocale(slug);
+  const { identity } = await loadLocaleChrome(appLocale);
+  const title = identity.fallbackTitle;
+  return {
+    ...buildMetadata({
+      title,
+      description: identity.description,
+      path: `/${appLocale}`,
+      openGraphImage: identity.fallbackOgImage,
+      locale: appLocale,
+    }),
+    title: {
+      default: siteDefaultDocumentTitle(identity),
+      template: `%s · ${identity.siteName}`,
+    },
+  };
+}
+
+/**
+ * Locale chrome without request APIs (`cookies` / `headers` / `draftMode` / `getNonce`).
+ * Session badges hydrate client-side; draft banner polls `/api/draft/status`.
+ */
+export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
+  const { slug } = await params;
+  const appLocale = resolveLayoutLocale(slug);
+  const { navigation, localeHrefs, identity, searchPath } = await loadLocaleChrome(appLocale);
+
+  const marketCountry = shopifyCountryFromLocale(appLocale);
+  const cartEnabled = isCartEnabled();
+  const accountEnabled = isCustomerAccountEnabled();
+  const includeDrafts = false;
+
+  const [privacyPolicyUrl, consentCopy, cartCopy, chromeCopy, marketPolicy, productsIndex, suggestedCollections, collectionsIndex] =
+    await Promise.all([
+      getShopPrivacyPolicyUrl(),
+      getConsentCopy(appLocale),
+      getCartCopy(appLocale),
+      getChromeCopy(appLocale),
+      getMarketPolicy(marketCountry),
+      cartEnabled ? getProductsIndexPage(appLocale, includeDrafts) : Promise.resolve(null),
+      cartEnabled ? getEmptyStateCollections(appLocale, includeDrafts) : Promise.resolve([]),
+      getCollectionsIndexPage(appLocale, includeDrafts),
+    ]);
+
+  const marketCurrencyCode = currencyForShopifyCountry(marketCountry);
+  const cartShopPath = productsIndexPath(appLocale, productsIndex);
+  const cartTrustNote = formatMarketPolicyTrustNote(appLocale, marketPolicy, marketCurrencyCode);
+  const announcementText = formatAnnouncementStrip(
+    appLocale,
+    marketPolicy,
+    marketCurrencyCode,
+    chromeCopy,
+  );
+  const footerMarketSummary = formatFooterMarketSummary(
+    appLocale,
+    marketCountry,
+    marketCurrencyCode,
+    marketPolicy,
+    chromeCopy,
+  );
+
+  const siteJsonLd = buildSiteJsonLdGraph(identity, searchPath);
+
+  const pageChrome = (
+    <>
+      <SiteAnnouncementStrip
+        text={announcementText}
+        href={announcementText ? `/${appLocale}/refund-policy` : null}
+      />
+      <div className="site-chrome sticky top-0 z-50 overflow-visible">
+        <DraftChrome />
+        <GlobalHeader
+          data={navigation}
+          locale={appLocale}
+          localeHrefs={localeHrefs}
+          searchPath={searchPath}
+          cartEnabled={cartEnabled}
+          accountEnabled={accountEnabled}
+          shopAllHref={collectionsIndexPath(appLocale, collectionsIndex)}
+          shopAllLabel={chromeCopy.megaMenuShopAll}
+        />
+      </div>
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
+      <SiteFooter
+        data={navigation}
+        locale={appLocale}
+        cookiePreferencesLabel={consentCopy.manage}
+        brandTagline={chromeCopy.footerBrandTagline}
+        marketSummary={footerMarketSummary}
+        secureCheckoutNote={chromeCopy.footerSecureCheckout}
+        paymentsLabel={chromeCopy.footerPaymentsLabel}
+        showPix={appLocale === "pt"}
+      />
+    </>
+  );
+
+  return (
+    <div lang={schemaLanguage(appLocale)} className="flex min-h-0 flex-1 flex-col">
+      <SkipLink locale={appLocale} />
+      <JsonLdScript graph={siteJsonLd} />
+      <WishlistProvider>
+        {cartEnabled ? (
+          <CartChrome
+            locale={appLocale}
+            copy={toCartDrawerCopy(cartCopy)}
+            trustNote={cartTrustNote}
+            freeShippingThreshold={marketPolicy?.freeShippingThreshold ?? null}
+            marketCurrencyCode={marketCurrencyCode}
+            shippingRate={marketPolicy?.shippingRate ?? null}
+            shopPath={cartShopPath}
+            suggestedCollections={suggestedCollections}
+            freeGiftEnabled={isFreeGiftConfigured()}
+            prepareCheckoutUrl={prepareLocalizedCheckoutUrl}
+            loadCartSnapshot={getCartSnapshot}
+            lineActions={{ updateLine: updateCartLineForDrawer, removeLine: removeCartLineForDrawer }}
+          >
+            {pageChrome}
+          </CartChrome>
+        ) : (
+          pageChrome
+        )}
+      </WishlistProvider>
+      <ConsentRoot
+        copy={consentCopy}
+        initialConsent={null}
+        gaMeasurementId={readGaMeasurementId()}
+        speedInsightsEnabled={isSpeedInsightsEnabled()}
+        shopifyPrivacy={readShopifyPrivacyConfig()}
+        privacyPolicyUrl={privacyPolicyUrl}
+        nonce={null}
+        locale={appLocale}
+        stampGaClientId={stampGaClientIdOnExistingCart}
+      />
+      <DraftContentLink />
+    </div>
+  );
+}

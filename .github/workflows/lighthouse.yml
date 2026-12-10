@@ -34,7 +34,8 @@ jobs:
       - name: Production build
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+          # Public https origin for boot validation; LHCI still hits LHCI_BASE_URL (loopback).
+          NEXT_PUBLIC_SITE_URL: https://example.com
           NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
           DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
 
@@ -45,7 +46,7 @@ jobs:
         env:
           NODE_ENV: production
           PORT: "3000"
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_SITE_URL: https://example.com
           NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
           DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
 
@@ -94,7 +95,7 @@ jobs:
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           LHCI_DEVICE: ${{ matrix.device }}
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_SITE_URL: https://example.com
           NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
           DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
 

@@ -1,3 +1,9 @@
+import type {
+  CatalogBadge,
+  CatalogProfile,
+  CatalogRiderLevel,
+  CatalogTerrain,
+} from "@/config/catalog-taxonomy";
 import type { AppLocale } from "@/constants/i18n";
 import { interpolate } from "@/lib/i18n/merge-copy";
 
@@ -100,7 +106,7 @@ const PT: PdpCopy = {
   viewImage: "Ver imagem",
   unavailableSuffix: "(esgotado)",
   checkoutTrust: "Pagamento seguro — você finaliza no checkout da Shopify.",
-  paymentHint: "Formas de pagamento confirmadas no checkout Shopify.",
+  paymentHint: "No Pix e no cartão (parcelas) os valores acima são indicativos; a confirmação final é no checkout.",
   buyNow: "Comprar agora",
   buying: "A abrir o checkout seguro…",
   reviewsTitle: "Avaliações de riders",
@@ -173,25 +179,29 @@ const ES: PdpCopy = {
 
 export const PDP_COPY: Record<AppLocale, PdpCopy> = { en: EN, pt: PT, es: ES };
 
-const PROFILE_LABELS: Record<AppLocale, Record<string, string>> = {
+/** Localized labels keyed by {@link CatalogProfile} values in `catalog-taxonomy`. */
+const PROFILE_LABELS: Record<AppLocale, Record<CatalogProfile, string>> = {
   en: { camber: "Camber", rocker: "Rocker", hybrid: "Hybrid", flat: "Flat" },
   pt: { camber: "Camber", rocker: "Rocker", hybrid: "Híbrido", flat: "Flat" },
   es: { camber: "Camber", rocker: "Rocker", hybrid: "Híbrido", flat: "Flat" },
 };
 
-const TERRAIN_LABELS: Record<AppLocale, Record<string, string>> = {
+/** Localized labels keyed by {@link CatalogTerrain} values in `catalog-taxonomy`. */
+const TERRAIN_LABELS: Record<AppLocale, Record<CatalogTerrain, string>> = {
   en: { all_mountain: "All-mountain", freestyle: "Freestyle", freeride: "Freeride", powder: "Powder" },
   pt: { all_mountain: "All-mountain", freestyle: "Freestyle", freeride: "Freeride", powder: "Powder" },
   es: { all_mountain: "All-mountain", freestyle: "Freestyle", freeride: "Freeride", powder: "Powder" },
 };
 
-const RIDER_LABELS: Record<AppLocale, Record<string, string>> = {
+/** Localized labels keyed by {@link CatalogRiderLevel} values in `catalog-taxonomy`. */
+const RIDER_LABELS: Record<AppLocale, Record<CatalogRiderLevel, string>> = {
   en: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert" },
   pt: { beginner: "Iniciante", intermediate: "Intermediário", advanced: "Avançado", expert: "Especialista" },
   es: { beginner: "Principiante", intermediate: "Intermedio", advanced: "Avanzado", expert: "Experto" },
 };
 
-const BADGE_LABELS: Record<AppLocale, Record<string, string>> = {
+/** Localized labels keyed by {@link CatalogBadge} values in `catalog-taxonomy`. */
+const BADGE_LABELS: Record<AppLocale, Record<CatalogBadge, string>> = {
   en: { new: "New", limited: "Limited", pro_model: "Pro model" },
   pt: { new: "Lançamento", limited: "Edição limitada", pro_model: "Modelo pro" },
   es: { new: "Novedad", limited: "Edición limitada", pro_model: "Modelo pro" },
@@ -215,8 +225,21 @@ export function resolvePdpReviewsAggregate(
   return count === 1 ? text.replace(/\b(review)s\b/i, "$1").replace(/avaliações/i, "avaliação").replace(/reseñas/i, "reseña") : text;
 }
 
-/** Closed snowboard vocabulary. Unknown values become words (`all_mountain` → `all mountain`). */
+/**
+ * Closed catalog vocabulary from {@link ../../config/catalog-taxonomy}.
+ * Unknown values become words (`all_mountain` → `all mountain`).
+ * @deprecated Prefer {@link catalogEnumLabel}; kept as alias for existing imports.
+ */
 export function snowboardEnumLabel(
+  locale: AppLocale,
+  group: "profile" | "terrain" | "rider",
+  value: string | null | undefined,
+): string | null {
+  return catalogEnumLabel(locale, group, value);
+}
+
+/** Closed catalog vocabulary labels (terrain / profile / rider). */
+export function catalogEnumLabel(
   locale: AppLocale,
   group: "profile" | "terrain" | "rider",
   value: string | null | undefined,
@@ -224,12 +247,16 @@ export function snowboardEnumLabel(
   const raw = value?.trim();
   if (!raw) return null;
   const table = group === "profile" ? PROFILE_LABELS : group === "terrain" ? TERRAIN_LABELS : RIDER_LABELS;
-  return table[locale][raw] ?? raw.replaceAll("_", " ");
+  return (table[locale] as Record<string, string>)[raw] ?? raw.replaceAll("_", " ");
 }
 
 /** Catalog marketing seal from `product_page.badge`. Unknown api keys become words. */
 export function snowboardBadgeLabel(locale: AppLocale, value: string | null | undefined): string | null {
+  return catalogBadgeLabel(locale, value);
+}
+
+export function catalogBadgeLabel(locale: AppLocale, value: string | null | undefined): string | null {
   const raw = value?.trim();
   if (!raw) return null;
-  return BADGE_LABELS[locale][raw] ?? raw.replaceAll("_", " ");
+  return (BADGE_LABELS[locale] as Record<string, string>)[raw] ?? raw.replaceAll("_", " ");
 }

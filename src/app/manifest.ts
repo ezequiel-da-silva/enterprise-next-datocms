@@ -1,3 +1,4 @@
+import { brandChromeColors } from "@/config/theme.config";
 import { DEFAULT_APP_LOCALE } from "@/constants/i18n";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { getSiteBaseUrl } from "@/lib/seo/site-config";
@@ -17,8 +18,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: identity.description,
     start_url: `/${DEFAULT_APP_LOCALE}`,
     display: "standalone",
-    background_color: "#F8FAFC",
-    theme_color: "#0F172A",
+    background_color: brandChromeColors.lightBackground,
+    theme_color: brandChromeColors.darkCard,
     lang: manifestLang(),
     icons: [
       {

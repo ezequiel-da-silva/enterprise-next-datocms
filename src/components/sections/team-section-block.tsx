@@ -7,7 +7,6 @@ import type { AppLocale } from "@/constants/i18n";
 import type { TeamSectionBlockRecord } from "@/infra/datocms/types-page";
 import { cmsBlockAttrs } from "@/lib/datocms/cms-block-attrs";
 import { cn } from "@/lib/cn";
-import { getNonce } from "@/lib/nonce";
 import {
   resolveTeamMembers,
   toSocialNavLink,
@@ -107,8 +106,6 @@ export async function TeamSectionBlock({ record, locale }: TeamSectionBlockProps
 
   const headingId = `team-section-${record.id}`;
   const jsonLd = buildTeamSectionJsonLd(locale, header.sectionId ?? record.id, members, header.title || undefined);
-  const nonce = jsonLd ? await getNonce() : undefined;
-
   return (
     <section
       {...cmsBlockAttrs(record)}
@@ -117,7 +114,7 @@ export async function TeamSectionBlock({ record, locale }: TeamSectionBlockProps
       id={header.sectionId}
       {...sectionLandmarkProps(header, headingId, FALLBACK_SECTION_LABEL[locale])}
     >
-      {jsonLd ? <JsonLdScriptSync graph={jsonLd} nonce={nonce} /> : null}
+      {jsonLd ? <JsonLdScriptSync graph={jsonLd} /> : null}
       <Container size="lg" padded={false} name="TeamSection" className="flex flex-col gap-10">
         <SectionTextHeader
           header={header}

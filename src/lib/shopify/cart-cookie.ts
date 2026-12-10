@@ -16,6 +16,20 @@ export function cartCookieOptions(isProduction = process.env.NODE_ENV === "produ
   };
 }
 
+/**
+ * Badge quantity only — readable from `document.cookie` so the static layout shell
+ * can hydrate the header without calling `cookies()` (keeps public routes cacheable).
+ */
+export function cartCountCookieOptions(isProduction = process.env.NODE_ENV === "production") {
+  return {
+    httpOnly: false,
+    secure: isProduction,
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: CART_COOKIE_MAX_AGE_SEC,
+  };
+}
+
 /** Server-only flag: cart UI, routes and actions stay off unless `SHOPIFY_CART_ENABLED` is `1`/`true`. */
 export function isCartEnabled(): boolean {
   const raw = process.env.SHOPIFY_CART_ENABLED?.trim().toLowerCase();

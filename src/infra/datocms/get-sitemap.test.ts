@@ -61,5 +61,39 @@ describe("getSitemapEntries", () => {
 
     expect(about?.lastModified).toBeInstanceOf(Date);
     expect(Number.isNaN((about?.lastModified as Date).getTime())).toBe(false);
+    expect(about?.alternates?.languages?.["pt-BR"]).toBe("https://example.com/pt/about");
+  });
+
+  it("omits search aliases and demo page-two from the sitemap", async () => {
+    datocmsFetch.mockResolvedValueOnce({
+      data: {
+        pagesEn: [
+          { slug: "about", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
+          { slug: "search", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
+          { slug: "busca", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
+          { slug: "page-two", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
+        ],
+        pagesPtBR: [],
+        pagesEs: [],
+        postsEn: [],
+        postsPtBR: [],
+        postsEs: [],
+        authorsEn: [],
+        authorsPtBR: [],
+        authorsEs: [],
+        categoriesEn: [],
+        categoriesPtBR: [],
+        categoriesEs: [],
+      },
+    });
+    datocmsFetch.mockResolvedValue({ errors: [{ message: "skip" }] });
+
+    const entries = await loadEntries();
+    const urls = entries.map((entry) => entry.url);
+
+    expect(urls).toContain("https://example.com/en/about");
+    expect(urls.some((url) => url.includes("/search"))).toBe(false);
+    expect(urls.some((url) => url.includes("/busca"))).toBe(false);
+    expect(urls.some((url) => url.includes("/page-two"))).toBe(false);
   });
 });

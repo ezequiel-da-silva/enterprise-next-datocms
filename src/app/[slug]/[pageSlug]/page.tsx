@@ -48,7 +48,7 @@ import { buildHreflangPathsFromSlugLocales, buildLocaleAlternatePaths } from "@/
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { getStaticParamsLocaleCmsPages } from "@/infra/datocms/static-params";
 import { resolveCatalogQuickAdd } from "@/lib/shopify/catalog-quick-add";
-import { draftMode } from "next/headers";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -69,7 +69,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     return buildUnavailableMetadata("Página");
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, seoResult] = await Promise.all([
     getPageBySlug(pageSlug, isEnabled, locale),
     getSiteSeo(locale, isEnabled),
@@ -138,7 +138,7 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
     notFound();
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const result = await getPageBySlug(pageSlug, isEnabled, locale);
 
   if ("errors" in result || !result.data.page) {

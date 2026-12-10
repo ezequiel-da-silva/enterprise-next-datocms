@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  brandChromeColors,
   buildThemeCssVariables,
   hexToHsl,
+  hslToHex,
   hslToRgbApprox,
   themeConfig,
   type HslChannels,
@@ -111,5 +113,14 @@ describe("buildThemeCssVariables", () => {
 
   it("keeps every light token defined in dark (no orphan variables)", () => {
     expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
+  });
+});
+
+describe("brandChromeColors", () => {
+  it("derives hex from themeConfig without duplicating literals elsewhere", () => {
+    expect(brandChromeColors.lightBackground).toBe(hslToHex(light.background));
+    expect(brandChromeColors.darkBackground).toBe(hslToHex(dark.background));
+    expect(brandChromeColors.darkCard).toBe(hslToHex(dark.card));
+    expect(brandChromeColors.darkPrimary).toMatch(/^#[0-9A-F]{6}$/);
   });
 });

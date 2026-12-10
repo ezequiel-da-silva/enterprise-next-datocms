@@ -56,9 +56,7 @@ export type NavigationMegaMenuRecord = {
 /** Top-level header menu entry: classic flyout or mega-menu panel. */
 export type HeaderMenuItem = NavItemRecord | NavigationMegaMenuRecord;
 
-export function isNavigationMegaMenu(item: HeaderMenuItem): item is NavigationMegaMenuRecord {
-  return item.__typename === "NavigationMegaMenuRecord";
-}
+export { isNavigationMegaMenu } from "@/lib/datocms/is-navigation-mega-menu";
 
 export type SocialLinkNav = {
   id: string;
