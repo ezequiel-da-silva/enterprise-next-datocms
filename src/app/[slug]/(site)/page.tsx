@@ -12,6 +12,7 @@ import {
 import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import { contentNeedsLatestPostsCatalog, loadLatestPostsCatalog } from "@/infra/datocms/get-blog";
 import {
+  contentNeedsCatalogFilters,
   contentNeedsProductsCatalog,
   loadProductsListingCatalog,
 } from "@/infra/datocms/get-product-pages";
@@ -190,22 +191,23 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
     ? loadLatestPostsCatalog(toDatoSiteLocale(cmsLocale), isEnabled)
     : undefined;
   const needsProducts = contentNeedsProductsCatalog(page.contentPage);
+  const needsCatalogFilters = contentNeedsCatalogFilters(page.contentPage);
   const productsCatalog = needsProducts
     ? loadProductsListingCatalog(page.contentPage, cmsLocale, isEnabled)
     : undefined;
   const needsSearch = contentNeedsSearchResults(page.contentPage);
   /*
-   * Only await searchParams when the page actually needs querystring (search / PLP filters).
-   * Locale homes without those blocks stay ISR (`s-maxage`) instead of no-store.
+   * Await searchParams only for search / filterable Shopify PLPs (`!hasLimit`).
+   * Home featured listings use hasLimit — keep ISR (`s-maxage`) without awaiting.
    */
   const queryParams =
-    needsSearch || needsProducts || configuredSearchPage?.id === page.id
+    needsSearch || needsCatalogFilters || configuredSearchPage?.id === page.id
       ? await searchParams
       : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(cmsLocale),
     getVideoUiCopy(cmsLocale),
-    needsProducts ? getCatalogFiltersCopy(cmsLocale) : Promise.resolve(undefined),
+    needsCatalogFilters ? getCatalogFiltersCopy(cmsLocale) : Promise.resolve(undefined),
     getCartCopy(cmsLocale),
   ]);
 
@@ -233,9 +235,9 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
       searchQuery={query || undefined}
       searchResults={searchResults}
       hideSearchForm={hideSearchForm}
-      catalogFilters={needsProducts ? parseCatalogSearchParams(queryParams) : undefined}
+      catalogFilters={needsCatalogFilters ? parseCatalogSearchParams(queryParams) : undefined}
       catalogFiltersCopy={catalogFiltersCopy}
-      catalogFiltersPath={needsProducts ? canonicalPath : undefined}
+      catalogFiltersPath={needsCatalogFilters ? canonicalPath : undefined}
       catalogQuickAdd={catalogQuickAdd}
     />
   );

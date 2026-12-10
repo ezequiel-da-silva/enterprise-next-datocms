@@ -24,6 +24,7 @@ import {
   readContentListingConfig,
   readContentListingSource,
 } from "@/lib/datocms/resolve-content-listing-section";
+import { readCdaBool } from "@/lib/datocms/cda-field";
 import { computeRatingAggregate } from "@/lib/seo/build-reviews-jsonld";
 import { cache } from "react";
 
@@ -175,4 +176,19 @@ export function contentNeedsProductsCatalog(
       block.__typename === "ContentListingSectionRecord" &&
       readContentListingSource(block) === "shopify",
   );
+}
+
+/**
+ * True only when a Shopify listing exposes catalog filters (`hasLimit` off).
+ * Featured / capped grids (home) skip this — so the page can stay ISR without
+ * `await searchParams`.
+ */
+export function contentNeedsCatalogFilters(
+  blocks: ({ __typename?: string } & Record<string, unknown>)[],
+): boolean {
+  return blocks.some((block) => {
+    if (block.__typename !== "ContentListingSectionRecord") return false;
+    if (readContentListingSource(block) !== "shopify") return false;
+    return !readCdaBool(block, "hasLimit", "has_limit");
+  });
 }

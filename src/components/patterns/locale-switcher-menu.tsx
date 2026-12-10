@@ -40,6 +40,8 @@ type LocaleSwitcherMenuProps = {
   /** `up` evita overflow/scroll no rodapé do drawer móvel. */
   menuPlacement?: "up" | "down";
   triggerAriaLabel: string;
+  /** Open on first paint (lazy shell → mount after click). */
+  defaultOpen?: boolean;
 };
 
 export function LocaleSwitcherMenu({
@@ -48,11 +50,12 @@ export function LocaleSwitcherMenu({
   variant,
   menuPlacement = "down",
   triggerAriaLabel,
+  defaultOpen = false,
 }: LocaleSwitcherMenuProps) {
   const listId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   const close = useCallback((returnFocus = false) => {
     setOpen(false);
@@ -73,6 +76,11 @@ export function LocaleSwitcherMenu({
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
+
+  useEffect(() => {
+    if (!defaultOpen) return;
+    focusFirstLink();
+  }, [defaultOpen, focusFirstLink]);
 
   const block = variant === "block";
 

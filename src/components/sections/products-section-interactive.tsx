@@ -106,7 +106,7 @@ export function ProductsSectionInteractive({
       ) : (
         <>
           <ul className={featuredLayout ? FEATURED_GRID_CLASS : DEFAULT_GRID_CLASS}>
-            {visibleProducts.map((product) => (
+            {visibleProducts.map((product, index) => (
               <li key={product.handle} className="min-w-0 snap-start">
 
                 <CatalogProductCard
@@ -116,6 +116,7 @@ export function ProductsSectionInteractive({
                   quickAdd={quickAdd}
                   itemListId="shop"
                   itemListName="Shop"
+                  eager={featuredLayout && index === 0}
                 />
               </li>
             ))}

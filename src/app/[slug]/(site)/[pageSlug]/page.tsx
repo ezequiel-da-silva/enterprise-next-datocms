@@ -5,6 +5,7 @@ import { submitUserReview } from "@/app/actions/submit-user-review";
 import { isAppLocale, toDatoSiteLocale, type AppLocale } from "@/constants/i18n";
 import { contentNeedsLatestPostsCatalog, loadLatestPostsCatalog } from "@/infra/datocms/get-blog";
 import {
+  contentNeedsCatalogFilters,
   contentNeedsProductsCatalog,
   loadProductsListingCatalog,
 } from "@/infra/datocms/get-product-pages";
@@ -197,24 +198,24 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
     ? loadLatestPostsCatalog(toDatoSiteLocale(locale), isEnabled)
     : undefined;
   const needsProducts = contentNeedsProductsCatalog(page.contentPage);
+  const needsCatalogFilters = contentNeedsCatalogFilters(page.contentPage);
   const productsCatalog = needsProducts
     ? loadProductsListingCatalog(page.contentPage, locale, isEnabled)
     : undefined;
   const needsSearch = contentNeedsSearchResults(page.contentPage);
   /*
-   * Only await searchParams when the page needs querystring (search / Shopify PLP filters).
-   * Blog and other CMS pages without those blocks stay ISR. Shop/loja with a products
-   * listing remains dynamic (`ƒ`) for the whole route — Next cannot ISR the bare URL
-   * separately once searchParams is read for filters.
+   * Await searchParams only for search / filterable Shopify PLPs (`!hasLimit`).
+   * Featured listings (hasLimit) and blog CMS pages stay ISR. Shop/loja without
+   * hasLimit remains dynamic (`ƒ`) for filter querystrings.
    */
   const queryParams =
-    needsSearch || needsProducts || configuredSearchPage?.id === page.id
+    needsSearch || needsCatalogFilters || configuredSearchPage?.id === page.id
       ? await searchParams
       : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(locale),
     getVideoUiCopy(locale),
-    needsProducts ? getCatalogFiltersCopy(locale) : Promise.resolve(undefined),
+    needsCatalogFilters ? getCatalogFiltersCopy(locale) : Promise.resolve(undefined),
     getCartCopy(locale),
   ]);
 
@@ -254,9 +255,9 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
       searchQuery={query || undefined}
       searchResults={searchResults}
       hideSearchForm={hideSearchForm}
-      catalogFilters={needsProducts ? parseCatalogSearchParams(queryParams) : undefined}
+      catalogFilters={needsCatalogFilters ? parseCatalogSearchParams(queryParams) : undefined}
       catalogFiltersCopy={catalogFiltersCopy}
-      catalogFiltersPath={needsProducts ? canonicalPath : undefined}
+      catalogFiltersPath={needsCatalogFilters ? canonicalPath : undefined}
       catalogQuickAdd={catalogQuickAdd}
       marketPolicyRows={marketPolicyRows}
       marketPolicyCurrentCountry={shopifyCountryFromLocale(locale)}

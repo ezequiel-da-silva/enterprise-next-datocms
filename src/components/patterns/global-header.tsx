@@ -2,10 +2,10 @@ import { Container } from "@/components/atoms/container";
 import { ChromeSessionControls } from "@/components/patterns/chrome-session-controls";
 import {
   LazyHeaderSearch,
+  LazyLocaleSwitcher,
   LazyWishlistHeaderButton,
 } from "@/components/patterns/global-header-lazy";
 import { HeaderNav } from "@/components/patterns/header-nav";
-import { LocaleSwitcher } from "@/components/patterns/locale-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { NavigationData } from "@/infra/datocms/types-navigation";
 import { isNavigationMegaMenu } from "@/lib/datocms/is-navigation-mega-menu";
@@ -81,10 +81,10 @@ export function GlobalHeader({
       }
     : null;
   const localeSwitcher: ReactNode = (
-    <LocaleSwitcher key="header-locale-switcher" locale={locale} hrefs={localeHrefs} />
+    <LazyLocaleSwitcher key="header-locale-switcher" locale={locale} hrefs={localeHrefs} />
   );
   const localeSwitcherDrawer: ReactNode = (
-    <LocaleSwitcher
+    <LazyLocaleSwitcher
       key="header-locale-switcher-drawer"
       locale={locale}
       hrefs={localeHrefs}

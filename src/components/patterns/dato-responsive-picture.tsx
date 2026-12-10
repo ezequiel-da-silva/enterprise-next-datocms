@@ -13,6 +13,11 @@ type DatoResponsivePictureProps = {
   className?: string;
   sizes?: string;
   priority?: boolean;
+  /**
+   * Force eager load without `priority` preload (e.g. marquee clones that can be 0×0 when lazy).
+   * Ignored when `priority` is set.
+   */
+  eager?: boolean;
   quality?: number;
   /** Default `async` quando a imagem é lazy — não atrasa o LCP. */
   decoding?: "async" | "auto" | "sync";
@@ -36,6 +41,7 @@ export function DatoResponsivePicture({
   className,
   sizes = "(max-width: 767px) 100vw, 960px",
   priority,
+  eager = false,
   quality = 75,
   decoding,
 }: DatoResponsivePictureProps) {
@@ -53,6 +59,8 @@ export function DatoResponsivePicture({
   const desktopW = Math.min(desktop?.width ?? 1280, 1280);
   const resolvedDecoding = decoding ?? (priority ? "auto" : "async");
   const blur = blurPlaceholder(mobile);
+  const loading = priority ? undefined : eager ? ("eager" as const) : ("lazy" as const);
+  const aspectStyle = { aspectRatio: `${width} / ${height}` };
 
   if (desktopUrl) {
     const desktopWidths = [
@@ -74,9 +82,10 @@ export function DatoResponsivePicture({
           sizes={sizes}
           quality={quality}
           priority={priority}
-          loading={priority ? undefined : "lazy"}
+          loading={loading}
           fetchPriority={priority ? "high" : undefined}
           decoding={resolvedDecoding}
+          style={aspectStyle}
           className={className}
           {...blur}
         />
@@ -93,9 +102,10 @@ export function DatoResponsivePicture({
       sizes={sizes}
       quality={quality}
       priority={priority}
-      loading={priority ? undefined : "lazy"}
+      loading={loading}
       fetchPriority={priority ? "high" : undefined}
       decoding={resolvedDecoding}
+      style={aspectStyle}
       className={className}
       {...blur}
     />
