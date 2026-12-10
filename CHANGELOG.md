@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.70.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.69.0...next-dato-v0.70.0) (2026-12-10)
+
+
+### Features
+
+* **session:** implement session management for user account, cart, and wishlist; add loading states and enhance layout for improved user experience ([446f03b](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/446f03bfca5c2ad2399f6a99a908eb2ca1a013e4))
+
 ## [0.69.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.68.0...next-dato-v0.69.0) (2026-12-10)
 
 
