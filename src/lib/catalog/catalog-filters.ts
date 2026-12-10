@@ -1,13 +1,18 @@
+import {
+  CATALOG_PROFILE_VALUES,
+  CATALOG_TERRAIN_VALUES,
+  type CatalogProfile,
+  type CatalogTerrain,
+} from "@/config/catalog-taxonomy";
 import type { StorefrontCollectionProduct } from "@/infra/shopify/storefront";
 import { normalizeCatalogSizeKey } from "@/lib/shopify/catalog-size-options";
 
-/** Closed terrain vocabulary shared with `product_page.terrain` / PDP labels. */
-export const CATALOG_TERRAIN_VALUES = ["all_mountain", "freestyle", "freeride", "powder"] as const;
-export type CatalogTerrain = (typeof CATALOG_TERRAIN_VALUES)[number];
-
-/** Closed profile vocabulary shared with `product_page.profile` / PDP labels. */
-export const CATALOG_PROFILE_VALUES = ["camber", "rocker", "hybrid", "flat"] as const;
-export type CatalogProfile = (typeof CATALOG_PROFILE_VALUES)[number];
+export {
+  CATALOG_PROFILE_VALUES,
+  CATALOG_TERRAIN_VALUES,
+  type CatalogProfile,
+  type CatalogTerrain,
+};
 
 export const CATALOG_SORT_VALUES = ["relevance", "price_asc", "price_desc"] as const;
 export type CatalogSort = (typeof CATALOG_SORT_VALUES)[number];

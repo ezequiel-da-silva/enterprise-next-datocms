@@ -1,3 +1,5 @@
+import { brandChromeColors } from "@/config/theme.config";
+import { brandMarkLetter } from "@/lib/seo/brand-mark";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 180, height: 180 };
@@ -13,14 +15,14 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0f172a",
-          color: "#f8fafc",
+          background: brandChromeColors.darkCard,
+          color: brandChromeColors.darkForeground,
           fontSize: 96,
           fontWeight: 700,
           borderRadius: 36,
         }}
       >
-        N
+        {brandMarkLetter()}
       </div>
     ),
     { ...size },

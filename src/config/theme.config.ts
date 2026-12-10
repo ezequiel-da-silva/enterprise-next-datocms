@@ -165,6 +165,30 @@ export function rgbToString(rgb: RgbChannels): string {
   return `${rgb.r} ${rgb.g} ${rgb.b}`;
 }
 
+/** HSL channels → `#RRGGBB` for meta tags, manifest, and document-level inline CSS. */
+export function hslToHex(channels: HslChannels): string {
+  const { r, g, b } = hslToRgbApprox(channels);
+  const byte = (n: number) =>
+    Math.max(0, Math.min(255, Math.round(n)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${byte(r)}${byte(g)}${byte(b)}`.toUpperCase();
+}
+
+/**
+ * Brand chrome hex derived from {@link themeConfig} — use instead of duplicating
+ * `#F8FAFC` / `#0B1120` in manifest, viewport, icons, and `global-error`.
+ */
+export const brandChromeColors = {
+  lightBackground: hslToHex(themeConfig.colors.light.background),
+  darkBackground: hslToHex(themeConfig.colors.dark.background),
+  darkCard: hslToHex(themeConfig.colors.dark.card),
+  darkForeground: hslToHex(themeConfig.colors.dark.foreground),
+  darkMuted: hslToHex(themeConfig.colors.dark.muted),
+  darkPrimary: hslToHex(themeConfig.colors.dark.primary),
+  darkPrimaryForeground: hslToHex(themeConfig.colors.dark.primaryForeground),
+} as const;
+
 /**
  * Emits CSS custom properties em `html` / `html.dark`.
  * Importante: este bloco é injetado no **final do body** (layout) para ficar **depois** do

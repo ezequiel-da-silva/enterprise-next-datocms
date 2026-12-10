@@ -1,9 +1,11 @@
+import { brandChromeColors } from "@/config/theme.config";
+import { brandMarkLetter } from "@/lib/seo/brand-mark";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
-/** Favicon gerado — evita manifesto a apontar para ficheiro inexistente. */
+/** Favicon gerado — letra da marca (env) + cores de `themeConfig`. */
 export default function Icon() {
   return new ImageResponse(
     (
@@ -14,13 +16,13 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0f172a",
-          color: "#f8fafc",
+          background: brandChromeColors.darkCard,
+          color: brandChromeColors.darkForeground,
           fontSize: 20,
           fontWeight: 700,
         }}
       >
-        N
+        {brandMarkLetter()}
       </div>
     ),
     { ...size },

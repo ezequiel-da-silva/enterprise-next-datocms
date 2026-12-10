@@ -1,4 +1,4 @@
-import { buildThemeCssVariables } from "@/config/theme.config";
+import { brandChromeColors, buildThemeCssVariables } from "@/config/theme.config";
 import { DraftChrome, DraftContentLink } from "@/components/patterns/draft-chrome";
 import { SkipLink } from "@/components/patterns/skip-link";
 import {
@@ -145,8 +145,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B1120" },
+    { media: "(prefers-color-scheme: light)", color: brandChromeColors.lightBackground },
+    { media: "(prefers-color-scheme: dark)", color: brandChromeColors.darkBackground },
   ],
 };
 
