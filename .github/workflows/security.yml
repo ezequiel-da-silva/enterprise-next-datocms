@@ -43,7 +43,8 @@ jobs:
           echo $! > /tmp/next-start.pid
         env:
           NODE_ENV: production
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+          # Canonical for boot validation / SEO — not the bind address (SECURITY_BASE_URL).
+          NEXT_PUBLIC_SITE_URL: https://example.com
           SECURITY_BASE_URL: http://127.0.0.1:3000
           DATOCMS_PREVIEW_SECRET: ci-preview-secret-for-smoke-tests
           DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}

@@ -26,5 +26,15 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
+        // Boot validation rejects loopback SITE_URL under NODE_ENV=production.
+        // Probe URL stays on 127.0.0.1; canonical may differ.
+        env: {
+          ...process.env,
+          NEXT_PUBLIC_SITE_URL:
+            process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") &&
+            !/localhost|127\.0\.0\.1|::1/i.test(process.env.NEXT_PUBLIC_SITE_URL)
+              ? process.env.NEXT_PUBLIC_SITE_URL
+              : "https://example.com",
+        },
       },
 });

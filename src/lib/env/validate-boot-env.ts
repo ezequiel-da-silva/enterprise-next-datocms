@@ -21,12 +21,15 @@ function isProductionLike(env: BootEnvSnapshot): boolean {
   return env.NODE_ENV === "production";
 }
 
-function isLoopbackSiteUrl(raw: string): boolean {
+function isPublicHttpsSiteUrl(raw: string): boolean {
   try {
-    const host = new URL(raw).hostname;
-    return host === "localhost" || host === "127.0.0.1" || host === "::1";
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname;
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1") return false;
+    return Boolean(host);
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -42,10 +45,11 @@ export function collectBootEnvIssues(env: BootEnvSnapshot = process.env): BootEn
     });
   }
   const siteUrl = env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!siteUrl || isLoopbackSiteUrl(siteUrl)) {
+  if (!siteUrl || !isPublicHttpsSiteUrl(siteUrl)) {
     issues.push({
       name: "NEXT_PUBLIC_SITE_URL",
-      message: "Required in production as a public https origin (not localhost).",
+      message:
+        "Required in production as a public https origin (not localhost). CI may bind on 127.0.0.1 while setting a public canonical URL.",
     });
   }
   return issues;

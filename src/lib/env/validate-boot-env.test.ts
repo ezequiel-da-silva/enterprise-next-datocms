@@ -20,6 +20,23 @@ describe("collectBootEnvIssues", () => {
     ]);
   });
 
+  it("rejects loopback and non-https site URLs under NODE_ENV=production", () => {
+    expect(
+      collectBootEnvIssues({
+        NODE_ENV: "production",
+        DATOCMS_API_TOKEN: "token",
+        NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000",
+      }).map((i) => i.name),
+    ).toEqual(["NEXT_PUBLIC_SITE_URL"]);
+    expect(
+      collectBootEnvIssues({
+        NODE_ENV: "production",
+        DATOCMS_API_TOKEN: "token",
+        NEXT_PUBLIC_SITE_URL: "http://example.com",
+      }).map((i) => i.name),
+    ).toEqual(["NEXT_PUBLIC_SITE_URL"]);
+  });
+
   it("passes when production env is complete", () => {
     expect(
       collectBootEnvIssues({
@@ -27,6 +44,16 @@ describe("collectBootEnvIssues", () => {
         VERCEL_ENV: "production",
         DATOCMS_API_TOKEN: "token",
         NEXT_PUBLIC_SITE_URL: "https://shop.example.com",
+      }),
+    ).toEqual([]);
+  });
+
+  it("passes CI-style production without VERCEL_ENV when site URL is public https", () => {
+    expect(
+      collectBootEnvIssues({
+        NODE_ENV: "production",
+        DATOCMS_API_TOKEN: "token",
+        NEXT_PUBLIC_SITE_URL: "https://example.com",
       }),
     ).toEqual([]);
   });
