@@ -30,6 +30,8 @@ type CatalogProductCardProps = {
   /** GA4 `select_item` list identity (same as ViewItemListTracker). */
   itemListId?: string;
   itemListName?: string;
+  /** Forwarded to media — first Featured card should load eagerly. */
+  eager?: boolean;
 };
 
 export function CatalogProductCard({
@@ -39,6 +41,7 @@ export function CatalogProductCard({
   quickAdd = null,
   itemListId,
   itemListName,
+  eager = false,
 }: CatalogProductCardProps) {
   const href = productPagePath(locale, product.handle);
   const image = product.featuredImage;
@@ -92,6 +95,7 @@ export function CatalogProductCard({
             hoverImage={hoverImage}
             sizes={sizes}
             soldOut={soldOut}
+            eager={eager}
           />
           {soldOut ? (
             <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md bg-background/95 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground ring-1 ring-border">

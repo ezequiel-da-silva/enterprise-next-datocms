@@ -60,6 +60,8 @@ function LogoCell({ item, grayscale, className, decorative = false }: LogoCellPr
         sizes="200px"
         fallbackAlt={alt}
         decorative={decorative || missingAlt}
+        /* Marquee / overflow can yield 0×0 lazy boxes — logos are tiny, load eagerly. */
+        eager
         decoding="async"
       />
     </figure>

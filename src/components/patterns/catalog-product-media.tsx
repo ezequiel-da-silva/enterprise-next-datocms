@@ -14,6 +14,8 @@ type CatalogProductMediaProps = {
   hoverImage: StorefrontProductImage | null;
   sizes: string;
   soldOut: boolean;
+  /** Near-viewport cards (e.g. first Featured board) — avoid lazy 0×0 / CLS Issues. */
+  eager?: boolean;
 };
 
 function viewBaseLabel(locale: AppLocale): string {
@@ -45,9 +47,11 @@ export function CatalogProductMedia({
   hoverImage,
   sizes,
   soldOut,
+  eager = false,
 }: CatalogProductMediaProps) {
   const [showBase, setShowBase] = useState(false);
   const hasHover = Boolean(hoverImage?.url);
+  const loading = eager ? ("eager" as const) : ("lazy" as const);
 
   function onToggle(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
@@ -86,6 +90,13 @@ export function CatalogProductMedia({
     );
   }
 
+  const width = image.width && image.width > 0 ? image.width : 600;
+  const height = image.height && image.height > 0 ? image.height : 750;
+  const hoverWidth =
+    hoverImage?.width && hoverImage.width > 0 ? hoverImage.width : 600;
+  const hoverHeight =
+    hoverImage?.height && hoverImage.height > 0 ? hoverImage.height : 750;
+
   return (
     <div
       className={cn(
@@ -96,10 +107,11 @@ export function CatalogProductMedia({
       <Image
         src={image.url}
         alt={image.altText?.trim() || title}
-        width={image.width && image.width > 0 ? image.width : 600}
-        height={image.height && image.height > 0 ? image.height : 750}
+        width={width}
+        height={height}
         sizes={sizes}
-        loading="lazy"
+        loading={loading}
+        style={{ aspectRatio: `${width} / ${height}` }}
         className={cn(
           "h-full w-full object-contain p-3",
           hasHover &&
@@ -111,10 +123,11 @@ export function CatalogProductMedia({
         <Image
           src={hoverImage.url}
           alt=""
-          width={hoverImage.width && hoverImage.width > 0 ? hoverImage.width : 600}
-          height={hoverImage.height && hoverImage.height > 0 ? hoverImage.height : 750}
+          width={hoverWidth}
+          height={hoverHeight}
           sizes={sizes}
-          loading="lazy"
+          loading={loading}
+          style={{ aspectRatio: `${hoverWidth} / ${hoverHeight}` }}
           aria-hidden
           className={cn(
             "absolute inset-0 h-full w-full object-contain p-3 opacity-0",

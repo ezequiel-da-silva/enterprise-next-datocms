@@ -26,6 +26,8 @@ type LocaleSwitcherProps = {
   /** `up`: lista sobe (rodapé do drawer móvel — evita scrollbar). */
   menuPlacement?: "up" | "down";
   className?: string;
+  /** Open the menu on mount (used after lazy shell click). */
+  defaultMenuOpen?: boolean;
 };
 
 function describeLocale(code: AppLocale, hrefs: Record<AppLocale, string>): LocaleOption {
@@ -76,6 +78,7 @@ function LocaleSwitcherView({
   variant = "compact",
   menuPlacement = "down",
   className,
+  defaultMenuOpen = false,
 }: LocaleSwitcherViewProps) {
   const current = describeLocale(locale, hrefs);
   /* Só alternativas: o idioma ativo já está no botão, repeti-lo na lista era uma opção morta. */
@@ -96,6 +99,7 @@ function LocaleSwitcherView({
         variant={variant}
         menuPlacement={menuPlacement}
         triggerAriaLabel={localeSwitcherTriggerLabel(locale, current.shortCode)}
+        defaultOpen={defaultMenuOpen}
       />
     </nav>
   );
@@ -107,6 +111,7 @@ function LiveLocaleSwitcher({
   variant = "compact",
   menuPlacement = "down",
   className,
+  defaultMenuOpen = false,
 }: LocaleSwitcherProps) {
   const pathname = usePathname() ?? `/${locale}`;
   const searchParams = useSearchParams();
@@ -152,6 +157,7 @@ function LiveLocaleSwitcher({
       variant={variant}
       menuPlacement={menuPlacement}
       className={className}
+      defaultMenuOpen={defaultMenuOpen}
     />
   );
 }
@@ -159,7 +165,7 @@ function LiveLocaleSwitcher({
 /** SSR com hrefs do layout; após soft nav o cliente re-resolve via `/api/locale-switcher-hrefs`. */
 export function LocaleSwitcher(props: LocaleSwitcherProps) {
   return (
-    <Suspense fallback={<LocaleSwitcherView {...props} />}>
+    <Suspense fallback={<LocaleSwitcherView {...props} defaultMenuOpen={false} />}>
       <LiveLocaleSwitcher {...props} />
     </Suspense>
   );

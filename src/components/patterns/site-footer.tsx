@@ -126,6 +126,11 @@ export function SiteFooter({
                   width={footerLogo.width ?? 140}
                   height={footerLogo.height ?? 40}
                   sizes="140px"
+                  loading="eager"
+                  decoding="async"
+                  style={{
+                    aspectRatio: `${footerLogo.width ?? 140} / ${footerLogo.height ?? 40}`,
+                  }}
                   className="h-10 w-auto max-w-[12rem] object-contain object-left"
                 />
               ) : null}
