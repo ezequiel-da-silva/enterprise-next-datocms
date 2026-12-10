@@ -115,11 +115,13 @@ async function checkSecurityHeaders() {
       "CSP modo produção",
       "resposta com unsafe-eval — parece next dev ou NODE_ENV≠production no processo do servidor",
     );
-  } else if (/nonce-/.test(csp) && !/sha256-/.test(csp)) {
+  } else if (/nonce-/.test(csp)) {
     /* Redirect `/` may still be nonce on draft; public home follow should be static CSP. */
-    pass("CSP modo produção", "sem unsafe-eval; CSP com nonce (sessão/draft) ou restrito");
+    pass("CSP modo produção", "sem unsafe-eval; CSP com nonce (sessão/draft)");
+  } else if (/script-src[^;]*'unsafe-inline'/.test(csp) && !/sha256-/.test(csp)) {
+    pass("CSP modo produção", "sem unsafe-eval; static public (Flight unsafe-inline, sem hash)");
   } else {
-    pass("CSP modo produção", "sem unsafe-eval; style-src restrito / hash de boot");
+    pass("CSP modo produção", "sem unsafe-eval; style-src restrito");
   }
 
   const hsts = headerGet(h, "Strict-Transport-Security");

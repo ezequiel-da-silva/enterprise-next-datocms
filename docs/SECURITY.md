@@ -25,7 +25,7 @@ O proxy em [`src/proxy.ts`](../src/proxy.ts) aplica CSP estrita e HSTS só quand
 
 ### CSP, Next e entrega de CSS
 
-- **Rotas públicas (ISR):** CSP **estática** só na **resposta** (sem nonce no pedido). O boot do tema usa `'sha256-…'`; as variáveis de tema vão em [`/theme-vars.css`](../src/app/theme-vars.css/route.ts) (`style-src 'self'`). Assim o Next não chama `getScriptNonceFromHeaders` e o HTML pode ser cacheado.
+- **Rotas públicas (ISR):** CSP **estática** só na **resposta** (sem nonce no pedido). `script-src 'self' 'unsafe-inline'` — o Flight do Next precisa de inline sem nonce; **não** misturar `sha256-…` (desliga `'unsafe-inline'` no CSP2+). Boot do tema em [`/theme-boot.js`](../src/app/theme-boot.js/route.ts); tokens em [`/theme-vars.css`](../src/app/theme-vars.css/route.ts) (`style-src 'self'`).
 - **Sessão / draft / `/api`:** CSP com **nonce** no pedido e na resposta (`strict-dynamic` em prod), como antes — páginas dinâmicas de propósito.
 - **Não** enviar `X-Frame-Options`: conflita com `frame-ancestors` (preview embutido do DatoCMS). O smoke [`security:headers`](../scripts/check-security-headers.mjs) exige XFO ausente e `frame-ancestors` presente.
 - **Não** activar `experimental.inlineCss` sob CSP restrita: o Next ainda não carimba nonce de forma fiável nos `<style>` inlined. Ver comentário em [`next.config.ts`](../next.config.ts).
@@ -106,7 +106,7 @@ Com HTTPS e domínio público:
 ## Checklist manual
 
 - [ ] Lighthouse **Best Practices** e **Security** em `npm run build && npm run start:prod` (não em `next dev`)
-- [ ] Console sem violações de CSP em páginas principais (FA com CSS estático; sem `<style>` injectado sem nonce; `experimental.inlineCss` **desligado**)
+- [ ] Console sem violações de CSP em páginas principais (Flight hidrata; `/theme-boot.js` + `/theme-vars.css`; `experimental.inlineCss` **desligado**)
 - [ ] Produção: CSS via `<link>` `/_next` + `style-src-elem` com nonce; `style-src-attr` permite atributos (next/image)
 - [ ] Smoke: `npm run test:e2e` — honeypot `company_website` com `opacity: 0` (prova que o Tailwind chegou ao browser)
 - [ ] `/api/draft` sem secret → 401 ou 500 (nunca preview aberto)

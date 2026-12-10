@@ -1,19 +1,5 @@
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { buildThemeBootScript } from "@/lib/theme-boot-script";
-import {
-  buildNonceCsp,
-  buildStaticPublicCsp,
-  needsNonceCsp,
-  themeBootScriptSha256Base64,
-} from "./csp";
-
-describe("themeBootScriptSha256Base64", () => {
-  it("matches Node sha256 of buildThemeBootScript", () => {
-    const expected = createHash("sha256").update(buildThemeBootScript(), "utf8").digest("base64");
-    expect(themeBootScriptSha256Base64()).toBe(expected);
-  });
-});
+import { buildNonceCsp, buildStaticPublicCsp, needsNonceCsp } from "./csp";
 
 describe("needsNonceCsp", () => {
   it("is true for draft bypass", () => {
@@ -37,10 +23,11 @@ describe("needsNonceCsp", () => {
 });
 
 describe("buildStaticPublicCsp", () => {
-  it("has no nonce and includes theme boot hash + frame-ancestors", () => {
+  it("allows Flight hydration without script hashes or nonces", () => {
     const csp = buildStaticPublicCsp(false);
     expect(csp).not.toMatch(/nonce-/);
-    expect(csp).toContain(`sha256-${themeBootScriptSha256Base64()}`);
+    expect(csp).not.toMatch(/sha256-/);
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).toContain("frame-ancestors");
     expect(csp).toContain("style-src 'self'");
   });

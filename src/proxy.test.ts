@@ -81,10 +81,11 @@ describe("proxy", () => {
     expect(res.headers.get("cross-origin-embedder-policy")).toBeNull();
   });
 
-  it("uses a static CSP (sha256 theme boot, no nonce) on public routes", async () => {
+  it("uses a static CSP (unsafe-inline Flight, no nonce/hash) on public routes", async () => {
     const a = (await proxy(makeRequest(`/${DEFAULT_APP_LOCALE}`))).headers.get("content-security-policy") ?? "";
     const b = (await proxy(makeRequest(`/${DEFAULT_APP_LOCALE}`))).headers.get("content-security-policy") ?? "";
-    expect(a).toMatch(/'sha256-[^']+'/);
+    expect(a).toContain("script-src 'self' 'unsafe-inline'");
+    expect(a).not.toMatch(/'sha256-[^']+'/);
     expect(a).not.toMatch(/'nonce-[^']+'/);
     expect(a).toBe(b);
     expect(

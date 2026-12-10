@@ -198,7 +198,10 @@ export function CatalogFilters({
   );
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
+    <div
+      data-ui-section="CatalogFilters"
+      className="flex flex-col gap-6 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10"
+    >
       <aside
         className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
         aria-label={copy.filtersLabel}

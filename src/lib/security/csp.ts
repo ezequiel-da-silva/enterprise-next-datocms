@@ -1,9 +1,7 @@
-import { createHash } from "node:crypto";
 import { isAppLocale } from "@/constants/i18n";
 import { GA_CSP_HOSTS, readGaMeasurementId } from "@/lib/analytics/ga-config";
 import { SPEED_INSIGHTS_CSP_HOST, isSpeedInsightsEnabled } from "@/lib/analytics/speed-insights-config";
 import { shopifyPrivacyCspHosts } from "@/lib/shopify/customer-privacy-config";
-import { buildThemeBootScript } from "@/lib/theme-boot-script";
 
 const DATO_ADMIN_FRAME =
   process.env.DATOCMS_ADMIN_FRAME_ANCESTOR ?? "https://boilerplate-dato.admin.datocms.com";
@@ -30,15 +28,6 @@ function optionalCspHosts(): { script: string; connect: string; img: string } {
     connect: join(ga, ...shopify, speedInsights),
     img: join(ga),
   };
-}
-
-/** SHA-256 (base64) of the theme boot IIFE — keep in sync via unit test. */
-export function themeBootScriptSha256Base64(): string {
-  return createHash("sha256").update(buildThemeBootScript(), "utf8").digest("base64");
-}
-
-function themeBootScriptCspHash(): string {
-  return `'sha256-${themeBootScriptSha256Base64()}'`;
 }
 
 type StyleMode = { kind: "dev" } | { kind: "nonce"; nonce: string } | { kind: "static" };
@@ -82,13 +71,17 @@ function assembleCsp(scriptSrc: string, styles: string[], optional: ReturnType<t
 
 /**
  * CSP for cacheable public documents — no per-request nonce (enables Full Route Cache / ISR).
- * Theme boot allowed via sha256; theme vars CSS via `/theme-vars.css` (`style-src 'self'`).
+ *
+ * Theme boot is `/theme-boot.js` (`'self'`). Next Flight hydration uses inline `<script>`
+ * pushes onto `self.__next_f`, which need `'unsafe-inline'` when there is no request nonce.
+ * Do **not** add a `sha256-…` here: any hash/nonce disables `'unsafe-inline'` in CSP2+.
+ * Theme vars CSS: `/theme-vars.css` (`style-src 'self'`).
  */
 export function buildStaticPublicCsp(isDev: boolean): string {
   const optional = optionalCspHosts();
   const scriptExtra = isDev ? " 'unsafe-eval'" : "";
   return assembleCsp(
-    `script-src 'self' ${themeBootScriptCspHash()}${scriptExtra}${optional.script}`,
+    `script-src 'self' 'unsafe-inline'${scriptExtra}${optional.script}`,
     styleDirectives(isDev ? { kind: "dev" } : { kind: "static" }),
     optional,
   );
