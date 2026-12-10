@@ -125,10 +125,11 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       cmsPageCanonicalPath(s, l),
     ),
   });
-  const query = readSearchQuery((await searchParams).q);
-  if (!query) return meta;
+  /* Avoid awaiting searchParams unless this CMS page is the configured search page. */
   const configuredSearchPage = await getSearchPage(locale, isEnabled);
   if (configuredSearchPage?.id !== page.id) return meta;
+  const query = readSearchQuery((await searchParams).q);
+  if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
 }
 
@@ -199,7 +200,17 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
   const productsCatalog = needsProducts
     ? loadProductsListingCatalog(page.contentPage, locale, isEnabled)
     : undefined;
-  const queryParams = await searchParams;
+  const needsSearch = contentNeedsSearchResults(page.contentPage);
+  /*
+   * Only await searchParams when the page needs querystring (search / Shopify PLP filters).
+   * Blog and other CMS pages without those blocks stay ISR. Shop/loja with a products
+   * listing remains dynamic (`ƒ`) for the whole route — Next cannot ISR the bare URL
+   * separately once searchParams is read for filters.
+   */
+  const queryParams =
+    needsSearch || needsProducts || configuredSearchPage?.id === page.id
+      ? await searchParams
+      : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(locale),
     getVideoUiCopy(locale),
@@ -208,7 +219,6 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
   ]);
 
   const configuredContactPage = await getContactPage(locale, isEnabled);
-  const needsSearch = contentNeedsSearchResults(page.contentPage);
   const query = needsSearch ? readSearchQuery(queryParams.q) : "";
   const searchResults = query ? searchSite(query, locale) : undefined;
   const hideSearchForm = needsSearch

@@ -50,87 +50,147 @@ export const SEARCH_SITE = /* GraphQL */ `
 export const SITEMAP_SOURCES = /* GraphQL */ `
   query SitemapSources {
     pagesEn: allPages(locale: en, first: 200, orderBy: _updatedAt_DESC) {
+      id
       slug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allSlugLocales {
+        locale
+        value
       }
     }
     pagesPtBR: allPages(locale: pt_BR, first: 200, orderBy: _updatedAt_DESC) {
+      id
       slug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allSlugLocales {
+        locale
+        value
       }
     }
     pagesEs: allPages(locale: es, first: 200, orderBy: _updatedAt_DESC) {
+      id
       slug
       _updatedAt
       seoSettingsSocial {
         noIndex
       }
+      _allSlugLocales {
+        locale
+        value
+      }
     }
     postsEn: allPosts(locale: en, first: 200, orderBy: _updatedAt_DESC) {
+      id
       postSlug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allPostSlugLocales {
+        locale
+        value
       }
     }
     postsPtBR: allPosts(locale: pt_BR, first: 200, orderBy: _updatedAt_DESC) {
+      id
       postSlug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allPostSlugLocales {
+        locale
+        value
       }
     }
     postsEs: allPosts(locale: es, first: 200, orderBy: _updatedAt_DESC) {
+      id
       postSlug
       _updatedAt
       seoSettingsSocial {
         noIndex
       }
+      _allPostSlugLocales {
+        locale
+        value
+      }
     }
     authorsEn: allAuthors(locale: en, first: 100, orderBy: _updatedAt_DESC) {
+      id
       authorSlug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allAuthorSlugLocales {
+        locale
+        value
       }
     }
     authorsPtBR: allAuthors(locale: pt_BR, first: 100, orderBy: _updatedAt_DESC) {
+      id
       authorSlug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allAuthorSlugLocales {
+        locale
+        value
       }
     }
     authorsEs: allAuthors(locale: es, first: 100, orderBy: _updatedAt_DESC) {
+      id
       authorSlug
       _updatedAt
       seoSettingsSocial {
         noIndex
       }
+      _allAuthorSlugLocales {
+        locale
+        value
+      }
     }
     categoriesEn: allCategories(locale: en, first: 200, orderBy: _updatedAt_DESC) {
+      id
       categorySlug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allCategorySlugLocales {
+        locale
+        value
       }
     }
     categoriesPtBR: allCategories(locale: pt_BR, first: 200, orderBy: _updatedAt_DESC) {
+      id
       categorySlug
       _updatedAt
       seoSettingsSocial {
         noIndex
       }
+      _allCategorySlugLocales {
+        locale
+        value
+      }
     }
     categoriesEs: allCategories(locale: es, first: 200, orderBy: _updatedAt_DESC) {
+      id
       categorySlug
       _updatedAt
       seoSettingsSocial {
         noIndex
+      }
+      _allCategorySlugLocales {
+        locale
+        value
       }
     }
   }
