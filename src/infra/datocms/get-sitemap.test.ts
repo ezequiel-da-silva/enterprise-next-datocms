@@ -7,6 +7,23 @@ vi.mock("@/infra/datocms/client", () => ({
 
 const HOMES = ["https://example.com/en", "https://example.com/pt", "https://example.com/es"];
 
+function emptyBuckets() {
+  return {
+    pagesEn: [],
+    pagesPtBR: [],
+    pagesEs: [],
+    postsEn: [],
+    postsPtBR: [],
+    postsEs: [],
+    authorsEn: [],
+    authorsPtBR: [],
+    authorsEs: [],
+    categoriesEn: [],
+    categoriesPtBR: [],
+    categoriesEs: [],
+  };
+}
+
 beforeEach(() => {
   datocmsFetch.mockReset();
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com");
@@ -40,18 +57,20 @@ describe("getSitemapEntries", () => {
   it("keeps a page when _updatedAt is not a date", async () => {
     datocmsFetch.mockResolvedValueOnce({
       data: {
-        pagesEn: [{ slug: "about", _updatedAt: "not-a-date", seoSettingsSocial: { noIndex: false } }],
-        pagesPtBR: [],
-        pagesEs: [],
-        postsEn: [],
-        postsPtBR: [],
-        postsEs: [],
-        authorsEn: [],
-        authorsPtBR: [],
-        authorsEs: [],
-        categoriesEn: [],
-        categoriesPtBR: [],
-        categoriesEs: [],
+        ...emptyBuckets(),
+        pagesEn: [
+          {
+            id: "p-about",
+            slug: "about",
+            _updatedAt: "not-a-date",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [
+              { locale: "en", value: "about" },
+              { locale: "pt_BR", value: "about" },
+              { locale: "es", value: "about" },
+            ],
+          },
+        ],
       },
     });
     datocmsFetch.mockResolvedValue({ errors: [{ message: "skip" }] });
@@ -64,26 +83,53 @@ describe("getSitemapEntries", () => {
     expect(about?.alternates?.languages?.["pt-BR"]).toBe("https://example.com/pt/about");
   });
 
-  it("omits search aliases and demo page-two from the sitemap", async () => {
+  it("omits search aliases and demo pages in every locale", async () => {
     datocmsFetch.mockResolvedValueOnce({
       data: {
+        ...emptyBuckets(),
         pagesEn: [
-          { slug: "about", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
-          { slug: "search", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
-          { slug: "busca", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
-          { slug: "page-two", _updatedAt: "2024-01-01T00:00:00.000Z", seoSettingsSocial: { noIndex: false } },
+          {
+            id: "p-about",
+            slug: "about",
+            _updatedAt: "2024-01-01T00:00:00.000Z",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [
+              { locale: "en", value: "about" },
+              { locale: "pt_BR", value: "about" },
+            ],
+          },
+          {
+            id: "p-search",
+            slug: "search",
+            _updatedAt: "2024-01-01T00:00:00.000Z",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [
+              { locale: "en", value: "search" },
+              { locale: "pt_BR", value: "pesquisar" },
+              { locale: "es", value: "buscar" },
+            ],
+          },
+          {
+            id: "p-demo",
+            slug: "page-two",
+            _updatedAt: "2024-01-01T00:00:00.000Z",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [
+              { locale: "en", value: "page-two" },
+              { locale: "pt_BR", value: "pagina-dois" },
+              { locale: "es", value: "pagina-dos" },
+            ],
+          },
         ],
-        pagesPtBR: [],
-        pagesEs: [],
-        postsEn: [],
-        postsPtBR: [],
-        postsEs: [],
-        authorsEn: [],
-        authorsPtBR: [],
-        authorsEs: [],
-        categoriesEn: [],
-        categoriesPtBR: [],
-        categoriesEs: [],
+        pagesPtBR: [
+          {
+            id: "p-busca",
+            slug: "busca",
+            _updatedAt: "2024-01-01T00:00:00.000Z",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [{ locale: "pt_BR", value: "busca" }],
+          },
+        ],
       },
     });
     datocmsFetch.mockResolvedValue({ errors: [{ message: "skip" }] });
@@ -92,8 +138,75 @@ describe("getSitemapEntries", () => {
     const urls = entries.map((entry) => entry.url);
 
     expect(urls).toContain("https://example.com/en/about");
-    expect(urls.some((url) => url.includes("/search"))).toBe(false);
-    expect(urls.some((url) => url.includes("/busca"))).toBe(false);
-    expect(urls.some((url) => url.includes("/page-two"))).toBe(false);
+    expect(urls.some((url) => /\/(search|busca|busqueda|buscar|pesquisar)(\/|$)/.test(url))).toBe(
+      false,
+    );
+    expect(urls.some((url) => /page-two|pagina-dois|pagina-dos/.test(url))).toBe(false);
+  });
+
+  it("uses localized CMS slugs in hreflang alternates (shop ↔ loja ↔ tienda)", async () => {
+    datocmsFetch.mockResolvedValueOnce({
+      data: {
+        ...emptyBuckets(),
+        pagesEn: [
+          {
+            id: "p-shop",
+            slug: "shop",
+            _updatedAt: "2024-06-01T00:00:00.000Z",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [
+              { locale: "en", value: "shop" },
+              { locale: "pt_BR", value: "loja" },
+              { locale: "es", value: "tienda" },
+            ],
+          },
+        ],
+        pagesPtBR: [
+          {
+            id: "p-shop",
+            slug: "loja",
+            _updatedAt: "2024-06-02T00:00:00.000Z",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [
+              { locale: "en", value: "shop" },
+              { locale: "pt_BR", value: "loja" },
+              { locale: "es", value: "tienda" },
+            ],
+          },
+        ],
+        pagesEs: [
+          {
+            id: "p-shop",
+            slug: "tienda",
+            _updatedAt: "2024-06-01T00:00:00.000Z",
+            seoSettingsSocial: { noIndex: false },
+            _allSlugLocales: [
+              { locale: "en", value: "shop" },
+              { locale: "pt_BR", value: "loja" },
+              { locale: "es", value: "tienda" },
+            ],
+          },
+        ],
+      },
+    });
+    datocmsFetch.mockResolvedValue({ errors: [{ message: "skip" }] });
+
+    const entries = await loadEntries();
+    const shopEn = entries.find((e) => e.url === "https://example.com/en/shop");
+    const langs = shopEn?.alternates?.languages ?? {};
+
+    expect(shopEn).toBeTruthy();
+    expect(langs.en).toBe("https://example.com/en/shop");
+    expect(langs["pt-BR"]).toBe("https://example.com/pt/loja");
+    expect(langs.es).toBe("https://example.com/es/tienda");
+    expect(entries.some((e) => e.url === "https://example.com/pt/shop")).toBe(false);
+    expect(entries.some((e) => e.url === "https://example.com/en/loja")).toBe(false);
+    expect(entries.map((e) => e.url)).toEqual(
+      expect.arrayContaining([
+        "https://example.com/en/shop",
+        "https://example.com/pt/loja",
+        "https://example.com/es/tienda",
+      ]),
+    );
   });
 });

@@ -8,8 +8,14 @@ export { readSearchQuery, searchResultsPath } from "@/lib/datocms/search-query";
 
 export type SearchPageReference = NonNullable<GlobalSettingPageRef>;
 
-/** Slugs históricos / localizados da página de busca. */
-export const SEARCH_PAGE_ALIAS_SLUGS = new Set(["busca", "search", "busqueda"]);
+/** Slugs históricos / localizados da página de busca (todos os locales). */
+export const SEARCH_PAGE_ALIAS_SLUGS = new Set([
+  "busca",
+  "search",
+  "busqueda",
+  "buscar",
+  "pesquisar",
+]);
 
 export async function getSearchPage(
   locale: AppLocale,

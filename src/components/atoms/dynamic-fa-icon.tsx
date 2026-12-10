@@ -27,28 +27,6 @@ export type DynamicFaIconProps = {
 
 type FaFamily = "fas" | "far" | "fab";
 
-/**
- * Mapeamento pedido: prefixo JSON → pacote carregado sob demanda (code-split por família).
- * - fas → @fortawesome/free-solid-svg-icons
- * - far → @fortawesome/free-regular-svg-icons
- * - fab → @fortawesome/free-brands-svg-icons
- */
-const FAMILY_LOADERS: Record<FaFamily, () => Promise<Record<string, unknown>>> = {
-  fas: () => import("@fortawesome/free-solid-svg-icons"),
-  far: () => import("@fortawesome/free-regular-svg-icons"),
-  fab: () => import("@fortawesome/free-brands-svg-icons"),
-};
-
-const packCache = new Map<FaFamily, Promise<Record<string, unknown>>>();
-
-function loadIconPack(family: FaFamily): Promise<Record<string, unknown>> {
-  const cached = packCache.get(family);
-  if (cached) return cached;
-  const p = FAMILY_LOADERS[family]();
-  packCache.set(family, p);
-  return p;
-}
-
 function normalizeFamily(prefix: string | undefined): FaFamily | null {
   const p = (prefix ?? "").trim().toLowerCase();
   if (p === "fas" || p === "solid" || p === "fa-solid") return "fas";
@@ -77,11 +55,36 @@ function isIconDefinition(value: unknown): value is IconDefinition {
   return typeof v.prefix === "string" && typeof v.iconName === "string" && Array.isArray(v.icon);
 }
 
+/** Guard against path injection in dynamic `import()` (export keys are always `faPascalCase`). */
+function isSafeFaExportKey(exportKey: string): boolean {
+  return /^fa[A-Z][A-Za-z0-9]*$/.test(exportKey);
+}
+
+/**
+ * Load a single icon module — never the whole FA family pack (~120 KiB+).
+ * Deep imports (`…/faTruck`) keep unused icons out of the Home client graph.
+ */
 async function resolveIconDefinition(family: FaFamily, exportKey: string): Promise<IconDefinition | null> {
-  if (!exportKey) return null;
+  if (!isSafeFaExportKey(exportKey)) return null;
   try {
-    const mod = await loadIconPack(family);
-    const candidate = mod[exportKey];
+    let mod: Record<string, unknown>;
+    if (family === "fas") {
+      mod = await import(
+        /* webpackChunkName: "fa-solid-[request]" */
+        `@fortawesome/free-solid-svg-icons/${exportKey}`
+      );
+    } else if (family === "far") {
+      mod = await import(
+        /* webpackChunkName: "fa-regular-[request]" */
+        `@fortawesome/free-regular-svg-icons/${exportKey}`
+      );
+    } else {
+      mod = await import(
+        /* webpackChunkName: "fa-brands-[request]" */
+        `@fortawesome/free-brands-svg-icons/${exportKey}`
+      );
+    }
+    const candidate = mod[exportKey] ?? mod.default;
     return isIconDefinition(candidate) ? candidate : null;
   } catch {
     return null;
@@ -159,7 +162,7 @@ function FallbackIcon({
 
 /**
  * Ícone Font Awesome a partir do JSON do Dato (`prefix` + `iconName`).
- * Cada família (`fas` / `far` / `fab`) é carregada com `import()` na primeira utilização — o bundle inicial não inclui os três pacotes completos.
+ * Cada ícone é um `import()` profundo (não a família inteira) — evita o chunk ~120 KiB do pack solid na Home.
  */
 export function DynamicFaIcon({
   icon,

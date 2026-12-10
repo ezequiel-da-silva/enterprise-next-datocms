@@ -25,8 +25,8 @@ O proxy em [`src/proxy.ts`](../src/proxy.ts) aplica CSP estrita e HSTS só quand
 
 ### CSP, Next e entrega de CSS
 
-- **Rotas públicas (ISR):** CSP **estática** só na **resposta** (sem nonce no pedido). `script-src 'self' 'unsafe-inline'` — o Flight do Next precisa de inline sem nonce; **não** misturar `sha256-…` (desliga `'unsafe-inline'` no CSP2+). Boot do tema em [`/theme-boot.js`](../src/app/theme-boot.js/route.ts); tokens em [`/theme-vars.css`](../src/app/theme-vars.css/route.ts) (`style-src 'self'`).
-- **Sessão / draft / `/api`:** CSP com **nonce** no pedido e na resposta (`strict-dynamic` em prod), como antes — páginas dinâmicas de propósito.
+- **Rotas públicas (ISR):** CSP **estática** só na **resposta** (sem nonce no pedido). `script-src 'self' 'unsafe-inline'` — o Flight do Next precisa de inline sem nonce; **não** misturar `sha256-…` (desliga `'unsafe-inline'` no CSP2+). Boot do tema via [`ThemeBootScript`](../src/components/atoms/theme-boot-script.tsx) em `[slug]/(site)/layout` → [`/theme-boot.js`](../src/app/theme-boot.js/route.ts); tokens em [`/theme-vars.css`](../src/app/theme-vars.css/route.ts) (`style-src 'self'`).
+- **Sessão / draft / `/api`:** CSP com **nonce** no pedido e na resposta (`strict-dynamic` em prod). Em `[slug]/(session)/layout`, o mesmo `ThemeBootScript` recebe `getNonce()` — sem nonce o browser bloqueia `/theme-boot.js` sob `strict-dynamic`.
 - **Não** enviar `X-Frame-Options`: conflita com `frame-ancestors` (preview embutido do DatoCMS). O smoke [`security:headers`](../scripts/check-security-headers.mjs) exige XFO ausente e `frame-ancestors` presente.
 - **Não** activar `experimental.inlineCss` sob CSP restrita: o Next ainda não carimba nonce de forma fiável nos `<style>` inlined. Ver comentário em [`next.config.ts`](../next.config.ts).
 - Skills oficiais Dato que mostram CSP em `next.config.js` **não** se aplicam a este repo — a CSP vive só no proxy.

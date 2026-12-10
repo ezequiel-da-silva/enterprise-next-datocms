@@ -60,9 +60,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://cdn.shopify.com" />
       </head>
       <body className="relative flex min-h-dvh flex-col bg-background text-foreground">
-        {/* External boot — keeps public CSP free of script hashes that would block Flight `'unsafe-inline'`. */}
-        {/* eslint-disable-next-line @next/next/no-sync-scripts -- FOUC-critical theme cookie before paint */}
-        <script src="/theme-boot.js" />
+        {/* Theme boot lives in `[slug]/(site)` / `(session)` layouts — session needs a CSP nonce. */}
         {children}
       </body>
     </html>
