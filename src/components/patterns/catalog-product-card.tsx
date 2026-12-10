@@ -131,11 +131,7 @@ export function CatalogProductCard({
             ★ {product.ratingSummary.average.toLocaleString(locale)} (
             {product.ratingSummary.count})
           </p>
-        ) : (
-          <p className="invisible text-xs" aria-hidden>
-            ★ 0
-          </p>
-        )}
+        ) : null}
         <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-base font-semibold text-foreground">
           <span>{formatStorefrontMoney(locale, price.amount, price.currencyCode)}</span>
           {deal ? (

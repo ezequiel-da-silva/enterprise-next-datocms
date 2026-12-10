@@ -6,7 +6,9 @@ import { isSecretEqual } from "@/lib/security/compare-secret";
 import {
   accountPath,
   CUSTOMER_COOKIE,
+  CUSTOMER_PRESENT_COOKIE,
   customerCookieOptions,
+  customerPresentCookieOptions,
   isCustomerAccountEnabled,
   OAUTH_COOKIE,
   readOAuthHandshake,
@@ -51,6 +53,7 @@ export async function GET(request: NextRequest) {
   await linkCookieCart(request, session.accessToken, locale);
   const response = redirectTo(request, accountPath(locale));
   response.cookies.set(CUSTOMER_COOKIE, sealed, customerCookieOptions());
+  response.cookies.set(CUSTOMER_PRESENT_COOKIE, "1", customerPresentCookieOptions());
   response.cookies.delete(OAUTH_COOKIE);
   return response;
 }

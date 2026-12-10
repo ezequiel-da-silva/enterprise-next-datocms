@@ -11,12 +11,13 @@ import { THEME_COOKIE_NAME, isThemeMode, type ThemeMode } from "@/constants/them
 import { getRedirects, pickRedirectRecords } from "@/infra/datocms/get-redirects";
 import { shouldLookupCmsRedirects } from "@/lib/datocms/cms-redirect-lookup";
 import { matchRedirect } from "@/lib/datocms/match-redirect";
-import { GA_CSP_HOSTS, readGaMeasurementId } from "@/lib/analytics/ga-config";
-import { SPEED_INSIGHTS_CSP_HOST, isSpeedInsightsEnabled } from "@/lib/analytics/speed-insights-config";
-import { shopifyPrivacyCspHosts } from "@/lib/shopify/customer-privacy-config";
-
-const DATO_ADMIN_FRAME =
-  process.env.DATOCMS_ADMIN_FRAME_ANCESTOR ?? "https://boilerplate-dato.admin.datocms.com";
+import {
+  DRAFT_BYPASS_COOKIE,
+  buildNonceCsp,
+  buildStaticPublicCsp,
+  needsNonceCsp,
+} from "@/lib/security/csp";
+import { localeFromAcceptLanguage } from "@/lib/i18n/accept-language";
 
 function createNonce(): string {
   const bytes = new Uint8Array(16);
@@ -28,67 +29,6 @@ function createNonce(): string {
   return btoa(binary);
 }
 
-/**
- * Hosts only present when the matching env is set (consent-gated GA4, Shopify Customer Privacy,
- * Vercel Speed Insights). In prod `strict-dynamic` ignores script hosts; they are listed for dev,
- * where it is off. Speed Insights reports to same-origin `/_vercel/speed-insights/*`, so
- * `va.vercel-scripts.com` only matters for its dev debug build and `dsn` mode.
- */
-function optionalCspHosts(): { script: string; connect: string; img: string } {
-  const ga = readGaMeasurementId() ? GA_CSP_HOSTS.join(" ") : "";
-  const shopify = shopifyPrivacyCspHosts();
-  const speedInsights = isSpeedInsightsEnabled() ? SPEED_INSIGHTS_CSP_HOST : "";
-  const join = (...parts: string[]) => parts.filter(Boolean).map((p) => ` ${p}`).join("");
-  return {
-    script: join(
-      ga && "https://www.googletagmanager.com",
-      shopify.length ? "https://cdn.shopify.com" : "",
-      speedInsights,
-    ),
-    connect: join(ga, ...shopify, speedInsights),
-    img: join(ga),
-  };
-}
-
-function buildCspHeader(nonce: string, isDev: boolean): string {
-  const scriptExtra = isDev ? " 'unsafe-eval'" : " 'strict-dynamic'";
-  const optional = optionalCspHosts();
-  /*
-   * Dev: unsafe-inline para HMR.
-   * Prod: nonce em <style> (style-src / style-src-elem).
-   * style-src-attr: 'unsafe-inline' — next/image injeta style="color:transparent";
-   * elementos <style> continuam nonce-only (bloqueia inject FA/runtime sem nonce).
-   */
-  const styleDirectives = isDev
-    ? ["style-src 'self' 'unsafe-inline'", "style-src-elem 'self' 'unsafe-inline'", "style-src-attr 'unsafe-inline'"]
-    : [
-        `style-src 'self' 'nonce-${nonce}'`,
-        `style-src-elem 'self' 'nonce-${nonce}'`,
-        "style-src-attr 'unsafe-inline'",
-      ];
-
-  const directives = [
-    "default-src 'self'",
-    "object-src 'none'",
-    `script-src 'self' 'nonce-${nonce}'${scriptExtra}${optional.script}`,
-    /* Fontes via next/font: ficheiros em /_next/static — cobertos por font-src 'self'. Sem fonts.googleapis.com / gstatic. */
-    ...styleDirectives,
-    /* image.mux.com: posters de vídeo (thumbnailUrl). */
-    `img-src 'self' data: blob: https://www.datocms-assets.com https://image.mux.com https://cdn.shopify.com${optional.img}`,
-    "font-src 'self' data:",
-    /* *.mux.com: o Mux entrega por vários CDNs (stream.mux.com → *.fastly.mux.com) e os hosts mudam sem aviso. */
-    `media-src 'self' https://www.datocms-assets.com https://*.mux.com https://cdn.shopify.com`,
-    "manifest-src 'self'",
-    `connect-src 'self' https://graphql.datocms.com ${DATO_ADMIN_FRAME}${optional.connect}`,
-    `frame-ancestors 'self' https://plugins-cdn.datocms.com ${DATO_ADMIN_FRAME}`,
-    "base-uri 'self'",
-    "form-action 'self'",
-    "upgrade-insecure-requests",
-  ];
-
-  return directives.join("; ");
-}
-
 function readThemeCookie(request: NextRequest): ThemeMode | null {
   const raw = request.cookies.get(THEME_COOKIE_NAME)?.value;
   return isThemeMode(raw) ? raw : null;
@@ -98,10 +38,11 @@ function readThemeCookie(request: NextRequest): ThemeMode | null {
  * Aplica os headers de segurança a qualquer resposta — inclusive redirects.
  * Um 308 sem CSP/HSTS deixa a resposta exposta e falha o smoke de headers,
  * por isso o redirect raiz `/ → /{locale}` também tem de os carregar.
+ *
+ * Não envia `X-Frame-Options`: conflita com `frame-ancestors` (preview DatoCMS).
  */
 function applySecurityHeaders(response: NextResponse, isDev: boolean, csp: string): NextResponse {
   response.headers.set("Content-Security-Policy", csp);
-  response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
@@ -113,14 +54,16 @@ function applySecurityHeaders(response: NextResponse, isDev: boolean, csp: strin
 }
 
 export async function proxy(request: NextRequest) {
-  const nonce = createNonce();
   const isDev = process.env.NODE_ENV === "development";
-  const csp = buildCspHeader(nonce, isDev);
   const pathname = request.nextUrl.pathname;
+  const hasDraftBypass = Boolean(request.cookies.get(DRAFT_BYPASS_COOKIE)?.value);
+  const useNonceCsp = needsNonceCsp(pathname, hasDraftBypass);
+  const nonce = useNonceCsp ? createNonce() : null;
+  const csp = useNonceCsp && nonce ? buildNonceCsp(nonce, isDev) : buildStaticPublicCsp(isDev);
 
   if (pathname === "/" || pathname === "") {
     const url = request.nextUrl.clone();
-    url.pathname = `/${DEFAULT_APP_LOCALE}`;
+    url.pathname = `/${localeFromAcceptLanguage(request.headers.get("accept-language"))}`;
     return applySecurityHeaders(NextResponse.redirect(url, 308), isDev, csp);
   }
 
@@ -141,15 +84,15 @@ export async function proxy(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(NONCE_HEADER, nonce);
   /*
-   * Next lê o nonce em `Content-Security-Policy` do pedido (`getScriptNonceFromHeaders`)
-   * para carimbar scripts/recursos. Mantém-se o pedido alinhado com a resposta mesmo
-   * com `experimental.inlineCss` **desligado** (a flag não é fiável sob CSP nonce-only;
-   * o Tailwind vai por `<link>` `/_next`, permitido por `'self'`). `x-nonce` serve aos
-   * scripts/estilo que a app monta à mão (tema, JSON-LD).
+   * Nonce CSP only on session/draft/API: putting CSP+nonce on the *request* makes Next
+   * call getScriptNonceFromHeaders and opt the document into dynamic rendering (no ISR).
+   * Public routes use a static CSP on the *response* only.
    */
-  requestHeaders.set("Content-Security-Policy", csp);
+  if (nonce) {
+    requestHeaders.set(NONCE_HEADER, nonce);
+    requestHeaders.set("Content-Security-Policy", csp);
+  }
 
   const firstSegment = pathname.split("/").filter(Boolean)[0];
   const requestLocale = firstSegment && isAppLocale(firstSegment) ? firstSegment : DEFAULT_APP_LOCALE;

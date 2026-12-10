@@ -31,7 +31,13 @@ import { getClientIpKey } from "@/lib/security/client-ip";
 import { checkRateLimit } from "@/infra/security/rate-limit";
 import { toCartSnapshot } from "@/lib/shopify/cart-snapshot";
 import { getFreeGiftVariantId } from "@/lib/shopify/free-gift";
-import { CART_COOKIE, CART_COUNT_COOKIE, cartCookieOptions, isCartEnabled } from "@/lib/shopify/cart-cookie";
+import {
+  CART_COOKIE,
+  CART_COUNT_COOKIE,
+  cartCookieOptions,
+  cartCountCookieOptions,
+  isCartEnabled,
+} from "@/lib/shopify/cart-cookie";
 import { activeAccessToken, CUSTOMER_COOKIE, readCustomerSession } from "@/lib/shopify/customer-session";
 import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
 import { refresh } from "next/cache";
@@ -182,9 +188,8 @@ async function persist(
     : result.cart;
   if (opts?.locale && !opts.skipGaStamp) await ensureGaClientIdAttribute(finalCart.id, opts.locale);
   const jar = await cookies();
-  const options = cartCookieOptions();
-  jar.set(CART_COOKIE, finalCart.id, options);
-  jar.set(CART_COUNT_COOKIE, String(finalCart.totalQuantity), options);
+  jar.set(CART_COOKIE, finalCart.id, cartCookieOptions());
+  jar.set(CART_COUNT_COOKIE, String(finalCart.totalQuantity), cartCountCookieOptions());
   refresh();
   return finalCart;
 }
@@ -292,7 +297,7 @@ export async function getCartSnapshot(locale: AppLocale): Promise<CartSnapshot |
     cookieStore.delete(CART_COUNT_COOKIE);
     return null;
   }
-  cookieStore.set(CART_COUNT_COOKIE, String(cart.totalQuantity), cartCookieOptions());
+  cookieStore.set(CART_COUNT_COOKIE, String(cart.totalQuantity), cartCountCookieOptions());
   return snapshotCart(cart);
 }
 

@@ -27,7 +27,7 @@ import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
-import { draftMode } from "next/headers";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: ProductPdpProps): Promise<Met
     return buildUnavailableMetadata("Product");
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, seoResult, storefront] = await Promise.all([
     getProductPageByHandle(locale, handle, isEnabled),
     getSiteSeo(locale, isEnabled),
@@ -79,7 +79,7 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
     notFound();
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, catalog, storefront, cartCopy, pdpCopy, marketPolicy, commerceMeta] =
     await Promise.all([
       getProductPageByHandle(locale, handle, isEnabled),

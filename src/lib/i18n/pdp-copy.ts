@@ -106,7 +106,7 @@ const PT: PdpCopy = {
   viewImage: "Ver imagem",
   unavailableSuffix: "(esgotado)",
   checkoutTrust: "Pagamento seguro — você finaliza no checkout da Shopify.",
-  paymentHint: "Formas de pagamento confirmadas no checkout Shopify.",
+  paymentHint: "No Pix e no cartão (parcelas) os valores acima são indicativos; a confirmação final é no checkout.",
   buyNow: "Comprar agora",
   buying: "A abrir o checkout seguro…",
   reviewsTitle: "Avaliações de riders",

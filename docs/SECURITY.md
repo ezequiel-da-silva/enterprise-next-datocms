@@ -25,9 +25,10 @@ O proxy em [`src/proxy.ts`](../src/proxy.ts) aplica CSP estrita e HSTS só quand
 
 ### CSP, Next e entrega de CSS
 
-- O proxy gera um nonce por pedido e põe a **mesma** `Content-Security-Policy` na **resposta** e no **pedido** que segue para o Next (`getScriptNonceFromHeaders`). O header `x-nonce` serve aos scripts/estilo que a app monta (`getNonce()`, boot do tema, JSON-LD).
-- Em produção, `style-src` / `style-src-elem` usam `'self'` + nonce. O CSS do Tailwind vai por `<link>` em `/_next/...` (permitido por `'self'`). O único `<style>` controlado da app é o das variáveis de tema, com `nonce`.
-- **Não** activar `experimental.inlineCss` enquanto a CSP for nonce-only nos estilos: o Next ainda não carimba o nonce de forma fiável nos `<style>` inlined, o browser bloqueia o CSS e o smoke do honeypot (`opacity: 0` em `company_website`) falha. Ver comentário em [`next.config.ts`](../next.config.ts).
+- **Rotas públicas (ISR):** CSP **estática** só na **resposta** (sem nonce no pedido). O boot do tema usa `'sha256-…'`; as variáveis de tema vão em [`/theme-vars.css`](../src/app/theme-vars.css/route.ts) (`style-src 'self'`). Assim o Next não chama `getScriptNonceFromHeaders` e o HTML pode ser cacheado.
+- **Sessão / draft / `/api`:** CSP com **nonce** no pedido e na resposta (`strict-dynamic` em prod), como antes — páginas dinâmicas de propósito.
+- **Não** enviar `X-Frame-Options`: conflita com `frame-ancestors` (preview embutido do DatoCMS). O smoke [`security:headers`](../scripts/check-security-headers.mjs) exige XFO ausente e `frame-ancestors` presente.
+- **Não** activar `experimental.inlineCss` sob CSP restrita: o Next ainda não carimba nonce de forma fiável nos `<style>` inlined. Ver comentário em [`next.config.ts`](../next.config.ts).
 - Skills oficiais Dato que mostram CSP em `next.config.js` **não** se aplicam a este repo — a CSP vive só no proxy.
 
 Hosts de terceiros entram na CSP só quando a env correspondente existe: GA4 (`GA_MEASUREMENT_ID`) e Shopify Customer Privacy (`SHOPIFY_STOREFRONT_PUBLIC_TOKEN`). Os dois scripts só carregam depois da escolha no banner de cookies ([SHOPIFY.md → Consentimento de cookies](./SHOPIFY.md#consentimento-de-cookies)). `SHOPIFY_STOREFRONT_PUBLIC_TOKEN` é o único token que chega ao browser, e tem de ser o **público**.

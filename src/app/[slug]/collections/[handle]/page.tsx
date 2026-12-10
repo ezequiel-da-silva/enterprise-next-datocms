@@ -32,7 +32,7 @@ import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { resolveCatalogQuickAdd } from "@/lib/shopify/catalog-quick-add";
-import { draftMode } from "next/headers";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -52,7 +52,7 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
   }
   const locale = slug as AppLocale;
   const filters = parseCatalogSearchParams(await searchParams);
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, seoResult, storefront] = await Promise.all([
     getCollectionPageByHandle(locale, handle, isEnabled),
     getSiteSeo(locale, isEnabled),
@@ -82,7 +82,7 @@ export default async function CollectionPlpPage({ params, searchParams }: Collec
     notFound();
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const filters = parseCatalogSearchParams(await searchParams);
   const [result, catalog, storefront, pages, collectionCopy, filtersCopy, cartCopy] =
     await Promise.all([

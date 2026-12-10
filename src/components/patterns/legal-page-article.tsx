@@ -8,7 +8,6 @@ import { cmsRecordAttrs } from "@/lib/datocms/cms-block-attrs";
 import { structuredTextHasHeadingLevel } from "@/lib/datocms/structured-text-has-heading";
 import { crumbsToNavItems, homeBreadcrumbLabel } from "@/lib/seo/breadcrumb-labels";
 import { buildPageWebPageJsonLd } from "@/lib/seo/build-page-webpage-jsonld";
-import { getNonce } from "@/lib/nonce";
 import type { CdaStructuredTextValue } from "datocms-structured-text-utils";
 
 type LegalPageArticleProps = {
@@ -32,7 +31,6 @@ export async function LegalPageArticle({
     locale,
     pageType: "WebPage",
   });
-  const nonce = await getNonce();
   const bodyHasH1 = structuredTextHasHeadingLevel(page.content, 1);
   const breadcrumbItems = crumbsToNavItems([
     { name: homeBreadcrumbLabel(locale), path: `/${locale}` },
@@ -44,7 +42,7 @@ export async function LegalPageArticle({
 
   return (
     <>
-      <JsonLdScriptSync graph={jsonLd} nonce={nonce} />
+      <JsonLdScriptSync graph={jsonLd} />
       <Container
         as="article"
         size="sm"

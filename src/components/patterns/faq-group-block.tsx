@@ -11,8 +11,6 @@ import { sectionLandmarkProps, textHeaderFromRecord } from "@/lib/datocms/resolv
 import { buildFaqPageJsonLd } from "@/lib/seo/build-faq-jsonld";
 import { claimFaqSchemaEmission } from "@/lib/seo/faq-schema-slot";
 import { cmsBlockAttrs } from "@/lib/datocms/cms-block-attrs";
-import { getNonce } from "@/lib/nonce";
-
 type FaqGroupBlockProps = {
   record: FaqGroupBlockRecord;
 };
@@ -29,7 +27,7 @@ function extractFaqItems(record: FaqGroupBlockRecord): FaqGroupItem[] {
 }
 
 /** Bloco FAQ group do Structured Text — accordion configurável (defaults + campos CMS opcionais). */
-export async function FaqGroupBlock({ record }: FaqGroupBlockProps) {
+export function FaqGroupBlock({ record }: FaqGroupBlockProps) {
   const options = resolveFaqGroupOptions(record as Record<string, unknown>);
   const header = textHeaderFromRecord(record as Record<string, unknown>);
   const items = extractFaqItems(record);
@@ -39,8 +37,6 @@ export async function FaqGroupBlock({ record }: FaqGroupBlockProps) {
   const headingId = `faq-${record.id}`;
   const faqJsonLd =
     options.enableFaqSchema && claimFaqSchemaEmission() ? buildFaqPageJsonLd(items) : null;
-  const nonce = faqJsonLd ? await getNonce() : undefined;
-
   return (
     <section
       {...cmsBlockAttrs(record)}
@@ -49,7 +45,7 @@ export async function FaqGroupBlock({ record }: FaqGroupBlockProps) {
       className="not-prose my-12 w-full"
       {...sectionLandmarkProps(header, headingId, "FAQ")}
     >
-      {faqJsonLd ? <JsonLdScriptSync graph={faqJsonLd} nonce={nonce} /> : null}
+      {faqJsonLd ? <JsonLdScriptSync graph={faqJsonLd} /> : null}
       <SectionTextHeader
         header={header}
         headingId={headingId}

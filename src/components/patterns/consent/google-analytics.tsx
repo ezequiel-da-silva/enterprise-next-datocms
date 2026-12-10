@@ -111,7 +111,7 @@ export function GoogleAnalytics({
       <Script
         id="ga4-init"
         nonce={nonce ?? undefined}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{ __html: bootstrap(measurementId) }}
         onLoad={() => {
           if (consent === "granted") syncGaClientIdCookie(measurementId, locale, stampGaClientId);
@@ -120,7 +120,7 @@ export function GoogleAnalytics({
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}
         nonce={nonce ?? undefined}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         onLoad={() => {
           if (consent === "granted") syncGaClientIdCookie(measurementId, locale, stampGaClientId);
         }}

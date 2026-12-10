@@ -73,7 +73,6 @@ async function checkSecurityHeaders() {
 
   const required = [
     ["content-security-policy", "Content-Security-Policy"],
-    ["x-frame-options", "X-Frame-Options"],
     ["x-content-type-options", "X-Content-Type-Options"],
     ["referrer-policy", "Referrer-Policy"],
     ["cross-origin-opener-policy", "Cross-Origin-Opener-Policy"],
@@ -95,21 +94,32 @@ async function checkSecurityHeaders() {
     fail("X-Content-Type-Options", `valor inesperado: ${nosniff}`);
   }
   const frameOptions = headerGet(h, "X-Frame-Options");
-  if (frameOptions && frameOptions.toUpperCase() !== "DENY") {
-    fail("X-Frame-Options", `valor inesperado: ${frameOptions}`);
+  if (frameOptions) {
+    fail(
+      "X-Frame-Options",
+      `presente (${frameOptions}) — deve estar ausente; usar só frame-ancestors no CSP (preview Dato)`,
+    );
+  } else {
+    pass("X-Frame-Options", "ausente (frame-ancestors no CSP)");
+  }
+  if (csp && !/frame-ancestors/.test(csp)) {
+    fail("CSP frame-ancestors", "ausente");
+  } else if (csp) {
+    pass("CSP frame-ancestors", "presente");
   }
 
-  const devStyleInline =
-    /style-src[^;]*'unsafe-inline'/.test(csp) && !/style-src[^;]*nonce-/.test(csp);
-  const looksLikeDev = csp.includes("unsafe-eval") || devStyleInline;
+  const looksLikeDev = csp.includes("unsafe-eval");
 
   if (looksLikeDev) {
     fail(
       "CSP modo produção",
-      "resposta com unsafe-eval ou style-src só unsafe-inline — parece next dev ou NODE_ENV≠production no processo do servidor",
+      "resposta com unsafe-eval — parece next dev ou NODE_ENV≠production no processo do servidor",
     );
+  } else if (/nonce-/.test(csp) && !/sha256-/.test(csp)) {
+    /* Redirect `/` may still be nonce on draft; public home follow should be static CSP. */
+    pass("CSP modo produção", "sem unsafe-eval; CSP com nonce (sessão/draft) ou restrito");
   } else {
-    pass("CSP modo produção", "sem unsafe-eval; style-src com nonce ou restrito");
+    pass("CSP modo produção", "sem unsafe-eval; style-src restrito / hash de boot");
   }
 
   const hsts = headerGet(h, "Strict-Transport-Security");

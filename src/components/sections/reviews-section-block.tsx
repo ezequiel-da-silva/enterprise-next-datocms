@@ -9,7 +9,6 @@ import { readCdaArray, readCdaBool } from "@/lib/datocms/cda-field";
 import { cmsBlockAttrs } from "@/lib/datocms/cms-block-attrs";
 import { cn } from "@/lib/cn";
 import { formatRatingAverage, reviewsCopy } from "@/lib/i18n/reviews-copy";
-import { getNonce } from "@/lib/nonce";
 import { sectionLandmarkProps, textHeaderFromRecord } from "@/lib/datocms/resolve-text-header";
 import {
   buildReviewsSectionJsonLd,
@@ -168,7 +167,6 @@ export async function ReviewsSectionBlock({ record, locale, action }: ReviewsSec
     .filter((r) => r.rating >= 1 && r.comment);
   const aggregate = computeRatingAggregate(ratedReviews);
   const jsonLd = buildReviewsSectionJsonLd(record.id, ratedReviews);
-  const nonce = jsonLd ? await getNonce() : undefined;
   const aggregateLabel = aggregate
     ? copy.aggregateLabel(formatRatingAverage(aggregate.average, locale), aggregate.count)
     : null;
@@ -181,7 +179,7 @@ export async function ReviewsSectionBlock({ record, locale, action }: ReviewsSec
       id={header.sectionId}
       {...sectionLandmarkProps(header, headingId, copy.sectionLabel)}
     >
-      {jsonLd ? <JsonLdScriptSync graph={jsonLd} nonce={nonce} /> : null}
+      {jsonLd ? <JsonLdScriptSync graph={jsonLd} /> : null}
 
       <Container size="lg" padded={false} name="ReviewsSection" className="flex flex-col gap-10">
         {header.title || header.description || aggregateLabel ? (

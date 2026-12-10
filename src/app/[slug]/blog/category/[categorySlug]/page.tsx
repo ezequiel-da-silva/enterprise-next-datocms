@@ -24,7 +24,7 @@ import { buildHreflangPathsFromSlugLocales } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { postListingJsonLdItem } from "@/lib/blog/excerpt";
 import type { CdaStructuredTextValue } from "datocms-structured-text-utils";
-import { draftMode } from "next/headers";
+import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     return buildUnavailableMetadata("Categoria");
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [result, seoResult] = await Promise.all([
     getCategoryBySlug(toDatoSiteLocale(locale), categorySlug, isEnabled),
     getSiteSeo(locale, isEnabled),
@@ -73,7 +73,7 @@ export default async function CategoryPostsPage({ params }: CategoryPageProps) {
     notFound();
   }
   const locale = slug as AppLocale;
-  const { isEnabled } = await draftMode();
+  const isEnabled = INCLUDE_DRAFTS_PUBLIC;
   const [categoryResult, blogPage] = await Promise.all([
     getCategoryBySlug(toDatoSiteLocale(locale), categorySlug, isEnabled),
     getBlogIndexPage(locale, isEnabled),

@@ -1,15 +1,15 @@
 import { Container } from "@/components/atoms/container";
-import { AccountLink } from "@/components/patterns/account-link";
-import { CartHeaderButton } from "@/components/patterns/cart-header-button";
-import { WishlistHeaderButton } from "@/components/patterns/wishlist-header-button";
+import { ChromeSessionControls } from "@/components/patterns/chrome-session-controls";
+import {
+  LazyHeaderSearch,
+  LazyWishlistHeaderButton,
+} from "@/components/patterns/global-header-lazy";
 import { HeaderNav } from "@/components/patterns/header-nav";
-import { HeaderSearch } from "@/components/patterns/header-search";
 import { LocaleSwitcher } from "@/components/patterns/locale-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { NavigationData } from "@/infra/datocms/types-navigation";
 import { isNavigationMegaMenu } from "@/lib/datocms/is-navigation-mega-menu";
 import type { AppLocale } from "@/constants/i18n";
-import type { ThemeMode } from "@/constants/theme";
 import { isSearchPageHref } from "@/lib/i18n/nav-href";
 import { homeBreadcrumbPath } from "@/lib/seo/breadcrumb-labels";
 import Image from "next/image";
@@ -32,15 +32,10 @@ type GlobalHeaderProps = {
   localeHrefs: Record<AppLocale, string>;
   searchPath: string;
   searchQuery?: string;
-  /** Cookie `nd-theme` no SSR — evita skeleton no ThemeToggle. */
-  initialThemeMode?: ThemeMode;
-  /** `null`/omitido = carrinho desligado (`SHOPIFY_CART_ENABLED`); número = itens no cookie `nd-cart-count`. */
-  cartCount?: number | null;
-  /** `null`/omitido = conta desligada; booleano = cookie `nd-customer` presente. */
-  accountSignedIn?: boolean | null;
-  /** Accessible names of the icon links (CMS `ui_string` over the built-in copy). */
-  cartLinkLabel?: string;
-  accountLinkLabel?: string;
+  /** Cart UI enabled (`SHOPIFY_CART_ENABLED`) — badge hydrates from `nd-cart-count`. */
+  cartEnabled?: boolean;
+  /** Account UI enabled — signed-in dot hydrates from `nd-customer-ui`. */
+  accountEnabled?: boolean;
   /** Mega-menu shop-all CTA (collections index). */
   shopAllHref?: string | null;
   shopAllLabel?: string | null;
@@ -52,11 +47,8 @@ export function GlobalHeader({
   localeHrefs,
   searchPath,
   searchQuery,
-  initialThemeMode,
-  cartCount,
-  accountSignedIn,
-  cartLinkLabel = "",
-  accountLinkLabel = "",
+  cartEnabled = false,
+  accountEnabled = false,
   shopAllHref = null,
   shopAllLabel = null,
 }: GlobalHeaderProps) {
@@ -69,10 +61,10 @@ export function GlobalHeader({
     return !(showSearch && isSearchPageHref(item.navItemLink, searchPath, locale));
   });
   const themeToggle = showTheme ? (
-    <ThemeToggle key="header-theme-toggle" locale={locale} initialMode={initialThemeMode} />
+    <ThemeToggle key="header-theme-toggle" locale={locale} />
   ) : null;
   const searchToggle: ReactNode = showSearch ? (
-    <HeaderSearch
+    <LazyHeaderSearch
       key="header-search"
       action={searchPath}
       locale={locale}
@@ -101,6 +93,7 @@ export function GlobalHeader({
   );
   const homeHref = homeBreadcrumbPath(locale);
   const homeLabel = homeAriaLabel(locale);
+  const showCommerce = cartEnabled || accountEnabled;
 
   return (
     <header className="relative h-16 overflow-visible border-b border-border/80 bg-background">
@@ -144,11 +137,11 @@ export function GlobalHeader({
               shopAllHref={shopAllHref}
               shopAllLabel={shopAllLabel}
               accountBlock={
-                typeof accountSignedIn === "boolean" ? (
-                  <AccountLink
+                accountEnabled ? (
+                  <ChromeSessionControls
                     locale={locale}
-                    signedIn={accountSignedIn}
-                    label={accountLinkLabel}
+                    cartEnabled={false}
+                    accountEnabled
                     variant="menu-row"
                   />
                 ) : undefined
@@ -161,19 +154,17 @@ export function GlobalHeader({
               {themeToggle}
             </div>
           )}
-          {typeof accountSignedIn === "boolean" ? (
-            <AccountLink
+          {accountEnabled ? (
+            <ChromeSessionControls
               locale={locale}
-              signedIn={accountSignedIn}
-              label={accountLinkLabel}
+              cartEnabled={false}
+              accountEnabled
               className="hidden lg:inline-flex"
             />
           ) : null}
-          {typeof cartCount === "number" || typeof accountSignedIn === "boolean" ? (
-            <WishlistHeaderButton locale={locale} />
-          ) : null}
-          {typeof cartCount === "number" ? (
-            <CartHeaderButton locale={locale} count={cartCount} label={cartLinkLabel} />
+          {showCommerce ? <LazyWishlistHeaderButton locale={locale} /> : null}
+          {cartEnabled ? (
+            <ChromeSessionControls locale={locale} cartEnabled accountEnabled={false} />
           ) : null}
         </div>
       </Container>

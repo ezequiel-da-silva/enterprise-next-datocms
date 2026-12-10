@@ -9,6 +9,8 @@ import { isCartEnabled } from "@/lib/shopify/cart-cookie";
 import { createHash, randomBytes } from "node:crypto";
 
 export const CUSTOMER_COOKIE = "nd-customer";
+/** Non-httpOnly presence flag for the header account badge (static layout hydration). */
+export const CUSTOMER_PRESENT_COOKIE = "nd-customer-ui";
 export const OAUTH_COOKIE = "nd-oauth";
 
 const CUSTOMER_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 30;
@@ -42,6 +44,16 @@ function cookieOptions(maxAge: number, isProduction: boolean) {
 
 export function customerCookieOptions(isProduction = process.env.NODE_ENV === "production") {
   return cookieOptions(CUSTOMER_COOKIE_MAX_AGE_SEC, isProduction);
+}
+
+export function customerPresentCookieOptions(isProduction = process.env.NODE_ENV === "production") {
+  return {
+    httpOnly: false,
+    secure: isProduction,
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: CUSTOMER_COOKIE_MAX_AGE_SEC,
+  };
 }
 
 export function oauthCookieOptions(isProduction = process.env.NODE_ENV === "production") {

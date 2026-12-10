@@ -5,7 +5,9 @@ import { refreshCustomerTokens, sessionFromTokens } from "@/infra/shopify/custom
 import {
   accountPath,
   CUSTOMER_COOKIE,
+  CUSTOMER_PRESENT_COOKIE,
   customerCookieOptions,
+  customerPresentCookieOptions,
   isCustomerAccountEnabled,
   readCustomerSession,
   sealCustomerSession,
@@ -30,10 +32,12 @@ export async function GET(request: NextRequest) {
   if (!updated || !sealed) {
     if (session?.refreshToken) logWarn("account.refresh", "Token refresh failed; session cleared");
     response.cookies.delete(CUSTOMER_COOKIE);
+    response.cookies.delete(CUSTOMER_PRESENT_COOKIE);
     return response;
   }
 
   await linkCookieCart(request, updated.accessToken, localeFromPath(next));
   response.cookies.set(CUSTOMER_COOKIE, sealed, customerCookieOptions());
+  response.cookies.set(CUSTOMER_PRESENT_COOKIE, "1", customerPresentCookieOptions());
   return response;
 }

@@ -6,8 +6,12 @@ import type { ConsentCopy } from "@/lib/i18n/consent-copy";
 import type { ShopifyPrivacyConfig } from "@/lib/shopify/customer-privacy-config";
 import dynamic from "next/dynamic";
 import { InitialConsentContext } from "./consent-store";
-import { CookieConsentBanner } from "./cookie-consent-banner";
 import type { StampGaClientIdAction } from "./google-analytics";
+
+const CookieConsentBanner = dynamic(
+  () => import("./cookie-consent-banner").then((mod) => mod.CookieConsentBanner),
+  { ssr: false, loading: () => null },
+);
 
 const GoogleAnalytics = dynamic(
   () => import("./google-analytics").then((mod) => mod.GoogleAnalytics),
