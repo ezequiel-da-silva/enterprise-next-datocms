@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.69.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.68.0...next-dato-v0.69.0) (2026-12-10)
+
+
+### Features
+
+* **env:** enforce public HTTPS requirement for NEXT_PUBLIC_SITE_URL in production; update validation logic and documentation in .env.example and CI workflows ([ea90319](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/ea903199a79e81e1ecb09133ca05150f913f0bd7))
+* **env:** enhance environment validation and configuration; add boot environment checks and improve .env.example documentation ([a86d883](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/a86d883b6559157712854c773ad01095a503d2e3))
+
+
+### Refactoring
+
+* **security:** streamline CSP handling and remove X-Frame-Options; enhance security header checks and improve nonce management for public routes ([9e6b0c1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/9e6b0c1a939f5c74a2a442e8901523b837144e80))
+* **security:** update CSP handling for public routes to allow inline scripts; enhance security checks and improve documentation for theme boot script management ([410afdd](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/410afddaad8f40c64b1703c47a5d8209100e2734))
+
 ## [0.68.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.67.1...next-dato-v0.68.0) (2026-12-08)
 
 
