@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.71.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.70.0...next-dato-v0.71.0) (2026-12-10)
+
+
+### Features
+
+* **catalog:** add catalog filters functionality and tests; enhance product page logic to support filterable Shopify PLPs and update related components for improved user experience ([4dcd7f8](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/4dcd7f88dda3d05782f4f636928565b23fd4179b))
+
 ## [0.70.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.69.0...next-dato-v0.70.0) (2026-12-10)
 
 
