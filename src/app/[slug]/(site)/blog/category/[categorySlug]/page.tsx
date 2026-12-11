@@ -11,7 +11,6 @@ import {
   getBlogIndexPage,
 } from "@/infra/datocms/get-blog-index-page";
 import { getCategoryBySlug, getPostsByCategory } from "@/infra/datocms/get-blog";
-import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { getStaticParamsCategories } from "@/infra/datocms/static-params";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
@@ -21,7 +20,7 @@ import {
   homeBreadcrumbLabel,
 } from "@/lib/seo/breadcrumb-labels";
 import { buildHreflangPathsFromSlugLocales } from "@/lib/seo/hreflang";
-import { buildSiteIdentity } from "@/lib/seo/site-identity";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { postListingJsonLdItem } from "@/lib/blog/excerpt";
 import type { CdaStructuredTextValue } from "datocms-structured-text-utils";
 import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
@@ -45,9 +44,9 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
-  const [result, seoResult] = await Promise.all([
+  const [result, siteOg] = await Promise.all([
     getCategoryBySlug(toDatoSiteLocale(locale), categorySlug, isEnabled),
-    getSiteSeo(locale, isEnabled),
+    resolveSiteOgImage(locale, isEnabled),
   ]);
 
   if ("errors" in result || !result.data.category) {
@@ -55,7 +54,6 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   }
 
   const { category, _site } = result.data;
-  const siteOg = buildSiteIdentity({ seo: pickSiteSeo(seoResult) }).fallbackOgImage;
   return buildDatoPageMetadata({
     path: `/${locale}/blog/category/${categorySlug}`,
     seoMetaTags: category._seoMetaTags,

@@ -1,13 +1,18 @@
 "use client";
 
-import { CartDrawerLazy } from "@/components/patterns/cart-drawer-lazy";
 import { CartDrawerProvider } from "@/components/patterns/cart-drawer-context";
 import type { AppLocale } from "@/constants/i18n";
 import type { CartSnapshot } from "@/core/entities/cart";
 import type { CartDrawerLineActions } from "@/components/patterns/cart-drawer-line-actions";
 import type { CartDrawerCopy } from "@/lib/i18n/cart-drawer-copy";
 import type { EmptyStateCollection } from "@/lib/storefront/empty-state-collection";
+import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
+
+const CartDrawerLazy = dynamic(
+  () => import("@/components/patterns/cart-drawer-lazy").then((mod) => mod.CartDrawerLazy),
+  { ssr: false, loading: () => null },
+);
 
 type CartChromeProps = {
   locale: AppLocale;

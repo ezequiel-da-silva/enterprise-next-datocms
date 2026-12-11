@@ -12,7 +12,6 @@ import {
   getBlogIndexPage,
 } from "@/infra/datocms/get-blog-index-page";
 import { getAuthorBySlug, getPostsByAuthor } from "@/infra/datocms/get-blog";
-import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { getStaticParamsAuthors } from "@/infra/datocms/static-params";
 import { isSafeExternalHref } from "@/lib/datocms/link-block";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
@@ -24,7 +23,7 @@ import {
   homeBreadcrumbLabel,
 } from "@/lib/seo/breadcrumb-labels";
 import { buildHreflangPathsFromSlugLocales } from "@/lib/seo/hreflang";
-import { buildSiteIdentity } from "@/lib/seo/site-identity";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { postListingJsonLdItem } from "@/lib/blog/excerpt";
 import type { CdaStructuredTextValue } from "datocms-structured-text-utils";
 import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
@@ -47,9 +46,9 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
-  const [result, seoResult] = await Promise.all([
+  const [result, siteOg] = await Promise.all([
     getAuthorBySlug(toDatoSiteLocale(locale), authorSlug, isEnabled),
-    getSiteSeo(locale, isEnabled),
+    resolveSiteOgImage(locale, isEnabled),
   ]);
 
   if ("errors" in result || !result.data.author) {
@@ -57,7 +56,6 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
   }
 
   const { author, _site } = result.data;
-  const siteOg = buildSiteIdentity({ seo: pickSiteSeo(seoResult) }).fallbackOgImage;
   return buildDatoPageMetadata({
     path: `/${locale}/blog/author/${authorSlug}`,
     seoMetaTags: author._seoMetaTags,

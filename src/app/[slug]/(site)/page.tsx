@@ -33,7 +33,6 @@ import { readSearchQuery, searchResultsPath } from "@/lib/datocms/search-query";
 import { getLegalPageBySlug, getLegalPageBySlugResult, legalPagePath } from "@/infra/datocms/get-legal-page";
 import { LegalPageArticle } from "@/components/patterns/legal-page-article";
 import { getPageBySlug } from "@/infra/datocms/get-page";
-import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import {
   getCartCopy,
   getCatalogFiltersCopy,
@@ -46,7 +45,7 @@ import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { getStaticParamsPages } from "@/infra/datocms/static-params";
 import { buildHreflangPathsFromSlugLocales, buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
-import { buildSiteIdentity } from "@/lib/seo/site-identity";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { resolveCatalogQuickAdd } from "@/lib/shopify/catalog-quick-add";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -70,15 +69,14 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const cmsLocale: AppLocale = isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE;
   const pageSlug = isAppLocale(slug) ? "home" : slug;
 
-  const [result, seoResult] = await Promise.all([
+  const [result, siteOg] = await Promise.all([
     getPageBySlug(pageSlug, isEnabled, cmsLocale),
-    getSiteSeo(cmsLocale, isEnabled),
+    resolveSiteOgImage(cmsLocale, isEnabled),
   ]);
 
   if ("errors" in result || !result.data.page) {
     const legalResult = await getLegalPageBySlugResult(pageSlug, isEnabled, cmsLocale);
     if (legalResult) {
-      const siteOg = buildSiteIdentity({ seo: pickSiteSeo(seoResult) }).fallbackOgImage;
       const path = legalPagePath(legalResult.page.slug, cmsLocale);
       return buildDatoPageMetadata({
         path,
@@ -97,7 +95,6 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   if (page.slug !== pageSlug) {
     const legalResult = await getLegalPageBySlugResult(pageSlug, isEnabled, cmsLocale);
     if (legalResult) {
-      const siteOg = buildSiteIdentity({ seo: pickSiteSeo(seoResult) }).fallbackOgImage;
       const path = legalPagePath(legalResult.page.slug, cmsLocale);
       return buildDatoPageMetadata({
         path,
@@ -112,7 +109,6 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     return buildUnavailableMetadata("Página");
   }
 
-  const siteOg = buildSiteIdentity({ seo: pickSiteSeo(seoResult) }).fallbackOgImage;
   const path = cmsPageCanonicalPath(pageSlug, cmsLocale);
   const meta = buildDatoPageMetadata({
     path,
