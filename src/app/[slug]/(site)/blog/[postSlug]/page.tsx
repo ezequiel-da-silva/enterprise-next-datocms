@@ -13,7 +13,6 @@ import {
 } from "@/infra/datocms/get-blog-index-page";
 import { getPostBySlug } from "@/infra/datocms/get-blog";
 import { loadProductCardsByHandle } from "@/infra/datocms/get-product-pages";
-import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { getStaticParamsBlogPosts } from "@/infra/datocms/static-params";
 import { getVideoUiCopy } from "@/infra/datocms/get-ui-strings";
 import { buildBlogPostJsonLdGraph } from "@/lib/seo/build-blog-post-jsonld";
@@ -24,7 +23,7 @@ import {
   homeBreadcrumbLabel,
 } from "@/lib/seo/breadcrumb-labels";
 import { buildHreflangPathsFromSlugLocales } from "@/lib/seo/hreflang";
-import { buildSiteIdentity } from "@/lib/seo/site-identity";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { formatPublishedAt } from "@/lib/blog/format-published-at";
 import { excerptPlainText, readPostExcerpt } from "@/lib/blog/excerpt";
 import { resolveSpecializedImage } from "@/lib/datocms/resolve-specialized-image";
@@ -50,9 +49,9 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
-  const [result, seoResult] = await Promise.all([
+  const [result, siteOg] = await Promise.all([
     getPostBySlug(toDatoSiteLocale(locale), postSlug, isEnabled),
-    getSiteSeo(locale, isEnabled),
+    resolveSiteOgImage(locale, isEnabled),
   ]);
 
   if ("errors" in result || !result.data.post) {
@@ -60,7 +59,6 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   }
 
   const { post, _site } = result.data;
-  const siteOg = buildSiteIdentity({ seo: pickSiteSeo(seoResult) }).fallbackOgImage;
   return buildDatoPageMetadata({
     path: `/${locale}/blog/${postSlug}`,
     seoMetaTags: post._seoMetaTags,
@@ -68,6 +66,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     seoSettingsSocial: post.seoSettingsSocial,
     fallbackTitle: post.postTitle,
     fallbackOgImage: cmsContentOgImage({ cover: post.coverImage }) ?? siteOg,
+    openGraphType: "article",
     hreflangPaths: buildHreflangPathsFromSlugLocales(post.slugLocales, (l, s) => `/${l}/blog/${s}`),
   });
 }

@@ -23,6 +23,7 @@ import {
 } from "@/infra/shopify/storefront";
 import { pickRelatedProducts } from "@/lib/storefront/related-products";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
@@ -51,9 +52,10 @@ export async function generateMetadata({ params }: ProductPdpProps): Promise<Met
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
-  const [result, seoResult, storefront] = await Promise.all([
+  const [result, seoResult, siteOg, storefront] = await Promise.all([
     getProductPageByHandle(locale, handle, isEnabled),
     getSiteSeo(locale, isEnabled),
+    resolveSiteOgImage(locale, isEnabled),
     getStorefrontProductByHandle(handle, locale),
   ]);
   if ("errors" in result || !result.data.productPage) {
@@ -67,7 +69,7 @@ export async function generateMetadata({ params }: ProductPdpProps): Promise<Met
     faviconMetaTags: result.data._site.faviconMetaTags,
     seoSettingsSocial: page.seo,
     fallbackTitle: page.title,
-    fallbackOgImage: page.seo?.image?.url ?? storefront?.featuredImage?.url ?? identity.fallbackOgImage,
+    fallbackOgImage: page.seo?.image?.url ?? storefront?.featuredImage?.url ?? siteOg,
     fallbackDescription: page.description?.trim() || identity.description,
     hreflangPaths: buildLocaleAlternatePaths((l) => productPagePath(l, handle)),
   });

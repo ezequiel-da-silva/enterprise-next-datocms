@@ -2,6 +2,7 @@ import { brandChromeColors } from "@/config/theme.config";
 import { cn } from "@/lib/cn";
 import type { Metadata, Viewport } from "next";
 import { Inter, Roboto_Mono } from "next/font/google";
+import type { ReactNode } from "react";
 import "./globals.css";
 
 const inter = Inter({
@@ -22,14 +23,15 @@ const robotoMono = Roboto_Mono({
 
 const fontVariables = `${inter.variable} ${robotoMono.variable}`;
 
-export const metadata: Metadata = {
+/** Shared by dual root layouts (`(edge)` + `[slug]`). */
+export const documentShellMetadata: Metadata = {
   title: {
     default: "Site",
     template: "%s",
   },
 };
 
-export const viewport: Viewport = {
+export const documentShellViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
@@ -38,17 +40,19 @@ export const viewport: Viewport = {
   ],
 };
 
+type DocumentShellProps = {
+  /** BCP47 — `en` | `pt-BR` | `es` via `schemaLanguage()`. */
+  lang: string;
+  children: ReactNode;
+};
+
 /**
  * Static document shell — no `cookies()` / `headers()` / `draftMode()` / `getNonce()`.
- * Locale chrome lives in `[slug]/layout.tsx` so public routes can use ISR.
+ * Theme boot stays in `[slug]/(site)` / `(session)` layouts (session needs CSP nonce).
  */
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export function DocumentShell({ lang, children }: DocumentShellProps) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn(fontVariables, "h-full")}>
+    <html lang={lang} suppressHydrationWarning className={cn(fontVariables, "h-full")}>
       <head>
         {/* Cacheable theme tokens — separate from Tailwind so public CSP can omit style nonces. */}
         {/* eslint-disable-next-line @next/next/no-css-tags -- intentional static `/theme-vars.css` route (ISR-safe CSP) */}
@@ -59,10 +63,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://image.mux.com" />
         <link rel="preconnect" href="https://cdn.shopify.com" />
       </head>
-      <body className="relative flex min-h-dvh flex-col bg-background text-foreground">
-        {/* Theme boot lives in `[slug]/(site)` / `(session)` layouts — session needs a CSP nonce. */}
-        {children}
-      </body>
+      <body className="relative flex min-h-dvh flex-col bg-background text-foreground">{children}</body>
     </html>
   );
 }

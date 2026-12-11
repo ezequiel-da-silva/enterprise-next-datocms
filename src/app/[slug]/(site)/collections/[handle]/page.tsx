@@ -17,6 +17,7 @@ import {
 import { getStaticParamsCollectionPages } from "@/infra/datocms/static-params";
 import { getStorefrontCollectionByHandle } from "@/infra/shopify/storefront";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import {
   catalogListingShouldNoIndex,
   filterAndSortCatalogProducts,
@@ -53,9 +54,10 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
   const locale = slug as AppLocale;
   const filters = parseCatalogSearchParams(await searchParams);
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
-  const [result, seoResult, storefront] = await Promise.all([
+  const [result, seoResult, siteOg, storefront] = await Promise.all([
     getCollectionPageByHandle(locale, handle, isEnabled),
     getSiteSeo(locale, isEnabled),
+    resolveSiteOgImage(locale, isEnabled),
     getStorefrontCollectionByHandle(handle, locale),
   ]);
   if ("errors" in result || !result.data.collectionPage) {
@@ -69,7 +71,7 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
     faviconMetaTags: result.data._site.faviconMetaTags,
     seoSettingsSocial: page.seo,
     fallbackTitle: page.title,
-    fallbackOgImage: page.seo?.image?.url ?? storefront?.image?.url ?? identity.fallbackOgImage,
+    fallbackOgImage: page.seo?.image?.url ?? storefront?.image?.url ?? siteOg,
     fallbackDescription: page.description?.trim() || identity.description,
     hreflangPaths: buildLocaleAlternatePaths((l) => collectionPagePath(l, handle)),
   });

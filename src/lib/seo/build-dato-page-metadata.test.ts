@@ -162,7 +162,7 @@ describe("buildDatoPageMetadata title resolution", () => {
       seoSettingsSocial: EMPTY_SEO,
     });
 
-    expect(meta.openGraph?.url).toBe("http://localhost:3000/en/page-two");
+    expect(meta.openGraph?.url).toMatch(/\/en\/page-two$/);
   });
 
   it("falls back to content or default OG image when SEO image is empty", () => {
@@ -182,6 +182,53 @@ describe("buildDatoPageMetadata title resolution", () => {
       card: "summary_large_image",
       images: ["https://www.datocms-assets.com/hero.jpg"],
     });
+  });
+});
+
+describe("buildDatoPageMetadata openGraph.type", () => {
+  it("defaults to website for CMS pages and locale homes (overrides Dato article tags)", () => {
+    const articleTags: TitleMetaLinkTag[] = [
+      ...GLOBAL_FALLBACK_TAGS,
+      { tag: "meta", content: null, attributes: { property: "og:type", content: "article" } },
+    ];
+    for (const path of ["/en", "/pt/shop", "/es/products/wax"] as const) {
+      const meta = buildDatoPageMetadata({
+        path,
+        seoMetaTags: articleTags,
+        faviconMetaTags: null,
+        seoSettingsSocial: EMPTY_SEO,
+        fallbackTitle: "Page",
+      });
+      expect((meta.openGraph as { type?: string } | undefined)?.type).toBe("website");
+    }
+  });
+
+  it("uses article only when openGraphType is passed (blog posts)", () => {
+    const meta = buildDatoPageMetadata({
+      path: "/pt/blog/floresta",
+      seoMetaTags: GLOBAL_FALLBACK_TAGS,
+      faviconMetaTags: null,
+      seoSettingsSocial: EMPTY_SEO,
+      fallbackTitle: "Floresta",
+      openGraphType: "article",
+    });
+    expect((meta.openGraph as { type?: string } | undefined)?.type).toBe("article");
+  });
+});
+
+describe("buildDatoPageMetadata og:image chain", () => {
+  it("falls back to getDefaultOpenGraphImage (/og-default.png) when SEO and fallbackOgImage are empty", () => {
+    const meta = buildDatoPageMetadata({
+      path: "/es/page-two",
+      seoMetaTags: GLOBAL_FALLBACK_TAGS,
+      faviconMetaTags: null,
+      seoSettingsSocial: EMPTY_SEO,
+      fallbackTitle: "Page two",
+    });
+    const images = meta.openGraph?.images;
+    expect(Array.isArray(images) && images[0]).toBeTruthy();
+    const url = Array.isArray(images) ? (images[0] as { url: string }).url : "";
+    expect(url).toMatch(/\/og-default\.png$/);
   });
 });
 

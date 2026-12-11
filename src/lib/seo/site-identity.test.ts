@@ -40,5 +40,30 @@ describe("buildSiteIdentity", () => {
     const identity = buildSiteIdentity({ seo: null });
     expect(identity.siteName.length).toBeGreaterThan(0);
     expect(identity.sameAs).toEqual([]);
+    expect(identity.fallbackOgImage).toMatch(/\/og-default\.png$/);
+  });
+
+  it("uses seoEn fallbackSeo.image when locale image is empty", () => {
+    const identity = buildSiteIdentity({
+      seo: {
+        siteName: "Acme PT",
+        titleSuffix: null,
+        facebookPageUrl: null,
+        twitterAccount: null,
+        fallbackSeo: { title: "PT", description: "PT", image: null },
+      },
+      seoEn: {
+        siteName: "Acme",
+        titleSuffix: null,
+        facebookPageUrl: null,
+        twitterAccount: null,
+        fallbackSeo: {
+          title: "EN",
+          description: "EN",
+          image: { url: "https://www.datocms-assets.com/en-og.jpg" },
+        },
+      },
+    });
+    expect(identity.fallbackOgImage).toBe("https://www.datocms-assets.com/en-og.jpg");
   });
 });

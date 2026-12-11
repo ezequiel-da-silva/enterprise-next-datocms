@@ -1,6 +1,6 @@
 import { getDefaultOpenGraphImage, getSiteBaseUrl } from "@/lib/seo/site-config";
 import { searchResultsPath } from "@/lib/datocms/search-query";
-import { isAppLocale, type AppLocale } from "@/constants/i18n";
+import type { AppLocale } from "@/constants/i18n";
 import { buildHreflangAlternates } from "@/lib/seo/hreflang";
 import { appLocaleFromPath, openGraphAlternateLocales, openGraphLocale } from "@/lib/seo/locale-tags";
 import type { Metadata } from "next";
@@ -10,12 +10,6 @@ import {
   resolveSpecializedImage,
   type SpecializedImageBlockLike,
 } from "@/lib/datocms/resolve-specialized-image";
-
-/** Locale home (`/en`, `/pt`, `/es`) — Open Graph must be `website`, not `article`. */
-function isLocaleHomePath(path: string): boolean {
-  const parts = path.split("/").filter(Boolean);
-  return parts.length === 1 && isAppLocale(parts[0]!);
-}
 
 /** Hero / cover quando o campo SEO de imagem está vazio. */
 export function cmsContentOgImage(input: {
@@ -49,6 +43,11 @@ type BuildArgs = {
   fallbackOgImage?: string | null;
   /** Usada quando nem o campo SEO nem `_seoMetaTags` trazem descrição (ex.: PDP sem copy). */
   fallbackDescription?: string | null;
+  /**
+   * Open Graph type. Default `website` (overrides Dato `_seoMetaTags` `og:type`).
+   * Pass `article` only for blog posts.
+   */
+  openGraphType?: "website" | "article";
 };
 
 /**
@@ -64,6 +63,7 @@ export function buildDatoPageMetadata({
   fallbackTitle,
   fallbackOgImage,
   fallbackDescription,
+  openGraphType = "website",
 }: BuildArgs): Metadata {
   const baseUrl = getSiteBaseUrl();
   const canonicalPath = path.startsWith("/") ? path : `/${path}`;
@@ -86,7 +86,8 @@ export function buildDatoPageMetadata({
     url: canonical,
     locale: openGraphLocale(pageLocale),
     ...(alternateLocale ? { alternateLocale } : {}),
-    ...(isLocaleHomePath(canonicalPath) ? { type: "website" as const } : {}),
+    /* Always set — do not inherit Dato `og:type=article` on non-posts. */
+    type: openGraphType,
   };
   const twitterBase = typeof fromTags.twitter === "object" && fromTags.twitter ? fromTags.twitter : {};
   const twitterTitle = resolvedTitle ? { title: resolvedTitle } : {};

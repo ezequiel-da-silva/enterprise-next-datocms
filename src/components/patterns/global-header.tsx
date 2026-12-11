@@ -5,7 +5,7 @@ import {
   LazyLocaleSwitcher,
   LazyWishlistHeaderButton,
 } from "@/components/patterns/global-header-lazy";
-import { HeaderNav } from "@/components/patterns/header-nav";
+import { HeaderNavLazy } from "@/components/patterns/header-nav-lazy";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { NavigationData } from "@/infra/datocms/types-navigation";
 import { isNavigationMegaMenu } from "@/lib/datocms/is-navigation-mega-menu";
@@ -126,7 +126,7 @@ export function GlobalHeader({
 
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 lg:gap-1.5 xl:gap-2">
           {menuLinks.length > 0 ? (
-            <HeaderNav
+            <HeaderNavLazy
               menuLinks={menuLinks}
               locale={locale}
               themeToggle={themeToggle}
