@@ -2,6 +2,7 @@ import { submitBackInStock } from "@/app/actions/back-in-stock";
 import { addToCart, buyNow } from "@/app/actions/cart";
 import { ArchivedProductFallback } from "@/components/patterns/archived-product-fallback";
 import { ProductPageArticle } from "@/components/patterns/product-page-article";
+import { ProductPdpBelowFold } from "@/components/patterns/product-pdp-below-fold";
 import type { ProductQuestionItem } from "@/components/patterns/product-qa-section";
 import { parseReviewMedia } from "@/lib/datocms/parse-review-media";
 import type { ProductReviewItem } from "@/components/patterns/product-reviews-section";
@@ -16,12 +17,7 @@ import { areVolumeCheckoutDiscountsLive } from "@/lib/shopify/volume-discounts-l
 import { getProductsIndexPage, productsIndexLabel, productsIndexPath } from "@/infra/datocms/get-products-index-page";
 import { productPagePath } from "@/lib/datocms/product-page-path";
 import { getStaticParamsProductPages } from "@/infra/datocms/static-params";
-import {
-  getStorefrontBestSellers,
-  getStorefrontCollectionByHandle,
-  getStorefrontProductByHandle,
-} from "@/infra/shopify/storefront";
-import { pickRelatedProducts } from "@/lib/storefront/related-products";
+import { getStorefrontProductByHandle } from "@/infra/shopify/storefront";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
@@ -31,6 +27,7 @@ import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 
 type ProductPdpProps = {
   params: Promise<{ slug: string; handle: string }>;
@@ -117,15 +114,8 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       />
     );
   }
-  const primaryCollectionHandle = commerceMeta?.primaryCollectionHandle?.trim();
-  const relatedSource = primaryCollectionHandle
-    ? ((await getStorefrontCollectionByHandle(primaryCollectionHandle, locale))?.products ?? [])
-    : [];
-  const relatedProducts = pickRelatedProducts(
-    relatedSource.length > 0 ? relatedSource : await getStorefrontBestSellers(locale, 8),
-    page.shopifyHandle?.trim() || handle,
-    8,
-  );
+  const primaryCollectionHandle = commerceMeta?.primaryCollectionHandle?.trim() || null;
+  const productHandle = page.shopifyHandle?.trim() || handle;
   const reviews: ProductReviewItem[] = (page.reviews ?? [])
     .filter((row): row is NonNullable<typeof row> => Boolean(row?.id))
     .map((row) => ({
@@ -149,11 +139,12 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       editingUrl: row._editingUrl?.trim() || null,
     }))
     .filter((row) => row.question && row.answer);
+  const belfortObjections = commerceMeta?.objecoesBelfort ?? [];
 
   return (
     <ProductPageArticle
       locale={locale}
-      handle={page.shopifyHandle?.trim() || handle}
+      handle={productHandle}
       title={page.title?.trim() || handle}
       description={page.description?.trim() || null}
       badge={page.badge}
@@ -180,10 +171,30 @@ export default async function ProductPdpPage({ params }: ProductPdpProps) {
       reviews={reviews}
       questions={questions}
       hormoziOffer={commerceMeta?.ofertaHormozi ?? null}
-      belfortObjections={commerceMeta?.objecoesBelfort ?? []}
-      relatedProducts={relatedProducts}
+      belfortObjections={belfortObjections}
       whatsappB2bPhone={process.env.NEXT_PUBLIC_WHATSAPP_B2B_PHONE?.trim() || null}
       showVolumeDiscountBadges={areVolumeCheckoutDiscountsLive()}
+      belowFold={
+        <Suspense
+          fallback={
+            <div className="mt-12 space-y-4" aria-busy="true">
+              <div className="h-8 w-48 animate-pulse rounded bg-muted" />
+              <div className="h-32 w-full animate-pulse rounded bg-muted" />
+            </div>
+          }
+        >
+          <ProductPdpBelowFold
+            locale={locale}
+            handle={productHandle}
+            primaryCollectionHandle={primaryCollectionHandle}
+            reviews={reviews}
+            questions={questions}
+            belfortObjections={belfortObjections}
+            pdpCopy={pdpCopy}
+            cartCopy={cartCopy}
+          />
+        </Suspense>
+      }
     />
   );
 }

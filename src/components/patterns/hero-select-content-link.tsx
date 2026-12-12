@@ -15,7 +15,7 @@ type HeroTrackedPrimaryCtaProps = {
 };
 
 const INHERIT_LINK =
-  "inline-flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "touch-target inline-flex items-center justify-center gap-2 px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** Primary hero CTA with GA4 `select_content` (beacon-safe on navigate). */
 export function HeroTrackedPrimaryCta({

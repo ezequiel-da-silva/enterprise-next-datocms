@@ -6,7 +6,7 @@ import type { AppLocale } from "@/constants/i18n";
 import { ACCOUNT_COPY } from "@/lib/i18n/account-copy";
 import { CART_COPY } from "@/lib/i18n/cart-copy";
 import { CART_COUNT_COOKIE, readCartCountCookie } from "@/lib/shopify/cart-cookie";
-import { CUSTOMER_PRESENT_COOKIE } from "@/lib/shopify/customer-session";
+import { CUSTOMER_PRESENT_COOKIE } from "@/lib/shopify/customer-session-public";
 import { useSyncExternalStore } from "react";
 
 function readCookie(name: string): string | undefined {

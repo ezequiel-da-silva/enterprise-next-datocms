@@ -3,6 +3,8 @@
 import type { AppLocale } from "@/constants/i18n";
 import type { CartSnapshot } from "@/core/entities/cart";
 import type { CartDrawerLineActions } from "@/components/patterns/cart-drawer-line-actions";
+import { cartBeginCheckoutPayload } from "@/lib/analytics/cart-begin-checkout";
+import { trackViewCart } from "@/lib/analytics/ecommerce";
 import type { CartDrawerCopy } from "@/lib/i18n/cart-drawer-copy";
 import { cartPath } from "@/lib/shopify/cart-cookie";
 import type { EmptyStateCollection } from "@/lib/storefront/empty-state-collection";
@@ -10,6 +12,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -89,6 +92,7 @@ export function CartDrawerProvider({
   const [open, setOpen] = useState(false);
   const [cart, setCart] = useState<CartSnapshot | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const lastViewCartKeyRef = useRef<string | null>(null);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -111,6 +115,19 @@ export function CartDrawerProvider({
     },
     [locale, loadCartSnapshot],
   );
+
+  useEffect(() => {
+    if (!open || !cart || cart.lines.length === 0) {
+      if (!open) lastViewCartKeyRef.current = null;
+      return;
+    }
+    const key = `${cart.id}:${cart.totalQuantity}`;
+    if (lastViewCartKeyRef.current === key) return;
+    const payload = cartBeginCheckoutPayload(cart);
+    if (!payload) return;
+    lastViewCartKeyRef.current = key;
+    trackViewCart(payload);
+  }, [open, cart]);
 
   const syncCart = useCallback(async () => {
     setCart(await loadCartSnapshot(locale));

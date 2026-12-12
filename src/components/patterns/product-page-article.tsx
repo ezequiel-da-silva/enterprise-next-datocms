@@ -8,18 +8,12 @@ import {
   PdpConversionBlocks,
   PdpGuaranteeNote,
 } from "@/components/patterns/pdp-conversion-blocks";
-import {
-  ProductQaSection,
-  type ProductQuestionItem,
-} from "@/components/patterns/product-qa-section";
+import type { ProductQuestionItem } from "@/components/patterns/product-qa-section";
 import type {
   BelfortObjectionItem,
   HormoziOffer,
 } from "@/core/entities/shopify-metafields";
-import {
-  ProductReviewsSection,
-  type ProductReviewItem,
-} from "@/components/patterns/product-reviews-section";
+import type { ProductReviewItem } from "@/components/patterns/product-reviews-section";
 import { ProductSizeGuide } from "@/components/patterns/product-size-guide";
 import {
   ProductSpecsTable,
@@ -30,6 +24,7 @@ import {
   resolveGalleryMainImageUrl,
   toGalleryItemsFromMedia,
 } from "@/lib/shopify/product-gallery-items";
+import type { ReactNode } from "react";
 import { preload } from "react-dom";
 import {
   ProductVariantPicker,
@@ -38,14 +33,11 @@ import {
   type ProductPickerVariant,
   type ProductPickerWishlist,
 } from "@/components/patterns/product-variant-picker";
-import { RecentlyViewedSection } from "@/components/patterns/recently-viewed-section";
-import { RecentlyViewedTracker } from "@/components/patterns/recently-viewed-tracker";
 import { JsonLdScript } from "@/components/patterns/seo-manager";
 import { ShopifyCdnPreconnect } from "@/components/patterns/shopify-cdn-preconnect";
 import type { AppLocale } from "@/constants/i18n";
 import { isShopifyVariantId } from "@/core/entities/cart";
 import type {
-  StorefrontCollectionProduct,
   StorefrontProduct,
   StorefrontProductImage,
 } from "@/infra/shopify/storefront";
@@ -114,8 +106,11 @@ type ProductPageArticleProps = {
   whatsappB2bPhone?: string | null;
   /** When true, PDP volume "% OFF" badges are shown (Shopify automatic discounts live). */
   showVolumeDiscountBadges?: boolean;
-  /** Server-fetched related products (primary collection → best sellers) for the showcase fill. */
-  relatedProducts?: StorefrontCollectionProduct[];
+  /**
+   * Reviews / Q&A / related — rendered after the buy box via Suspense from the page.
+   * Kept out of the critical SSR path so the buy box is in the first HTML flush.
+   */
+  belowFold?: ReactNode;
 };
 
 function availabilityLabel(copy: PdpCopy, available: boolean): string {
@@ -315,7 +310,7 @@ export function ProductPageArticle({
   belfortObjections = [],
   whatsappB2bPhone = null,
   showVolumeDiscountBadges = false,
-  relatedProducts = [],
+  belowFold = null,
 }: ProductPageArticleProps) {
   const path = productPagePath(locale, handle);
   const mergedQuestions = mergeProductQuestions(questions, belfortObjections);
@@ -553,18 +548,7 @@ export function ProductPageArticle({
 
       {techDetails}
 
-      <ProductReviewsSection locale={locale} reviews={reviews} copy={pdpCopy} />
-      <ProductQaSection questions={mergedQuestions} copy={pdpCopy} />
-
-      <RecentlyViewedTracker handle={handle} />
-      <RecentlyViewedSection
-        locale={locale}
-        title={cartCopy.recentlyViewedTitle}
-        excludeHandle={handle}
-        relatedProducts={relatedProducts}
-        relatedTitle={pdpCopy.relatedTitle}
-        className="mt-12 space-y-4"
-      />
+      {belowFold}
     </Container>
   );
 }

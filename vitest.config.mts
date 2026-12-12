@@ -12,6 +12,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(root, "./src"),
+      /* Unit tests import server modules that guard with `import "server-only"`. */
+      "server-only": path.resolve(root, "./src/test/server-only-stub.ts"),
     },
   },
 });

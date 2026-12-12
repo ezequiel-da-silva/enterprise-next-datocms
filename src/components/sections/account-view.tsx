@@ -8,7 +8,7 @@ import { crumbsToNavItems, homeBreadcrumbLabel } from "@/lib/seo/breadcrumb-labe
 import { formatStorefrontMoney } from "@/lib/shopify/format-money";
 import { AccountOAuthLocalNotice } from "@/components/patterns/account-oauth-local-notice";
 import type { AccountOAuthLocalNotice as AccountOAuthLocalNoticeContent } from "@/lib/shopify/account-oauth-setup-hint";
-import { accountPath } from "@/lib/shopify/customer-session";
+import { accountPath } from "@/lib/shopify/customer-session-public";
 
 type AccountViewProps = {
   locale: AppLocale;

@@ -63,6 +63,9 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
   if ("errors" in result || !result.data.collectionPage) {
     return buildUnavailableMetadata("Collection");
   }
+  if (!storefront) {
+    return buildUnavailableMetadata("Collection");
+  }
   const page = result.data.collectionPage;
   const identity = buildSiteIdentity({ seo: pickSiteSeo(seoResult) });
   const meta = buildDatoPageMetadata({
@@ -100,18 +103,17 @@ export default async function CollectionPlpPage({ params, searchParams }: Collec
   if ("errors" in result || !result.data.collectionPage) {
     notFound();
   }
+  if (!storefront) {
+    notFound();
+  }
 
   const page = result.data.collectionPage;
-  const enrichedProducts = storefront
-    ? enrichCatalogProducts(storefront.products, pages)
-    : [];
+  const enrichedProducts = enrichCatalogProducts(storefront.products, pages);
   const filteredProducts = filterAndSortCatalogProducts(enrichedProducts, filters);
-  const enrichedStorefront = storefront
-    ? {
-        ...storefront,
-        products: filteredProducts,
-      }
-    : null;
+  const enrichedStorefront = {
+    ...storefront,
+    products: filteredProducts,
+  };
   const quickAdd = resolveCatalogQuickAdd(locale, addToCart, cartCopy);
   return (
     <CollectionPageArticle

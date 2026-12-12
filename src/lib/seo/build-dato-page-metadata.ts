@@ -155,8 +155,12 @@ export function buildDatoPageMetadata({
 
   const hreflang = hreflangPaths ? buildHreflangAlternates(hreflangPaths) : undefined;
 
+  /* Drop robots from Dato `_seoMetaTags` so we never emit conflicting duplicate meta robots. */
+  const fromTagsWithoutRobots = { ...fromTags };
+  delete fromTagsWithoutRobots.robots;
+
   return {
-    ...fromTags,
+    ...fromTagsWithoutRobots,
     ...fromField,
     metadataBase: new URL(`${baseUrl}/`),
     alternates: {

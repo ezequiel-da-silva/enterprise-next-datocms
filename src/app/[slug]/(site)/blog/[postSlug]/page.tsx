@@ -173,6 +173,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             className="h-auto w-full object-cover"
             sizes="(max-width: 768px) 100vw, 720px"
             fallbackAlt={post.postTitle}
+            priority
           />
         </figure>
       ) : null}

@@ -79,10 +79,10 @@ export function ProductShippingEstimate({ locale, subtotal, copy }: ProductShipp
             placeholder={copy.cepPlaceholder}
             value={cep}
             onChange={(e) => setCep(formatCepInput(e.target.value))}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="min-h-[44px] w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </div>
-        <Button type="submit" variant="outline" disabled={loading} className="px-3 py-2">
+        <Button type="submit" variant="outline" disabled={loading} className="touch-target px-3">
           {copy.submit}
         </Button>
       </form>
