@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.71.1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.71.0...next-dato-v0.71.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ci:** pass Shopify Storefront secrets to Lighthouse PLP smoke ([de1bc7d](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/de1bc7d8070c4430321484c95cefb746d1d2770d))
+
+
+### Refactoring
+
+* **app:** streamline App Router layout structure, extract DocumentShell, and optimize code-splitting for headers and cart ([c9c9366](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/c9c936629112f3922df4569be772a99a622a53dd))
+* **pdp:** defer below-fold content on product pages with Suspense, optimize analytics events, and add server-only guards ([691a4b2](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/691a4b26193ea8e8e0ac4d086d748c0710474f11))
+
+
+### Chores
+
+* **deps:** resolve package.json conflict with main (keep server-only) ([4a886cf](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/4a886cf77fe20828f02ea01c5e93a7345f76aacf))
+
 ## [0.71.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.70.0...next-dato-v0.71.0) (2026-12-10)
 
 
