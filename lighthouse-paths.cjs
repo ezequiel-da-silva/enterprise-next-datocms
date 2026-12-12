@@ -4,6 +4,7 @@
  *
  * Defaults: home + PDP + PLP (handles alinhados a E2E / Shopify Hydrogen demo).
  * O smoke em lighthouse.yml exige HTTP 200 e ausência de noindex em cada path.
+ * PLP precisa de Storefront em build+runtime (ver lighthouse.yml); sem Shopify → 404.
  *
  * Override opcional: LHCI_PATHS="/en,/en/about" (lista separada por vírgulas).
  * Base: LHCI_BASE_URL (default http://127.0.0.1:3000).

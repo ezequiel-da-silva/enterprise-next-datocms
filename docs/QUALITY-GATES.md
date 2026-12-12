@@ -73,7 +73,7 @@ CI: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`.github/workflo
 - Hydrated badges (wishlist/cart from `localStorage`): reserve space / stable layout to avoid CLS
 - CSS via external `/_next` links under prod CSP — `experimental.inlineCss` stays off ([SECURITY.md](./SECURITY.md))
 
-**Measure:** `npm run build && npm run start:prod` — not `next dev` for Lighthouse. CI Lighthouse uses `start:standalone` ([`lighthouse.yml`](../.github/workflows/lighthouse.yml)); paths come from [`lighthouse-paths.cjs`](../lighthouse-paths.cjs) (home + PDP + PLP; override with `LHCI_PATHS`).
+**Measure:** `npm run build && npm run start:prod` — not `next dev` for Lighthouse. CI Lighthouse uses `start:standalone` ([`lighthouse.yml`](../.github/workflows/lighthouse.yml)); paths come from [`lighthouse-paths.cjs`](../lighthouse-paths.cjs) (home + PDP + PLP; override with `LHCI_PATHS`). PLP smoke needs `SHOPIFY_STOREFRONT_ACCESS_TOKEN` + `SHOPIFY_STORE_DOMAIN` (same secrets as shop E2E) because missing Storefront data is a real 404.
 
 **Real users:** Vercel Speed Insights, after cookie consent (enable it in the Vercel dashboard; see `SPEED_INSIGHTS_ENABLED` in `.env.example`). Target at p75: LCP < 2.5 s, INP < 200 ms, CLS < 0.1. Server errors: filter Vercel Logs by `scope` / `level:error` ([SECURITY.md → Logs de erro](./SECURITY.md#logs-de-erro)).
 
