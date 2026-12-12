@@ -38,6 +38,9 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://example.com
           NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
           DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
+          # PLP soft-404s without Storefront; needed at build so prerender does not bake 404.
+          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
 
       # O servidor standalone precisa do token em runtime (rotas dinâmicas).
       # O LHCI reutiliza este processo — sem segundo boot.
@@ -49,6 +52,8 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://example.com
           NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
           DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
+          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
 
       # `is-crawlable` vale ~31% da categoria SEO: um único `noindex` derruba a nota
       # para 0.69 e falha o gate sem dizer porquê. Falhar aqui aponta a causa.
@@ -71,7 +76,7 @@ jobs:
             code=$(curl -s -D "${headers}" -o "${body}" -w '%{http_code}' --max-time 20 "${BASE}${path}")
             echo "GET ${path} → ${code}"
             if [ "${code}" != "200" ]; then
-              echo "::error::Expected HTTP 200 for ${path} (got ${code}). Check DATOCMS_API_TOKEN and CMS content for this slug."
+              echo "::error::Expected HTTP 200 for ${path} (got ${code}). Check DATOCMS_API_TOKEN, SHOPIFY_STOREFRONT_ACCESS_TOKEN / SHOPIFY_STORE_DOMAIN, and CMS/Shopify content for this slug."
               exit 1
             fi
             if grep -qiE '<meta name="robots"[^>]*noindex' "${body}"; then
@@ -98,6 +103,8 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://example.com
           NEXT_PUBLIC_DATOCMS_BASE_EDITING_URL: https://boilerplate-dato.admin.datocms.com
           DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}
+          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
 
       - name: Upload Lighthouse Artifacts
         if: always()

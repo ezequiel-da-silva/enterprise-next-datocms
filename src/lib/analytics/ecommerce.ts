@@ -76,6 +76,11 @@ export function trackBeginCheckout(payload: EcommercePayload): void {
   gtagSafe("event", "begin_checkout", withNormalizedPayload(payload));
 }
 
+/** GA4 `view_cart` — no-op without browser gtag (SSR or pre-consent). */
+export function trackViewCart(payload: EcommercePayload): void {
+  gtagSafe("event", "view_cart", withNormalizedPayload(payload));
+}
+
 /** GA4 `remove_from_cart` — no-op without browser gtag (SSR or pre-consent). */
 export function trackRemoveFromCart(payload: EcommercePayload): void {
   gtagSafe("event", "remove_from_cart", withNormalizedPayload(payload));

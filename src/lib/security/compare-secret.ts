@@ -1,3 +1,5 @@
+import "server-only";
+
 import { timingSafeEqual } from "node:crypto";
 
 /** Comparação constante no tempo — evita timing attacks em tokens de preview. */

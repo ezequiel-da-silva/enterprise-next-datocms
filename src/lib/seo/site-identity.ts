@@ -16,7 +16,7 @@ export type SiteIdentity = {
   description: string;
   fallbackTitle: string;
   titleSuffix: string | null;
-  fallbackOgImage?: string;
+  fallbackOgImage: string;
   logoUrl?: string;
   sameAs: string[];
 };
@@ -44,6 +44,8 @@ function uniqueSafeUrls(urls: Array<string | undefined | null>): string[] {
 
 export function buildSiteIdentity(input: {
   seo?: SiteGlobalSeo | null;
+  /** When locale `fallbackSeo.image` is empty, use the default-locale global SEO image. */
+  seoEn?: SiteGlobalSeo | null;
   logoUrl?: string | null;
   socialLinks?: Pick<SocialLinkNav, "url">[] | null;
 }): SiteIdentity {
@@ -56,7 +58,8 @@ export function buildSiteIdentity(input: {
     process.env.NEXT_PUBLIC_SITE_DESCRIPTION?.trim() ||
     DEFAULT_SITE_DESCRIPTION;
   const fallbackTitle = seo?.fallbackSeo?.title?.trim() || siteName;
-  const cmsOg = seo?.fallbackSeo?.image?.url?.trim();
+  const cmsOg =
+    seo?.fallbackSeo?.image?.url?.trim() || input.seoEn?.fallbackSeo?.image?.url?.trim();
   const fallbackOgImage = cmsOg || getDefaultOpenGraphImage();
   const logoUrl = input.logoUrl?.trim() || process.env.NEXT_PUBLIC_ORGANIZATION_LOGO_URL?.trim() || undefined;
   const envSameAs =

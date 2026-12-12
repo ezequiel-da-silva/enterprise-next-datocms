@@ -1,3 +1,5 @@
+import "server-only";
+
 import {
   customerSessionSchema,
   oauthHandshakeSchema,
@@ -6,12 +8,20 @@ import {
 } from "@/core/entities/customer-session";
 import { seal, unseal } from "@/lib/security/sealed-cookie";
 import { isCartEnabled } from "@/lib/shopify/cart-cookie";
+import {
+  CUSTOMER_COOKIE,
+  CUSTOMER_PRESENT_COOKIE,
+  OAUTH_COOKIE,
+  accountPath,
+} from "@/lib/shopify/customer-session-public";
 import { createHash, randomBytes } from "node:crypto";
 
-export const CUSTOMER_COOKIE = "nd-customer";
-/** Non-httpOnly presence flag for the header account badge (static layout hydration). */
-export const CUSTOMER_PRESENT_COOKIE = "nd-customer-ui";
-export const OAUTH_COOKIE = "nd-oauth";
+export {
+  CUSTOMER_COOKIE,
+  CUSTOMER_PRESENT_COOKIE,
+  OAUTH_COOKIE,
+  accountPath,
+};
 
 const CUSTOMER_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 30;
 const OAUTH_COOKIE_MAX_AGE_SEC = 60 * 10;
@@ -100,8 +110,4 @@ export function randomToken(bytes = 32): string {
 /** PKCE (RFC 7636) S256 challenge for a verifier. */
 export function codeChallengeFor(verifier: string): string {
   return createHash("sha256").update(verifier, "ascii").digest("base64url");
-}
-
-export function accountPath(locale: string): string {
-  return `/${locale}/account`;
 }

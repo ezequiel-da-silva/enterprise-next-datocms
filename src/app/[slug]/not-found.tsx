@@ -1,1 +1,1 @@
-export { default } from "../not-found";
+export { default, generateMetadata } from "../(edge)/not-found";

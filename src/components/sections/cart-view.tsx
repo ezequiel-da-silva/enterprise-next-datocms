@@ -6,6 +6,7 @@ import { CheckoutTrustStrip } from "@/components/patterns/checkout-trust-strip";
 import { EmptyStateCollectionGrid } from "@/components/patterns/empty-state-collection-grid";
 import { FreeShippingMeter } from "@/components/patterns/free-shipping-meter";
 import { RecentlyViewedSection } from "@/components/patterns/recently-viewed-section";
+import { ViewCartTracker } from "@/components/patterns/view-cart-tracker";
 import type { AppLocale } from "@/constants/i18n";
 import { CART_MAX_QUANTITY } from "@/core/entities/cart";
 import type { StorefrontCart, StorefrontCartLine } from "@/infra/shopify/cart";
@@ -222,6 +223,7 @@ export function CartView({
 
   return (
     <Container as="section" size="sm" name="CartView" data-ui-section="CartView" className="py-12">
+      <ViewCartTracker cart={cart} />
       <header className="space-y-4">
         <BreadcrumbNav
           locale={locale}
