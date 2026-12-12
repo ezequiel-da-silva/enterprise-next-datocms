@@ -8,6 +8,7 @@ import {
 } from "@/components/patterns/add-to-cart-button";
 import type { AppLocale } from "@/constants/i18n";
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
+import { toGa4Item } from "@/lib/analytics/ga4-item";
 import { cn } from "@/lib/cn";
 import type { QuickAddCopy } from "@/lib/i18n/quick-add-copy";
 import {
@@ -225,13 +226,13 @@ export function CatalogProductQuickAdd({
                       cartHref={cartHref}
                       copy={cartCopy}
                       currency={selectedVariant.price.currencyCode}
-                      item={{
-                        item_id: handle,
-                        item_name: title,
+                      item={toGa4Item({
+                        itemId: handle,
+                        itemName: title,
                         price: Number(selectedVariant.price.amount) || 0,
                         quantity: 1,
-                        item_variant: selectedVariant.selectedOptions.map((o) => o.value).join(" / ") || undefined,
-                      }}
+                        selectedOptions: selectedVariant.selectedOptions,
+                      })}
                     />
                   ) : null}
                 </div>

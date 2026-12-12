@@ -4,7 +4,7 @@ import { BreadcrumbNav } from "@/components/patterns/breadcrumb-nav";
 import { JsonLdScript } from "@/components/patterns/seo-manager";
 import { StructuredTextRenderer } from "@/components/patterns/structured-text-renderer";
 import type { AppLocale } from "@/constants/i18n";
-import { isAppLocale, toDatoSiteLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale, toDatoSiteLocale } from "@/constants/i18n";
 import {
   blogIndexLabel,
   blogIndexPath,
@@ -13,6 +13,7 @@ import {
 import { getCategoryBySlug, getPostsByCategory } from "@/infra/datocms/get-blog";
 import { getStaticParamsCategories } from "@/infra/datocms/static-params";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { buildListingPageJsonLd } from "@/lib/seo/build-listing-page-jsonld";
 import {
@@ -40,7 +41,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug, categorySlug } = await params;
   if (!isAppLocale(slug)) {
-    return buildUnavailableMetadata("Categoria");
+    return buildUnavailableMetadata(unavailableFallbackTitle("category", DEFAULT_APP_LOCALE));
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   ]);
 
   if ("errors" in result || !result.data.category) {
-    return buildUnavailableMetadata("Categoria");
+    return buildUnavailableMetadata(unavailableFallbackTitle("category", locale));
   }
 
   const { category, _site } = result.data;

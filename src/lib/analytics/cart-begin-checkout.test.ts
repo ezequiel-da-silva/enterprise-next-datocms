@@ -48,9 +48,30 @@ describe("cartBeginCheckoutPayload", () => {
           item_name: "Wax",
           price: 0,
           quantity: 1,
-          item_variant: undefined,
         },
       ],
+    });
+  });
+
+  it("strips Default Title from item_variant", () => {
+    expect(
+      cartBeginCheckoutPayload({
+        subtotal: { amount: "10", currencyCode: "USD" },
+        lines: [
+          {
+            productHandle: "gift",
+            productTitle: "Gift",
+            unitPrice: { amount: "10" },
+            quantity: 1,
+            variantTitle: "Default Title",
+          },
+        ],
+      })?.items[0],
+    ).toEqual({
+      item_id: "gift",
+      item_name: "Gift",
+      price: 10,
+      quantity: 1,
     });
   });
 });

@@ -7,7 +7,8 @@ import type { ProductQuestionItem } from "@/components/patterns/product-qa-secti
 import { parseReviewMedia } from "@/lib/datocms/parse-review-media";
 import type { ProductReviewItem } from "@/components/patterns/product-reviews-section";
 import type { AppLocale } from "@/constants/i18n";
-import { isAppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
 import { getProductCommerceMeta } from "@/infra/datocms/get-product-commerce-meta";
 import { getProductPageByHandle } from "@/infra/datocms/get-product-page";
@@ -45,7 +46,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: ProductPdpProps): Promise<Metadata> {
   const { slug, handle } = await params;
   if (!isAppLocale(slug) || !handle.trim()) {
-    return buildUnavailableMetadata("Product");
+    return buildUnavailableMetadata(unavailableFallbackTitle("product", DEFAULT_APP_LOCALE));
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: ProductPdpProps): Promise<Met
     getStorefrontProductByHandle(handle, locale),
   ]);
   if ("errors" in result || !result.data.productPage) {
-    return buildUnavailableMetadata("Product");
+    return buildUnavailableMetadata(unavailableFallbackTitle("product", locale));
   }
   const page = result.data.productPage;
   const identity = buildSiteIdentity({ seo: pickSiteSeo(seoResult) });

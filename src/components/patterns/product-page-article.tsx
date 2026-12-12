@@ -19,6 +19,7 @@ import {
   ProductSpecsTable,
   type ProductSpecValues,
 } from "@/components/patterns/product-specs-table";
+import { formatGa4ItemVariant } from "@/lib/analytics/ga4-item";
 import { pdpGalleryPreloadProps } from "@/lib/datocms-image-loader";
 import {
   resolveGalleryMainImageUrl,
@@ -135,18 +136,6 @@ function parsePrice(amount: string): number {
   return Number.isFinite(value) ? value : 0;
 }
 
-function variantLabel(
-  options: { name: string; value: string }[],
-  fallbackTitle?: string,
-): string | undefined {
-  if (options.length > 0) {
-    return options
-      .map((option) => `${option.name}: ${option.value}`)
-      .join(" · ");
-  }
-  const trimmed = fallbackTitle?.trim();
-  return trimmed && trimmed !== "Default Title" ? trimmed : undefined;
-}
 
 function pickerVariants(
   locale: AppLocale,
@@ -208,7 +197,7 @@ function pickerVariants(
       itemName: title,
       price: parsePrice(variant.price.amount),
       currency: variant.price.currencyCode || "USD",
-      itemVariant: variantLabel(variant.selectedOptions, variant.title),
+      itemVariant: formatGa4ItemVariant(variant.selectedOptions, variant.title),
       sku: variant.sku ?? null,
     };
   });
@@ -453,14 +442,14 @@ export function ProductPageArticle({
       as="article"
       size="lg"
       name="ProductPage"
-      className="py-6 lg:py-12"
+      className="py-4 lg:py-12"
       data-datocms-content-link-boundary=""
       {...cmsRecordAttrs({ __typename: "ProductPageRecord", id: recordId })}
       {...(editingUrl ? { "data-datocms-content-link-url": editingUrl } : {})}
     >
       <ShopifyCdnPreconnect />
       <JsonLdScript graph={jsonLd} />
-      <header className="space-y-2 lg:space-y-4">
+      <header className="space-y-1.5 lg:space-y-4">
         <BreadcrumbNav
           locale={locale}
           items={crumbsToNavItems([

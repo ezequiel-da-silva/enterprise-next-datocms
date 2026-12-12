@@ -118,7 +118,7 @@ export function ProductMediaGallery({
                         ? { priority: true, fetchPriority: "high" as const, decoding: "sync" as const }
                         : /* Secondary slides are `lg:hidden` on desktop (0×0) — omit lazy. */
                           { decoding: "async" as const })}
-                      className="mx-auto h-auto max-h-[34svh] w-full object-contain lg:max-h-none"
+                      className="mx-auto h-auto max-h-[28svh] w-full object-contain lg:max-h-none"
                     />
                     <span
                       aria-hidden
@@ -138,7 +138,7 @@ export function ProductMediaGallery({
                       playsInline
                       preload="metadata"
                       poster={item.previewUrl ?? undefined}
-                      className="h-auto max-h-[34svh] w-full bg-muted object-contain lg:max-h-none"
+                      className="h-auto max-h-[28svh] w-full bg-muted object-contain lg:max-h-none"
                       aria-label={item.alt ?? galleryCopy.playVideo}
                     >
                       {item.sources.map((source) => (

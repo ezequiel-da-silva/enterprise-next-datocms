@@ -17,6 +17,7 @@ function variant(overrides: Partial<StorefrontVariant>): StorefrontVariant {
     selectedOptions: [{ name: "Size", value: "M" }],
     image: null,
     sku: null,
+    barcode: null,
     ...overrides,
   };
 }
@@ -100,6 +101,18 @@ describe("buildProductPageJsonLd", () => {
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": getOrganizationId() },
     });
+  });
+
+  it("emits gtin from variant barcode on Offer and Product when single variant", () => {
+    const product = productNode(
+      buildProductPageJsonLd({
+        ...BASE,
+        storefront: storefront({ variants: [variant({ sku: "HAT-1", barcode: "012345678905" })] }),
+      }),
+    );
+    expect(product.sku).toBe("HAT-1");
+    expect(product.gtin).toBe("012345678905");
+    expect(product.offers).toMatchObject({ sku: "HAT-1", gtin: "012345678905" });
   });
 
   it("uses the Shopify vendor as brand, falling back to the organization", () => {

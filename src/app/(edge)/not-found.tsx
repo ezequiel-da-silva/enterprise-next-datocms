@@ -5,7 +5,6 @@ import { blogIndexPath, getBlogIndexPage } from "@/infra/datocms/get-blog-index-
 import { getGlobalSettings, pickGlobalSetting } from "@/infra/datocms/get-global-settings";
 import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import { notFoundCopy } from "@/lib/i18n/not-found-copy";
-import { buildMetadata } from "@/lib/seo";
 import { getSiteName } from "@/lib/seo/site-config";
 import type { Metadata } from "next";
 import { cache } from "react";
@@ -13,6 +12,9 @@ import { cache } from "react";
 /**
  * Root `not-found` must stay free of `headers()` / `draftMode()` — Next includes it in the
  * App Router tree and those APIs would force every public page into dynamic rendering.
+ *
+ * Robots: emit a single `noindex, nofollow` here (do not also set robots on
+ * `buildUnavailableMetadata`) so the HTML does not stack a second `<meta name="robots">`.
  */
 const getNotFoundCmsContext = cache(async () => {
   const locale = DEFAULT_APP_LOCALE;
@@ -30,13 +32,11 @@ const getNotFoundCmsContext = cache(async () => {
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = notFoundCopy(DEFAULT_APP_LOCALE);
-  return buildMetadata({
+  return {
     title: `${copy.title} · ${getSiteName()}`,
     description: copy.description,
-    path: "/",
-    noIndex: true,
-    omitCanonical: true,
-  });
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function NotFound() {

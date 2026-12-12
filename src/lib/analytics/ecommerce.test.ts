@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CONSENT_COOKIE, consentCookieValue } from "@/lib/consent/consent-cookie";
 import {
+  flushQueuedGaEvents,
+  resetGaEventQueueForTests,
   sendPurchaseMeasurementProtocol,
   trackAddToCart,
   trackBeginCheckout,
@@ -12,10 +15,30 @@ import {
   trackViewItemList,
 } from "@/lib/analytics/ecommerce";
 
+function setDocumentCookie(value: string): void {
+  vi.stubGlobal("document", { cookie: value });
+}
+
+function grantConsentCookie(): void {
+  setDocumentCookie(`${CONSENT_COOKIE}=${consentCookieValue("granted")}`);
+}
+
+function clearConsentCookie(): void {
+  setDocumentCookie("");
+}
+
 describe("ecommerce tracking", () => {
+  beforeEach(() => {
+    resetGaEventQueueForTests();
+    clearConsentCookie();
+  });
+
   afterEach(() => {
+    resetGaEventQueueForTests();
+    clearConsentCookie();
     vi.unstubAllGlobals();
     Reflect.deleteProperty(globalThis as object, "window");
+    Reflect.deleteProperty(globalThis as object, "document");
   });
 
   it("no-ops without window / gtag", () => {
@@ -24,9 +47,18 @@ describe("ecommerce tracking", () => {
     ).not.toThrow();
   });
 
+  it("no-ops when consent is missing even if gtag exists", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag });
+    clearConsentCookie();
+    trackViewItem({ currency: "USD", value: 10, items: [{ item_id: "a", item_name: "A" }] });
+    expect(gtag).not.toHaveBeenCalled();
+  });
+
   it("fires view_item, add_to_cart, and purchase through gtag with currency fallback", () => {
     const gtag = vi.fn();
     vi.stubGlobal("window", { gtag });
+    grantConsentCookie();
 
     trackViewItem({
       currency: "  ",
@@ -66,6 +98,7 @@ describe("ecommerce tracking", () => {
   it("fires begin_checkout, view_cart, remove_from_cart, view_item_list, select_item, and select_content", () => {
     const gtag = vi.fn();
     vi.stubGlobal("window", { gtag });
+    grantConsentCookie();
     const item = { item_id: "board", item_name: "Board", price: 10, quantity: 1 };
 
     trackBeginCheckout({ currency: "usd", value: 10, items: [item] });
@@ -107,7 +140,7 @@ describe("ecommerce tracking", () => {
     });
   });
 
-  it("no-ops the funnel events without window / gtag (pre-consent)", () => {
+  it("no-ops the funnel events without consent (LGPD)", () => {
     expect(() => {
       trackBeginCheckout({ currency: "USD", value: 1, items: [] });
       trackViewCart({ currency: "BRL", value: 1, items: [] });
@@ -117,7 +150,61 @@ describe("ecommerce tracking", () => {
 
     const gtag = vi.fn();
     vi.stubGlobal("window", {});
+    clearConsentCookie();
     trackViewCart({ currency: "BRL", value: 10, items: [{ item_id: "a", item_name: "A" }] });
+    expect(gtag).not.toHaveBeenCalled();
+  });
+
+  it("queues view_item / view_cart after consent until gtag bootstraps, then flushes once", () => {
+    vi.useFakeTimers();
+    try {
+      const win: { gtag?: ReturnType<typeof vi.fn> } = {};
+      vi.stubGlobal("window", win);
+      grantConsentCookie();
+
+      trackViewItem({
+        currency: "USD",
+        value: 12,
+        items: [{ item_id: "board", item_name: "Board", quantity: 1 }],
+      });
+      trackViewCart({
+        currency: "BRL",
+        value: 99,
+        items: [{ item_id: "board", item_name: "Board", quantity: 1 }],
+      });
+      expect(win.gtag).toBeUndefined();
+
+      const gtag = vi.fn();
+      win.gtag = gtag;
+      flushQueuedGaEvents();
+
+      expect(gtag).toHaveBeenCalledTimes(2);
+      expect(gtag).toHaveBeenNthCalledWith(1, "event", "view_item", {
+        currency: "USD",
+        value: 12,
+        items: [{ item_id: "board", item_name: "Board", quantity: 1 }],
+      });
+      expect(gtag).toHaveBeenNthCalledWith(2, "event", "view_cart", {
+        currency: "BRL",
+        value: 99,
+        items: [{ item_id: "board", item_name: "Board", quantity: 1 }],
+      });
+
+      flushQueuedGaEvents();
+      expect(gtag).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not enqueue events when consent was never granted", () => {
+    const win: { gtag?: ReturnType<typeof vi.fn> } = {};
+    vi.stubGlobal("window", win);
+    clearConsentCookie();
+    trackViewItem({ currency: "USD", value: 1, items: [{ item_id: "a", item_name: "A" }] });
+    const gtag = vi.fn();
+    win.gtag = gtag;
+    flushQueuedGaEvents();
     expect(gtag).not.toHaveBeenCalled();
   });
 });

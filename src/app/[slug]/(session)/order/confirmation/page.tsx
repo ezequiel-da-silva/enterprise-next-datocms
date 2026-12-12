@@ -1,11 +1,12 @@
 import { Button } from "@/components/atoms/button";
 import { Container } from "@/components/atoms/container";
 import { BreadcrumbNav } from "@/components/patterns/breadcrumb-nav";
-import { isAppLocale, type AppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale, type AppLocale } from "@/constants/i18n";
 import { getProductsIndexPage, productsIndexPath } from "@/infra/datocms/get-products-index-page";
 import { getOrderConfirmationCopy } from "@/infra/datocms/get-ui-strings";
 import { buildMetadata } from "@/lib/seo";
 import { crumbsToNavItems, homeBreadcrumbLabel } from "@/lib/seo/breadcrumb-labels";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { sanitizeOrderDisplayName } from "@/lib/shopify/parse-order-webhook";
 import { isCartEnabled } from "@/lib/shopify/cart-cookie";
@@ -25,7 +26,11 @@ function confirmationPath(locale: AppLocale): string {
 
 export async function generateMetadata({ params }: OrderConfirmationPageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (!isCartEnabled() || !isAppLocale(slug)) return buildUnavailableMetadata("Order");
+  if (!isCartEnabled() || !isAppLocale(slug)) {
+    return buildUnavailableMetadata(
+      unavailableFallbackTitle("order", isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE),
+    );
+  }
   const copy = await getOrderConfirmationCopy(slug);
   return buildMetadata({
     title: copy.title,

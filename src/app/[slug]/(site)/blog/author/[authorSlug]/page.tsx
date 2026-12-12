@@ -4,7 +4,7 @@ import { BreadcrumbNav } from "@/components/patterns/breadcrumb-nav";
 import { JsonLdScript } from "@/components/patterns/seo-manager";
 import { StructuredTextRenderer } from "@/components/patterns/structured-text-renderer";
 import type { AppLocale } from "@/constants/i18n";
-import { isAppLocale, toDatoSiteLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale, toDatoSiteLocale } from "@/constants/i18n";
 import { DatoResponsivePicture } from "@/components/patterns/dato-responsive-picture";
 import {
   blogIndexLabel,
@@ -15,6 +15,7 @@ import { getAuthorBySlug, getPostsByAuthor } from "@/infra/datocms/get-blog";
 import { getStaticParamsAuthors } from "@/infra/datocms/static-params";
 import { isSafeExternalHref } from "@/lib/datocms/link-block";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { buildListingPageJsonLd } from "@/lib/seo/build-listing-page-jsonld";
 import { buildAuthorPersonJsonLd } from "@/lib/seo/build-author-person-jsonld";
@@ -42,7 +43,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: AuthorPageProps): Promise<Metadata> {
   const { slug, authorSlug } = await params;
   if (!isAppLocale(slug)) {
-    return buildUnavailableMetadata("Autor");
+    return buildUnavailableMetadata(unavailableFallbackTitle("author", DEFAULT_APP_LOCALE));
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
   ]);
 
   if ("errors" in result || !result.data.author) {
-    return buildUnavailableMetadata("Autor");
+    return buildUnavailableMetadata(unavailableFallbackTitle("author", locale));
   }
 
   const { author, _site } = result.data;

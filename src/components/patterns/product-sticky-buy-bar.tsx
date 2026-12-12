@@ -17,7 +17,8 @@ type ProductStickyBuyBarProps = {
 };
 
 /**
- * Fixed Buy now strip (Add to cart when Buy now is unavailable) once the primary buy control has scrolled above the viewport.
+ * Fixed Buy now strip (Add to cart when Buy now is unavailable) while the primary buy control is off-screen
+ * (above or below the fold — e.g. first paint on short mobile viewports).
  * Mobile: bottom bar (offset by the cookie banner and the safe area). Desktop (`lg+`): bar pinned
  * under the sticky header, with thumbnail. Stays under drawers (`z-50`) at `z-40`.
  */

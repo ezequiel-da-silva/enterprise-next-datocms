@@ -55,6 +55,8 @@ export type StorefrontVariant = {
   selectedOptions: StorefrontSelectedOption[];
   image: StorefrontProductImage | null;
   sku: string | null;
+  /** ISBN / UPC / GTIN from Shopify Admin when set on the variant. */
+  barcode: string | null;
 };
 
 export type StorefrontProduct = {
@@ -139,6 +141,7 @@ const PRODUCT_BY_HANDLE_QUERY = /* GraphQL */ `
           availableForSale
           quantityAvailable
           sku
+          barcode
           price {
             amount
             currencyCode
@@ -311,6 +314,7 @@ function readVariant(value: unknown): StorefrontVariant | null {
     selectedOptions: readSelectedOptions(record.selectedOptions),
     image: readImage(record.image),
     sku: readOptionalText(record.sku),
+    barcode: readOptionalText(record.barcode),
   };
 }
 
