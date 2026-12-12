@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.71.2](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.71.1...next-dato-v0.71.2) (2026-12-12)
+
+
+### Refactoring
+
+* **analytics,seo:** add GA event queueing on consent grant, consolidate GA4 item formatting, and improve metadata fallbacks across pages ([69856e3](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/69856e32d44ae3cce00736ff3e21bb1b43eb9d28))
+
+
+### Chores
+
+* **docs:** update pull request template and AI playbook with expanded quality gates and breaking change guidelines ([16cb773](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/16cb77372d100a83e915e2ea09e14ccbcb27d65d))
+
 ## [0.71.1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.71.0...next-dato-v0.71.1) (2026-12-12)
 
 
