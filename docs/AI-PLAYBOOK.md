@@ -123,4 +123,4 @@ Hooks fail open (warn only) except shell-guard for dangerous commands.
 
 - Agents implement; humans approve architecture changes and CMS schema in Dato admin.
 - After Dato schema changes, agent runs `npm run codegen:from-dato` and updates queries + components.
-- PR template maps to QUALITY-GATES pillars — fill honestly.
+- PR template (`.github/PULL_REQUEST_TEMPLATE.md`) maps to QUALITY-GATES pillars — fill honestly; mark N/A when out of scope; declare Breaking change for Release Please majors.
