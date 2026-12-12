@@ -7,6 +7,7 @@ import {
   trackRemoveFromCart,
   trackSelectContent,
   trackSelectItem,
+  trackViewCart,
   trackViewItem,
   trackViewItemList,
 } from "@/lib/analytics/ecommerce";
@@ -62,12 +63,13 @@ describe("ecommerce tracking", () => {
     });
   });
 
-  it("fires begin_checkout, remove_from_cart, view_item_list, select_item, and select_content", () => {
+  it("fires begin_checkout, view_cart, remove_from_cart, view_item_list, select_item, and select_content", () => {
     const gtag = vi.fn();
     vi.stubGlobal("window", { gtag });
     const item = { item_id: "board", item_name: "Board", price: 10, quantity: 1 };
 
     trackBeginCheckout({ currency: "usd", value: 10, items: [item] });
+    trackViewCart({ currency: "brl", value: 99, items: [item] });
     trackRemoveFromCart({ currency: "eur", value: 20, items: [{ ...item, quantity: 2 }] });
     trackViewItemList({ item_list_id: "shop", item_list_name: "Shop", items: [item] });
     trackSelectItem({ item_list_id: "shop", item_list_name: "Shop", items: [item] });
@@ -76,6 +78,11 @@ describe("ecommerce tracking", () => {
     expect(gtag).toHaveBeenCalledWith("event", "begin_checkout", {
       currency: "USD",
       value: 10,
+      items: [item],
+    });
+    expect(gtag).toHaveBeenCalledWith("event", "view_cart", {
+      currency: "BRL",
+      value: 99,
       items: [item],
     });
     expect(gtag).toHaveBeenCalledWith("event", "remove_from_cart", {
@@ -100,12 +107,18 @@ describe("ecommerce tracking", () => {
     });
   });
 
-  it("no-ops the funnel events without window", () => {
+  it("no-ops the funnel events without window / gtag (pre-consent)", () => {
     expect(() => {
       trackBeginCheckout({ currency: "USD", value: 1, items: [] });
+      trackViewCart({ currency: "BRL", value: 1, items: [] });
       trackRemoveFromCart({ currency: "USD", value: 1, items: [] });
       trackViewItemList({ items: [] });
     }).not.toThrow();
+
+    const gtag = vi.fn();
+    vi.stubGlobal("window", {});
+    trackViewCart({ currency: "BRL", value: 10, items: [{ item_id: "a", item_name: "A" }] });
+    expect(gtag).not.toHaveBeenCalled();
   });
 });
 

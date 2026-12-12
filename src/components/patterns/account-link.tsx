@@ -1,7 +1,7 @@
 import { IconButton } from "@/components/atoms/icon-button";
 import type { AppLocale } from "@/constants/i18n";
 import { cn } from "@/lib/cn";
-import { accountPath } from "@/lib/shopify/customer-session";
+import { accountPath } from "@/lib/shopify/customer-session-public";
 import Link from "next/link";
 
 type AccountLinkProps = {

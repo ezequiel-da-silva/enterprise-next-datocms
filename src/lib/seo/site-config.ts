@@ -53,14 +53,15 @@ export function getOrganizationId(): string {
 }
 
 /**
- * Imagem OG por omissão (1200×630). Usada quando o campo SEO / hero / cover está vazio.
- * Preferir `NEXT_PUBLIC_DEFAULT_OG_IMAGE`; senão o logo da organização.
+ * Imagem OG por omissão (1200×630). Usada quando o campo SEO / hero / cover / global Dato está vazio.
+ * Preferir `NEXT_PUBLIC_DEFAULT_OG_IMAGE`; senão o logo da organização; senão `/og-default.png`.
  */
-export function getDefaultOpenGraphImage(): string | undefined {
+export function getDefaultOpenGraphImage(): string {
   const dedicated = process.env.NEXT_PUBLIC_DEFAULT_OG_IMAGE?.trim();
   if (dedicated) return dedicated;
   const logo = process.env.NEXT_PUBLIC_ORGANIZATION_LOGO_URL?.trim();
-  return logo || undefined;
+  if (logo) return logo;
+  return `${getSiteBaseUrl()}/og-default.png`;
 }
 
 /** Caminho da busca interna quando Global setting ainda não aponta para uma Page. */

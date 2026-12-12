@@ -95,7 +95,12 @@ function HeroButtons({ record, locale }: { record: HeroSectionRecord; locale: Ap
           );
         }
         return (
-          <Button key={link.id} asChild variant={index === 0 ? "primary" : "outline"}>
+          <Button
+            key={link.id}
+            asChild
+            variant={index === 0 ? "primary" : "outline"}
+            className="touch-target"
+          >
             <SmartLink record={link} locale={locale} tone="inherit" />
           </Button>
         );
@@ -130,7 +135,7 @@ export function HeroPrimaryRepeat({
   }
   return (
     <section className="not-prose mt-12 flex flex-wrap">
-      <Button asChild variant="primary">
+      <Button asChild variant="primary" className="touch-target">
         <SmartLink record={link} locale={locale} tone="inherit" />
       </Button>
     </section>

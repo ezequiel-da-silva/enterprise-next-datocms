@@ -28,7 +28,7 @@ function HeaderSkeleton({ withDescription }: { withDescription: boolean }) {
 
 export function ProductPageSkeleton() {
   return (
-    <PageSkeleton name="ProductPageSkeleton" size="sm">
+    <PageSkeleton name="ProductPageSkeleton" size="lg">
       <HeaderSkeleton withDescription />
       <div className="mt-8 space-y-6">
         <Skeleton className="aspect-square w-full rounded-xl" />

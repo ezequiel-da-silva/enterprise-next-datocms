@@ -8,13 +8,14 @@ import {
 import { DraftChrome, DraftContentLink } from "@/components/patterns/draft-chrome";
 import { SkipLink } from "@/components/patterns/skip-link";
 import { CartChrome } from "@/components/patterns/cart-chrome";
+import { DocumentShell, documentShellViewport } from "@/app/document-shell";
 import { GlobalHeader } from "@/components/patterns/global-header";
 import { SiteAnnouncementStrip } from "@/components/patterns/site-announcement-strip";
 import { SiteFooter } from "@/components/patterns/site-footer";
 import { WishlistProvider } from "@/components/patterns/wishlist-provider";
 import { JsonLdScript } from "@/components/patterns/seo-manager";
 import { ConsentRoot } from "@/components/patterns/consent/consent-root";
-import { DEFAULT_APP_LOCALE, isAppLocale, type AppLocale } from "@/constants/i18n";
+import { APP_LOCALES, DEFAULT_APP_LOCALE, isAppLocale, type AppLocale } from "@/constants/i18n";
 import { getEmptyStateCollections } from "@/infra/datocms/get-empty-state-collections";
 import { pickNavigationData, getNavigation } from "@/infra/datocms/get-navigation";
 import {
@@ -33,6 +34,8 @@ import {
   getConsentCopy,
 } from "@/infra/datocms/get-ui-strings";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
+import { getStaticParamsPages } from "@/infra/datocms/static-params";
 import { getShopPrivacyPolicyUrl } from "@/infra/shopify/storefront";
 import {
   formatAnnouncementStrip,
@@ -55,7 +58,7 @@ import { buildMetadata } from "@/lib/seo";
 import { schemaLanguage } from "@/lib/seo/locale-tags";
 import { buildSiteJsonLdGraph } from "@/lib/seo/json-ld-site";
 import { buildSiteIdentity, siteDefaultDocumentTitle } from "@/lib/seo/site-identity";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cache } from "react";
 
 type LocaleLayoutProps = {
@@ -68,21 +71,32 @@ function resolveLayoutLocale(slug: string): AppLocale {
   return isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE;
 }
 
+export const viewport: Viewport = documentShellViewport;
+
+export async function generateStaticParams() {
+  const pages = await getStaticParamsPages();
+  return [...APP_LOCALES.map((locale) => ({ slug: locale })), ...pages];
+}
+
 const loadLocaleChrome = cache(async (appLocale: AppLocale) => {
   const includeDrafts = false;
   const homePath = `/${appLocale}`;
-  const [navigationResult, seoResult, searchPage] = await Promise.all([
+  const [navigationResult, seoResult, searchPage, siteOg] = await Promise.all([
     getNavigation(appLocale, includeDrafts),
     getSiteSeo(appLocale, includeDrafts),
     getSearchPage(appLocale, includeDrafts),
+    resolveSiteOgImage(appLocale, includeDrafts),
   ]);
   const localeHrefs = buildLocaleSwitcherHrefs(homePath);
   const navigation = pickNavigationData(navigationResult);
-  const identity = buildSiteIdentity({
-    seo: pickSiteSeo(seoResult),
-    logoUrl: navigation?.logo?.url,
-    socialLinks: navigation?.socialLinks,
-  });
+  const identity = {
+    ...buildSiteIdentity({
+      seo: pickSiteSeo(seoResult),
+      logoUrl: navigation?.logo?.url,
+      socialLinks: navigation?.socialLinks,
+    }),
+    fallbackOgImage: siteOg,
+  };
   return {
     appLocale,
     navigation,
@@ -113,7 +127,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /**
- * Locale chrome without request APIs (`cookies` / `headers` / `draftMode` / `getNonce`).
+ * Locale document root — `<html lang>` from URL `params.slug` (ISR-safe; no request APIs).
  * Session badges hydrate client-side; draft banner polls `/api/draft/status`.
  */
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
@@ -193,43 +207,45 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   );
 
   return (
-    <div lang={schemaLanguage(appLocale)} className="flex min-h-0 flex-1 flex-col">
-      <SkipLink locale={appLocale} />
-      <JsonLdScript graph={siteJsonLd} />
-      <WishlistProvider>
-        {cartEnabled ? (
-          <CartChrome
-            locale={appLocale}
-            copy={toCartDrawerCopy(cartCopy)}
-            trustNote={cartTrustNote}
-            freeShippingThreshold={marketPolicy?.freeShippingThreshold ?? null}
-            marketCurrencyCode={marketCurrencyCode}
-            shippingRate={marketPolicy?.shippingRate ?? null}
-            shopPath={cartShopPath}
-            suggestedCollections={suggestedCollections}
-            freeGiftEnabled={isFreeGiftConfigured()}
-            prepareCheckoutUrl={prepareLocalizedCheckoutUrl}
-            loadCartSnapshot={getCartSnapshot}
-            lineActions={{ updateLine: updateCartLineForDrawer, removeLine: removeCartLineForDrawer }}
-          >
-            {pageChrome}
-          </CartChrome>
-        ) : (
-          pageChrome
-        )}
-      </WishlistProvider>
-      <ConsentRoot
-        copy={consentCopy}
-        initialConsent={null}
-        gaMeasurementId={readGaMeasurementId()}
-        speedInsightsEnabled={isSpeedInsightsEnabled()}
-        shopifyPrivacy={readShopifyPrivacyConfig()}
-        privacyPolicyUrl={privacyPolicyUrl}
-        nonce={null}
-        locale={appLocale}
-        stampGaClientId={stampGaClientIdOnExistingCart}
-      />
-      <DraftContentLink />
-    </div>
+    <DocumentShell lang={schemaLanguage(appLocale)}>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <SkipLink locale={appLocale} />
+        <JsonLdScript graph={siteJsonLd} />
+        <WishlistProvider>
+          {cartEnabled ? (
+            <CartChrome
+              locale={appLocale}
+              copy={toCartDrawerCopy(cartCopy)}
+              trustNote={cartTrustNote}
+              freeShippingThreshold={marketPolicy?.freeShippingThreshold ?? null}
+              marketCurrencyCode={marketCurrencyCode}
+              shippingRate={marketPolicy?.shippingRate ?? null}
+              shopPath={cartShopPath}
+              suggestedCollections={suggestedCollections}
+              freeGiftEnabled={isFreeGiftConfigured()}
+              prepareCheckoutUrl={prepareLocalizedCheckoutUrl}
+              loadCartSnapshot={getCartSnapshot}
+              lineActions={{ updateLine: updateCartLineForDrawer, removeLine: removeCartLineForDrawer }}
+            >
+              {pageChrome}
+            </CartChrome>
+          ) : (
+            pageChrome
+          )}
+        </WishlistProvider>
+        <ConsentRoot
+          copy={consentCopy}
+          initialConsent={null}
+          gaMeasurementId={readGaMeasurementId()}
+          speedInsightsEnabled={isSpeedInsightsEnabled()}
+          shopifyPrivacy={readShopifyPrivacyConfig()}
+          privacyPolicyUrl={privacyPolicyUrl}
+          nonce={null}
+          locale={appLocale}
+          stampGaClientId={stampGaClientIdOnExistingCart}
+        />
+        <DraftContentLink />
+      </div>
+    </DocumentShell>
   );
 }

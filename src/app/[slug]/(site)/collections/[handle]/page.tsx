@@ -17,6 +17,7 @@ import {
 import { getStaticParamsCollectionPages } from "@/infra/datocms/static-params";
 import { getStorefrontCollectionByHandle } from "@/infra/shopify/storefront";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
+import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import {
   catalogListingShouldNoIndex,
   filterAndSortCatalogProducts,
@@ -53,12 +54,16 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
   const locale = slug as AppLocale;
   const filters = parseCatalogSearchParams(await searchParams);
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
-  const [result, seoResult, storefront] = await Promise.all([
+  const [result, seoResult, siteOg, storefront] = await Promise.all([
     getCollectionPageByHandle(locale, handle, isEnabled),
     getSiteSeo(locale, isEnabled),
+    resolveSiteOgImage(locale, isEnabled),
     getStorefrontCollectionByHandle(handle, locale),
   ]);
   if ("errors" in result || !result.data.collectionPage) {
+    return buildUnavailableMetadata("Collection");
+  }
+  if (!storefront) {
     return buildUnavailableMetadata("Collection");
   }
   const page = result.data.collectionPage;
@@ -69,7 +74,7 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
     faviconMetaTags: result.data._site.faviconMetaTags,
     seoSettingsSocial: page.seo,
     fallbackTitle: page.title,
-    fallbackOgImage: page.seo?.image?.url ?? storefront?.image?.url ?? identity.fallbackOgImage,
+    fallbackOgImage: page.seo?.image?.url ?? storefront?.image?.url ?? siteOg,
     fallbackDescription: page.description?.trim() || identity.description,
     hreflangPaths: buildLocaleAlternatePaths((l) => collectionPagePath(l, handle)),
   });
@@ -98,18 +103,17 @@ export default async function CollectionPlpPage({ params, searchParams }: Collec
   if ("errors" in result || !result.data.collectionPage) {
     notFound();
   }
+  if (!storefront) {
+    notFound();
+  }
 
   const page = result.data.collectionPage;
-  const enrichedProducts = storefront
-    ? enrichCatalogProducts(storefront.products, pages)
-    : [];
+  const enrichedProducts = enrichCatalogProducts(storefront.products, pages);
   const filteredProducts = filterAndSortCatalogProducts(enrichedProducts, filters);
-  const enrichedStorefront = storefront
-    ? {
-        ...storefront,
-        products: filteredProducts,
-      }
-    : null;
+  const enrichedStorefront = {
+    ...storefront,
+    products: filteredProducts,
+  };
   const quickAdd = resolveCatalogQuickAdd(locale, addToCart, cartCopy);
   return (
     <CollectionPageArticle

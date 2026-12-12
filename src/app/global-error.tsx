@@ -2,6 +2,7 @@
 
 import { brandChromeColors } from "@/config/theme.config";
 import { errorCopy, errorLocaleFromPath } from "@/lib/i18n/error-copy";
+import { schemaLanguage } from "@/lib/seo/locale-tags";
 import { usePathname } from "next/navigation";
 
 type GlobalErrorProps = {
@@ -16,7 +17,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
   const locale = errorLocaleFromPath(usePathname());
   const copy = errorCopy(locale);
   return (
-    <html lang={locale === "pt" ? "pt-BR" : locale}>
+    <html lang={schemaLanguage(locale)}>
       <head>
         <meta name="robots" content="noindex, nofollow" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

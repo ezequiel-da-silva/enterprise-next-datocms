@@ -10,6 +10,7 @@ type BlogLayoutProps = {
 /**
  * O primeiro segmento da URL partilha o nome dinâmico `[slug]` com as páginas CMS.
  * Aqui restringimos `slug` a `en` | `pt` | `es` para todas as rotas `/[slug]/blog/*`.
+ * `<html lang>` already comes from `[slug]/layout` via `schemaLanguage()`.
  */
 export default async function BlogLayout({ children, params }: BlogLayoutProps) {
   const { slug } = await params;
@@ -17,11 +18,5 @@ export default async function BlogLayout({ children, params }: BlogLayoutProps) 
     notFound();
   }
 
-  const lang = slug === "en" ? "en" : slug === "pt" ? "pt-BR" : "es";
-
-  return (
-    <div lang={lang} className="contents">
-      {children}
-    </div>
-  );
+  return children;
 }
