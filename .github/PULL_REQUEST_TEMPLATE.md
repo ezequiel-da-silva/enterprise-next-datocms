@@ -1,18 +1,35 @@
+<!--
+Title must be Conventional Commits (English, imperative), same as the main commit:
+  type(scope): description
+Scopes: cms | ui | seo | deps | core | next | codegen | ci | …
+See .cursor/rules/git-conventions.mdc
+-->
+
 ## Summary
 
-<!-- What changed and why (1–3 sentences) -->
+<!-- What changed / why / user or editor impact (3–5 sentences max) -->
+
+## Breaking change
+
+- [ ] No breaking change
+- [ ] Breaking — Release Please major (`!` in the subject and/or `BREAKING CHANGE:` below)
+
+<!-- BREAKING CHANGE: describe the incompatible change for consumers / CDA / schema -->
 
 ## Quality gates
 
-See [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md).
+See [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md). CI runs `quality` (typecheck · test · lint · codegen:check); mark **N/A** when a local gate does not apply.
 
 - [ ] `npm run typecheck` passes
 - [ ] `npm test` passes
 - [ ] `npm run lint` passes
-- [ ] `npm run build` passes (if UI/routes/layout touched)
-- [ ] `npm run codegen` (or `codegen:from-dato` if the Dato model changed) and generated files committed
+- [ ] `npm run build` passes (UI / routes / layout) — or N/A
+- [ ] `npm run codegen` / `codegen:from-dato` + generated files committed — or N/A
+- [ ] `npm run security:check` (proxy / API / auth) — or N/A
 
 ## Pillar review
+
+Check what applies. Leave unchecked and note **N/A** in Summary when out of scope (e.g. `chore(deps)` / `ci`).
 
 - [ ] **Security** — no secrets; CSP/nonce respected; safe links (`security.mdc`)
 - [ ] **Accessibility** — landmarks, focus, one h1, touch targets if UI changed
@@ -22,6 +39,15 @@ See [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md).
 - [ ] **Maintainability** — layer boundaries; `readCda*` / `resolve*` patterns
 - [ ] **Testing** — unit tests for new pure logic
 
+## Area notes
+
+<!-- Optional — delete section if unused -->
+
+- **CMS** — migrations / CDA queries / Content Link boundaries
+- **Shopify** — Storefront secrets in CI for LHCI PLP; webhooks / cart paths
+
 ## Test plan
 
-<!-- How a reviewer can verify -->
+- [ ] Steps a reviewer can run (paths / locales / commands):
+- [ ] Screenshots or recording (UI / layout) — or N/A
+- [ ] Risk / rollback (one line if non-trivial) — or N/A

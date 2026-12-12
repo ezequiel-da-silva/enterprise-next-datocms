@@ -1,7 +1,8 @@
 import { addToCart } from "@/app/actions/cart";
 import { CollectionPageArticle } from "@/components/patterns/collection-page-article";
 import type { AppLocale } from "@/constants/i18n";
-import { isAppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { getCollectionPageByHandle } from "@/infra/datocms/get-collection-page";
 import {
   collectionsIndexLabel,
@@ -49,7 +50,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params, searchParams }: CollectionPlpProps): Promise<Metadata> {
   const { slug, handle } = await params;
   if (!isAppLocale(slug) || !handle.trim()) {
-    return buildUnavailableMetadata("Collection");
+    return buildUnavailableMetadata(unavailableFallbackTitle("collection", DEFAULT_APP_LOCALE));
   }
   const locale = slug as AppLocale;
   const filters = parseCatalogSearchParams(await searchParams);
@@ -61,10 +62,10 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
     getStorefrontCollectionByHandle(handle, locale),
   ]);
   if ("errors" in result || !result.data.collectionPage) {
-    return buildUnavailableMetadata("Collection");
+    return buildUnavailableMetadata(unavailableFallbackTitle("collection", locale));
   }
   if (!storefront) {
-    return buildUnavailableMetadata("Collection");
+    return buildUnavailableMetadata(unavailableFallbackTitle("collection", locale));
   }
   const page = result.data.collectionPage;
   const identity = buildSiteIdentity({ seo: pickSiteSeo(seoResult) });

@@ -1,11 +1,12 @@
 import { Container } from "@/components/atoms/container";
 import { WishlistView } from "@/components/sections/wishlist-view";
-import { isAppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
 import { getEmptyStateCollections } from "@/infra/datocms/get-empty-state-collections";
 import { getProductsIndexPage, productsIndexPath } from "@/infra/datocms/get-products-index-page";
 import { getWishlistCopy } from "@/infra/datocms/get-ui-strings";
 import { toWishlistViewCopy, wishlistPath } from "@/lib/i18n/wishlist-copy";
 import { buildMetadata } from "@/lib/seo";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
@@ -17,7 +18,7 @@ type WishlistPageProps = {
 
 export async function generateMetadata({ params }: WishlistPageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (!isAppLocale(slug)) return buildUnavailableMetadata("Wishlist");
+  if (!isAppLocale(slug)) return buildUnavailableMetadata(unavailableFallbackTitle("wishlist", DEFAULT_APP_LOCALE));
   const copy = await getWishlistCopy(slug);
   return buildMetadata({
     title: copy.title,

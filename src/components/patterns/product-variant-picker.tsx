@@ -310,8 +310,8 @@ export function ProductVariantPicker({
     if (!node || typeof IntersectionObserver === "undefined") return;
 
     const sync = (entry: IntersectionObserverEntry) => {
-      // Only after the primary ATC has scrolled above the viewport (not merely below the fold).
-      setStickyVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      // Show when the primary ATC is off-screen (above or below the fold).
+      setStickyVisible(!entry.isIntersecting);
     };
 
     const observer = new IntersectionObserver(
@@ -345,7 +345,7 @@ export function ProductVariantPicker({
     .join(" · ");
 
   return (
-    <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:items-start lg:gap-10">
+    <div className="mt-3 grid gap-3 lg:mt-6 lg:grid-cols-2 lg:items-start lg:gap-10">
       <ProductMediaGallery
         items={galleryItems}
         activeImageUrl={activeImageUrl}
@@ -355,7 +355,7 @@ export function ProductVariantPicker({
       />
 
       {/* Mobile: price → options → CTA + guarantee note → shipping/specs links; offer/social extras stay below. `lg`: price → offer → options → buy. */}
-      <div className="flex flex-col gap-4 lg:gap-6">
+      <div className="flex flex-col gap-3 lg:gap-6">
         {selected ? (
           <div className="order-1 flex items-start justify-between gap-3">
             <div aria-live="polite" className="min-w-0 flex-1 space-y-1">

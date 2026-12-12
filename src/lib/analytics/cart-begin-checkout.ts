@@ -1,4 +1,5 @@
 import type { EcommercePayload } from "@/lib/analytics/ecommerce";
+import { toGa4Item } from "@/lib/analytics/ga4-item";
 
 /** Minimal cart shape shared by `CartSnapshot` and `StorefrontCart` for GA4 begin_checkout. */
 export type CartBeginCheckoutSource = {
@@ -13,7 +14,7 @@ export type CartBeginCheckoutSource = {
 };
 
 /**
- * Builds a GA4 `begin_checkout` payload from a cart snapshot / Storefront cart.
+ * Builds a GA4 `begin_checkout` / `view_cart` payload from a cart snapshot / Storefront cart.
  * Returns `null` when there is no subtotal (nothing useful to report).
  */
 export function cartBeginCheckoutPayload(cart: CartBeginCheckoutSource): EcommercePayload | null {
@@ -21,12 +22,14 @@ export function cartBeginCheckoutPayload(cart: CartBeginCheckoutSource): Ecommer
   return {
     currency: cart.subtotal.currencyCode,
     value: Number(cart.subtotal.amount) || 0,
-    items: cart.lines.map((line) => ({
-      item_id: line.productHandle,
-      item_name: line.productTitle,
-      price: Number(line.unitPrice.amount) || 0,
-      quantity: line.quantity,
-      item_variant: line.variantTitle ?? undefined,
-    })),
+    items: cart.lines.map((line) =>
+      toGa4Item({
+        itemId: line.productHandle,
+        itemName: line.productTitle,
+        price: Number(line.unitPrice.amount) || 0,
+        quantity: line.quantity,
+        variantTitle: line.variantTitle,
+      }),
+    ),
   };
 }

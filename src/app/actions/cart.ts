@@ -27,6 +27,7 @@ import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
 import { logError } from "@/infra/observability/log-error";
 import { getCartCopy } from "@/infra/datocms/get-ui-strings";
 import { GA_CLIENT_ID_CART_ATTR, GA_CLIENT_ID_COOKIE, isValidGaClientId } from "@/lib/analytics/ga-client-id";
+import { toGa4Item } from "@/lib/analytics/ga4-item";
 import { getClientIpKey } from "@/lib/security/client-ip";
 import { checkRateLimit } from "@/infra/security/rate-limit";
 import { toCartSnapshot } from "@/lib/shopify/cart-snapshot";
@@ -277,13 +278,15 @@ export async function buyNow(_prev: BuyNowActionState, formData: FormData): Prom
     checkoutUrl: result.cart.checkoutUrl,
     currency,
     value,
-    items: snapshot.lines.map((line) => ({
-      item_id: line.productHandle,
-      item_name: line.productTitle,
-      price: Number(line.unitPrice.amount) || 0,
-      quantity: line.quantity,
-      item_variant: line.variantTitle ?? undefined,
-    })),
+    items: snapshot.lines.map((line) =>
+      toGa4Item({
+        itemId: line.productHandle,
+        itemName: line.productTitle,
+        price: Number(line.unitPrice.amount) || 0,
+        quantity: line.quantity,
+        variantTitle: line.variantTitle,
+      }),
+    ),
   };
 }
 

@@ -2,7 +2,7 @@ import { addToCart } from "@/app/actions/cart";
 import { CmsPageArticle } from "@/components/patterns/cms-page-article";
 import { submitContact } from "@/app/actions/contact";
 import { submitUserReview } from "@/app/actions/submit-user-review";
-import { isAppLocale, toDatoSiteLocale, type AppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale, toDatoSiteLocale, type AppLocale } from "@/constants/i18n";
 import { contentNeedsLatestPostsCatalog, loadLatestPostsCatalog } from "@/infra/datocms/get-blog";
 import {
   contentNeedsCatalogFilters,
@@ -42,6 +42,7 @@ import {
 } from "@/infra/datocms/get-ui-strings";
 import { parseCatalogSearchParams } from "@/lib/catalog/catalog-filters";
 import { buildDatoPageMetadata, cmsContentOgImage, withSearchQueryNoIndex } from "@/lib/seo/build-dato-page-metadata";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { buildHreflangPathsFromSlugLocales, buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
@@ -66,7 +67,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug, pageSlug } = await params;
   if (!isAppLocale(slug)) {
-    return buildUnavailableMetadata("Página");
+    return buildUnavailableMetadata(unavailableFallbackTitle("page", DEFAULT_APP_LOCALE));
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -89,7 +90,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((appLocale) => legalPagePath(legalResult.page.slug, appLocale)),
       });
     }
-    return buildUnavailableMetadata("Página");
+    return buildUnavailableMetadata(unavailableFallbackTitle("page", locale));
   }
 
   const { page, _site } = result.data;
@@ -107,7 +108,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((appLocale) => legalPagePath(legalResult.page.slug, appLocale)),
       });
     }
-    return buildUnavailableMetadata("Página");
+    return buildUnavailableMetadata(unavailableFallbackTitle("page", locale));
   }
 
   const path = cmsPageCanonicalPath(pageSlug, locale);

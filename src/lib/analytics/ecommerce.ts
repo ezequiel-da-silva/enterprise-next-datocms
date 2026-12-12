@@ -1,4 +1,5 @@
 import { resolveMeasurementProtocolClientId } from "@/lib/analytics/ga-client-id";
+import { readConsentFromCookieHeader } from "@/lib/consent/consent-cookie";
 
 export type Ga4Item = {
   item_id: string;
@@ -41,16 +42,90 @@ type Gtag = (...args: unknown[]) => void;
 
 type Env = Record<string, string | undefined>;
 
+const GA_EVENT_QUEUE_CAP = 20;
+const GA_FLUSH_POLL_MS = 50;
+const GA_FLUSH_TIMEOUT_MS = 5000;
+
+let gaEventQueue: unknown[][] = [];
+let gaFlushPollScheduled = false;
+
 function normalizeCurrency(currency: string | null | undefined): string {
   const trimmed = currency?.trim();
   return trimmed && trimmed.length > 0 ? trimmed.toUpperCase() : "USD";
 }
 
+function isAnalyticsConsentGranted(): boolean {
+  if (typeof document === "undefined") return false;
+  return readConsentFromCookieHeader(document.cookie) === "granted";
+}
+
+function readWindowGtag(): Gtag | undefined {
+  const gtag = (window as unknown as { gtag?: Gtag }).gtag;
+  return typeof gtag === "function" ? gtag : undefined;
+}
+
+/** Flushes events queued while consent was granted but `gtag` had not bootstrapped yet. */
+export function flushQueuedGaEvents(): void {
+  if (typeof window === "undefined") return;
+  if (!isAnalyticsConsentGranted()) {
+    gaEventQueue = [];
+    return;
+  }
+  const gtag = readWindowGtag();
+  if (!gtag) return;
+  const pending = gaEventQueue;
+  gaEventQueue = [];
+  for (const args of pending) {
+    gtag(...args);
+  }
+}
+
+function scheduleGaFlushPoll(): void {
+  if (gaFlushPollScheduled || typeof window === "undefined") return;
+  gaFlushPollScheduled = true;
+  const started = Date.now();
+  const tick = () => {
+    if (!isAnalyticsConsentGranted()) {
+      gaEventQueue = [];
+      gaFlushPollScheduled = false;
+      return;
+    }
+    if (readWindowGtag()) {
+      flushQueuedGaEvents();
+      gaFlushPollScheduled = false;
+      return;
+    }
+    if (Date.now() - started >= GA_FLUSH_TIMEOUT_MS) {
+      gaFlushPollScheduled = false;
+      return;
+    }
+    setTimeout(tick, GA_FLUSH_POLL_MS);
+  };
+  setTimeout(tick, 0);
+}
+
+/**
+ * Consent-aware gtag wrapper: no-op before Accept (LGPD);
+ * queues briefly after grant until the GA bootstrap defines `window.gtag`.
+ */
 function gtagSafe(...args: unknown[]): void {
   if (typeof window === "undefined") return;
-  const gtag = (window as unknown as { gtag?: Gtag }).gtag;
-  if (typeof gtag !== "function") return;
-  gtag(...args);
+  if (!isAnalyticsConsentGranted()) return;
+  const gtag = readWindowGtag();
+  if (gtag) {
+    flushQueuedGaEvents();
+    gtag(...args);
+    return;
+  }
+  if (gaEventQueue.length >= GA_EVENT_QUEUE_CAP) gaEventQueue.shift();
+  gaEventQueue.push(args);
+  scheduleGaFlushPoll();
+}
+
+/** Test helper — clears the post-consent queue between cases. */
+export function resetGaEventQueueForTests(): void {
+  gaEventQueue = [];
+  gaFlushPollScheduled = false;
 }
 
 function withNormalizedPayload(payload: EcommercePayload): EcommercePayload {

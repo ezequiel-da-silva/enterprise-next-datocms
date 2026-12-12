@@ -41,6 +41,7 @@ import {
 } from "@/infra/datocms/get-ui-strings";
 import { parseCatalogSearchParams } from "@/lib/catalog/catalog-filters";
 import { buildDatoPageMetadata, cmsContentOgImage, withSearchQueryNoIndex } from "@/lib/seo/build-dato-page-metadata";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { getStaticParamsPages } from "@/infra/datocms/static-params";
@@ -88,7 +89,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((locale) => legalPagePath(legalResult.page.slug, locale)),
       });
     }
-    return buildUnavailableMetadata("Página");
+    return buildUnavailableMetadata(unavailableFallbackTitle("page", cmsLocale));
   }
 
   const { page, _site } = result.data;
@@ -106,7 +107,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((locale) => legalPagePath(legalResult.page.slug, locale)),
       });
     }
-    return buildUnavailableMetadata("Página");
+    return buildUnavailableMetadata(unavailableFallbackTitle("page", cmsLocale));
   }
 
   const path = cmsPageCanonicalPath(pageSlug, cmsLocale);

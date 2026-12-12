@@ -4,6 +4,7 @@ import type { CartDrawerLineActions } from "@/components/patterns/cart-drawer-li
 import type { AppLocale } from "@/constants/i18n";
 import { CART_MAX_QUANTITY, type CartSnapshot, type CartSnapshotLine } from "@/core/entities/cart";
 import { trackRemoveFromCart } from "@/lib/analytics/ecommerce";
+import { toGa4Item } from "@/lib/analytics/ga4-item";
 import { cn } from "@/lib/cn";
 import { productPagePath } from "@/lib/datocms/product-page-path";
 import type { CartDrawerCopy } from "@/lib/i18n/cart-drawer-copy";
@@ -95,13 +96,13 @@ export function CartDrawerLineItem({
                     currency: line.unitPrice.currencyCode,
                     value: unit * line.quantity,
                     items: [
-                      {
-                        item_id: line.productHandle,
-                        item_name: line.productTitle,
+                      toGa4Item({
+                        itemId: line.productHandle,
+                        itemName: line.productTitle,
                         price: unit,
                         quantity: line.quantity,
-                        item_variant: line.variantTitle ?? undefined,
-                      },
+                        variantTitle: line.variantTitle,
+                      }),
                     ],
                   });
                 }}

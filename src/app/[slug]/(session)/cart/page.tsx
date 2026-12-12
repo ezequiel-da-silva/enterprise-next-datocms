@@ -1,12 +1,13 @@
 import { removeCartLine, updateCartLine } from "@/app/actions/cart";
 import { CartView } from "@/components/sections/cart-view";
-import { isAppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
 import { getEmptyStateCollections } from "@/infra/datocms/get-empty-state-collections";
 import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
 import { getProductsIndexPage, productsIndexPath } from "@/infra/datocms/get-products-index-page";
 import { getCartCopy } from "@/infra/datocms/get-ui-strings";
 import { getCartFromCookie } from "@/infra/shopify/cart";
 import { buildMetadata } from "@/lib/seo";
+import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import {
   currencyForShopifyCountry,
@@ -25,7 +26,11 @@ type CartPageProps = {
 
 export async function generateMetadata({ params }: CartPageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (!isCartEnabled() || !isAppLocale(slug)) return buildUnavailableMetadata("Cart");
+  if (!isCartEnabled() || !isAppLocale(slug)) {
+    return buildUnavailableMetadata(
+      unavailableFallbackTitle("cart", isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE),
+    );
+  }
   const copy = await getCartCopy(slug);
   return buildMetadata({
     title: copy.title,

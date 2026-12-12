@@ -57,6 +57,7 @@ describe("getStorefrontProductByHandle", () => {
                   availableForSale: true,
                   quantityAvailable: 3,
                   sku: "HAT-RED-M",
+                  barcode: "012345678905",
                   price: { amount: "19.00", currencyCode: "BRL" },
                   selectedOptions: [
                     { name: "Color", value: "Red" },
@@ -79,6 +80,7 @@ describe("getStorefrontProductByHandle", () => {
     expect(product?.variants).toHaveLength(1);
     expect(product?.vendor).toBe("Acme");
     expect(product?.variants[0]?.sku).toBe("HAT-RED-M");
+    expect(product?.variants[0]?.barcode).toBe("012345678905");
     expect(product?.images.map((image) => image.url)).toEqual([
       "https://cdn.shopify.com/hat.jpg",
       "https://cdn.shopify.com/hat-back.jpg",

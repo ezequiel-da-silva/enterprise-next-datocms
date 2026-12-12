@@ -51,7 +51,13 @@ export function buildProductPageJsonLd(input: {
   const policy = input.policy ?? null;
   const returnPolicy = returnPolicyFor(policy, country);
 
-  type OfferSource = { price: StorefrontMoney; available: boolean; name: string | null; sku: string | null };
+  type OfferSource = {
+    price: StorefrontMoney;
+    available: boolean;
+    name: string | null;
+    sku: string | null;
+    gtin: string | null;
+  };
   const offerSources: OfferSource[] = !storefront
     ? []
     : storefront.variants.length > 0
@@ -60,14 +66,24 @@ export function buildProductPageJsonLd(input: {
           available: variant.availableForSale,
           name: storefront.variants.length > 1 ? variant.title : null,
           sku: variant.sku,
+          gtin: variant.barcode,
         }))
-      : [{ price: storefront.priceRange.minVariantPrice, available: storefront.availableForSale, name: null, sku: null }];
+      : [
+          {
+            price: storefront.priceRange.minVariantPrice,
+            available: storefront.availableForSale,
+            name: null,
+            sku: null,
+            gtin: null,
+          },
+        ];
   const offers = offerSources.map((entry) => {
     const shipping = shippingDetailsFor(policy, country, entry.price.currencyCode);
     return {
       "@type": "Offer",
       ...(entry.name ? { name: entry.name } : {}),
       ...(entry.sku ? { sku: entry.sku } : {}),
+      ...(entry.gtin ? { gtin: entry.gtin } : {}),
       price: entry.price.amount,
       priceCurrency: entry.price.currencyCode,
       priceValidUntil: validUntil,
@@ -88,6 +104,7 @@ export function buildProductPageJsonLd(input: {
 
   const brandName = storefront?.vendor || input.brandName.trim();
   const productSku = offerSources.length === 1 ? offerSources[0]?.sku : null;
+  const productGtin = offerSources.length === 1 ? offerSources[0]?.gtin : null;
 
   const ratedReviews = (input.reviews ?? []).filter(
     (r) => Number.isFinite(r.rating) && r.rating >= 1 && r.rating <= 5 && r.comment.trim() && r.authorName.trim(),
@@ -100,6 +117,7 @@ export function buildProductPageJsonLd(input: {
     url,
     ...(description ? { description } : {}),
     ...(productSku ? { sku: productSku } : {}),
+    ...(productGtin ? { gtin: productGtin } : {}),
     ...(brandName ? { brand: { "@type": "Brand", name: brandName } } : {}),
     ...(imageUrls.length === 1 ? { image: imageUrls[0] } : {}),
     ...(imageUrls.length > 1 ? { image: imageUrls } : {}),

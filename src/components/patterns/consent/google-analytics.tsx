@@ -9,6 +9,7 @@ import {
   serializeGaClientIdCookie,
   serializeGaClientIdCookieRemoval,
 } from "@/lib/analytics/ga-client-id";
+import { flushQueuedGaEvents } from "@/lib/analytics/ecommerce";
 import { ConsentScript } from "./consent-script";
 import { useConsent } from "./consent-store";
 
@@ -114,7 +115,10 @@ export function GoogleAnalytics({
         strategy="lazyOnload"
         dangerouslySetInnerHTML={{ __html: bootstrap(measurementId) }}
         onLoad={() => {
-          if (consent === "granted") syncGaClientIdCookie(measurementId, locale, stampGaClientId);
+          if (consent === "granted") {
+            flushQueuedGaEvents();
+            syncGaClientIdCookie(measurementId, locale, stampGaClientId);
+          }
         }}
       />
       <Script
@@ -122,7 +126,10 @@ export function GoogleAnalytics({
         nonce={nonce ?? undefined}
         strategy="lazyOnload"
         onLoad={() => {
-          if (consent === "granted") syncGaClientIdCookie(measurementId, locale, stampGaClientId);
+          if (consent === "granted") {
+            flushQueuedGaEvents();
+            syncGaClientIdCookie(measurementId, locale, stampGaClientId);
+          }
         }}
       />
     </ConsentScript>
