@@ -1147,6 +1147,10 @@ type GlobalSettingRecord implements RecordInterface {
   _status: ItemStatus!
   _unpublishingScheduledAt: DateTime
   _updatedAt: DateTime!
+  address(
+    """Process content as markdown"""
+    markdown: Boolean
+  ): String
   blogPage: PageRecord
   collectionsPage: PageRecord
   contactPage: PageRecord
@@ -1160,8 +1164,16 @@ type GlobalSettingRecord implements RecordInterface {
   ): GlobalSettingModelDescription404Field
   id: ItemId!
   image404: ImageBlockRecord
+  legalName: String
   productsPage: PageRecord
+  sameAs(
+    """Process content as markdown"""
+    markdown: Boolean
+  ): String
   searchPage: PageRecord
+  supportEmail: String
+  supportPhone: String
+  taxId: String
   title404(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -7536,6 +7548,14 @@ input UploadCreatedAtFilter {
   neq: DateTime
 }
 
+"""Specifies how to filter by default custom data"""
+input UploadCustomDataFilter {
+  """
+  Filter uploads with the default custom data present (neither null, nor an empty object)
+  """
+  isPresent: BooleanType
+}
+
 """Specifies how to filter by filename"""
 input UploadFilenameFilter {
   """Filter uploads based on a regular expression"""
@@ -7554,6 +7574,7 @@ input UploadFilter {
   basename: UploadBasenameFilter
   colors: UploadColorsFilter
   copyright: UploadCopyrightFilter
+  customData: UploadCustomDataFilter
   filename: UploadFilenameFilter
   format: UploadFormatFilter
   height: UploadHeightFilter

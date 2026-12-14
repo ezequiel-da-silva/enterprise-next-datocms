@@ -1,6 +1,7 @@
 import type { SocialLinkNav } from "@/infra/datocms/types-navigation";
 import type { SiteGlobalSeo } from "@/infra/datocms/types-site-seo";
 import { isSafeExternalHref } from "@/lib/datocms/link-block";
+import type { OrganizationLegal } from "@/lib/seo/organization-legal";
 import {
   getDefaultOpenGraphImage,
   getOrganizationName,
@@ -19,6 +20,11 @@ export type SiteIdentity = {
   fallbackOgImage: string;
   logoUrl?: string;
   sameAs: string[];
+  legalName?: string;
+  taxId?: string;
+  address?: string;
+  supportEmail?: string;
+  supportPhone?: string;
 };
 
 function twitterProfileUrl(raw: string): string | undefined {
@@ -48,6 +54,8 @@ export function buildSiteIdentity(input: {
   seoEn?: SiteGlobalSeo | null;
   logoUrl?: string | null;
   socialLinks?: Pick<SocialLinkNav, "url">[] | null;
+  /** Optional legal entity fields from `global_setting` (omit empty). */
+  legal?: OrganizationLegal | null;
 }): SiteIdentity {
   const seo = input.seo;
   const cmsName = seo?.siteName?.trim();
@@ -64,8 +72,10 @@ export function buildSiteIdentity(input: {
   const logoUrl = input.logoUrl?.trim() || process.env.NEXT_PUBLIC_ORGANIZATION_LOGO_URL?.trim() || undefined;
   const envSameAs =
     process.env.NEXT_PUBLIC_ORGANIZATION_SAME_AS?.split(",").map((u) => u.trim()) ?? [];
+  const legal = input.legal;
   const sameAs = uniqueSafeUrls([
     ...(input.socialLinks ?? []).map((s) => s.url),
+    ...(legal?.sameAs ?? []),
     seo?.facebookPageUrl,
     twitterProfileUrl(seo?.twitterAccount ?? ""),
     ...envSameAs,
@@ -80,6 +90,11 @@ export function buildSiteIdentity(input: {
     fallbackOgImage,
     logoUrl,
     sameAs,
+    ...(legal?.legalName ? { legalName: legal.legalName } : {}),
+    ...(legal?.taxId ? { taxId: legal.taxId } : {}),
+    ...(legal?.address ? { address: legal.address } : {}),
+    ...(legal?.supportEmail ? { supportEmail: legal.supportEmail } : {}),
+    ...(legal?.supportPhone ? { supportPhone: legal.supportPhone } : {}),
   };
 }
 

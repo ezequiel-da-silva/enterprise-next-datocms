@@ -1147,14 +1147,20 @@ export type GlobalSettingRecord = RecordInterface & {
   _status: ItemStatus;
   _unpublishingScheduledAt?: Maybe<Scalars['DateTime']['output']>;
   _updatedAt: Scalars['DateTime']['output'];
+  address?: Maybe<Scalars['String']['output']>;
   blogPage?: Maybe<PageRecord>;
   collectionsPage?: Maybe<PageRecord>;
   contactPage?: Maybe<PageRecord>;
   description404?: Maybe<GlobalSettingModelDescription404Field>;
   id: Scalars['ItemId']['output'];
   image404?: Maybe<ImageBlockRecord>;
+  legalName?: Maybe<Scalars['String']['output']>;
   productsPage?: Maybe<PageRecord>;
+  sameAs?: Maybe<Scalars['String']['output']>;
   searchPage?: Maybe<PageRecord>;
+  supportEmail?: Maybe<Scalars['String']['output']>;
+  supportPhone?: Maybe<Scalars['String']['output']>;
+  taxId?: Maybe<Scalars['String']['output']>;
   title404?: Maybe<Scalars['String']['output']>;
 };
 
@@ -1178,9 +1184,21 @@ export type GlobalSettingRecord_SeoMetaTagsArgs = {
 
 
 /** Record of type ⚙️ Global setting (global_setting) */
+export type GlobalSettingRecordAddressArgs = {
+  markdown?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+/** Record of type ⚙️ Global setting (global_setting) */
 export type GlobalSettingRecordDescription404Args = {
   fallbackLocales?: InputMaybe<Array<SiteLocale>>;
   locale?: InputMaybe<SiteLocale>;
+};
+
+
+/** Record of type ⚙️ Global setting (global_setting) */
+export type GlobalSettingRecordSameAsArgs = {
+  markdown?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
@@ -7708,6 +7726,12 @@ export type UploadCreatedAtFilter = {
   neq?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
+/** Specifies how to filter by default custom data */
+export type UploadCustomDataFilter = {
+  /** Filter uploads with the default custom data present (neither null, nor an empty object) */
+  isPresent?: InputMaybe<Scalars['BooleanType']['input']>;
+};
+
 /** Specifies how to filter by filename */
 export type UploadFilenameFilter = {
   /** Filter uploads based on a regular expression */
@@ -7726,6 +7750,7 @@ export type UploadFilter = {
   basename?: InputMaybe<UploadBasenameFilter>;
   colors?: InputMaybe<UploadColorsFilter>;
   copyright?: InputMaybe<UploadCopyrightFilter>;
+  customData?: InputMaybe<UploadCustomDataFilter>;
   filename?: InputMaybe<UploadFilenameFilter>;
   format?: InputMaybe<UploadFormatFilter>;
   height?: InputMaybe<UploadHeightFilter>;

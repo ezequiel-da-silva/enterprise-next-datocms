@@ -33,7 +33,9 @@ import {
   getChromeCopy,
   getConsentCopy,
 } from "@/infra/datocms/get-ui-strings";
+import { getGlobalSettings, pickGlobalSetting } from "@/infra/datocms/get-global-settings";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
+import { organizationLegalFromGlobalSetting } from "@/lib/seo/organization-legal";
 import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { getStaticParamsPages } from "@/infra/datocms/static-params";
 import { getShopPrivacyPolicyUrl } from "@/infra/shopify/storefront";
@@ -54,7 +56,6 @@ import { isCustomerAccountEnabled } from "@/lib/shopify/customer-session";
 import { isFreeGiftConfigured } from "@/lib/shopify/free-gift";
 import { toCartDrawerCopy } from "@/lib/i18n/cart-drawer-copy";
 import { buildLocaleSwitcherHrefs } from "@/lib/i18n/locale-switch-href";
-import { buildMetadata } from "@/lib/seo";
 import { schemaLanguage } from "@/lib/seo/locale-tags";
 import { buildSiteJsonLdGraph } from "@/lib/seo/json-ld-site";
 import { buildSiteIdentity, siteDefaultDocumentTitle } from "@/lib/seo/site-identity";
@@ -81,19 +82,24 @@ export async function generateStaticParams() {
 const loadLocaleChrome = cache(async (appLocale: AppLocale) => {
   const includeDrafts = false;
   const homePath = `/${appLocale}`;
-  const [navigationResult, seoResult, searchPage, siteOg] = await Promise.all([
+  const [navigationResult, seoResult, searchPage, siteOg, globalSettingsResult] = await Promise.all([
     getNavigation(appLocale, includeDrafts),
     getSiteSeo(appLocale, includeDrafts),
     getSearchPage(appLocale, includeDrafts),
     resolveSiteOgImage(appLocale, includeDrafts),
+    getGlobalSettings(appLocale, includeDrafts),
   ]);
   const localeHrefs = buildLocaleSwitcherHrefs(homePath);
   const navigation = pickNavigationData(navigationResult);
+  const organizationLegal = organizationLegalFromGlobalSetting(
+    pickGlobalSetting(globalSettingsResult),
+  );
   const identity = {
     ...buildSiteIdentity({
       seo: pickSiteSeo(seoResult),
       logoUrl: navigation?.logo?.url,
       socialLinks: navigation?.socialLinks,
+      legal: organizationLegal,
     }),
     fallbackOgImage: siteOg,
   };
@@ -102,26 +108,31 @@ const loadLocaleChrome = cache(async (appLocale: AppLocale) => {
     navigation,
     localeHrefs,
     identity,
+    organizationLegal,
     searchPath: searchPagePath(appLocale, searchPage),
   };
 });
 
+/**
+ * Locale chrome defaults only — title template + description/OG fallback.
+ * Do **not** set indexable `robots` or `alternates.canonical` for `/{locale}` here:
+ * leaves own those via `buildDatoPageMetadata` / `buildMetadata`, and 404 /
+ * unavailable must not inherit home SEO.
+ */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const appLocale = resolveLayoutLocale(slug);
   const { identity } = await loadLocaleChrome(appLocale);
-  const title = identity.fallbackTitle;
+  const ogImage = identity.fallbackOgImage?.trim();
   return {
-    ...buildMetadata({
-      title,
-      description: identity.description,
-      path: `/${appLocale}`,
-      openGraphImage: identity.fallbackOgImage,
-      locale: appLocale,
-    }),
     title: {
       default: siteDefaultDocumentTitle(identity),
       template: `%s · ${identity.siteName}`,
+    },
+    description: identity.description,
+    openGraph: {
+      siteName: identity.siteName,
+      ...(ogImage ? { images: [{ url: ogImage, alt: identity.fallbackTitle }] } : {}),
     },
   };
 }
@@ -133,7 +144,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { slug } = await params;
   const appLocale = resolveLayoutLocale(slug);
-  const { navigation, localeHrefs, identity, searchPath } = await loadLocaleChrome(appLocale);
+  const { navigation, localeHrefs, identity, organizationLegal, searchPath } =
+    await loadLocaleChrome(appLocale);
 
   const marketCountry = shopifyCountryFromLocale(appLocale);
   const cartEnabled = isCartEnabled();
@@ -202,6 +214,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         secureCheckoutNote={chromeCopy.footerSecureCheckout}
         paymentsLabel={chromeCopy.footerPaymentsLabel}
         showPix={appLocale === "pt"}
+        organizationLegal={organizationLegal}
       />
     </>
   );
