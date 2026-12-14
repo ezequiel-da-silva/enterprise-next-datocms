@@ -8,7 +8,6 @@ import { parseReviewMedia } from "@/lib/datocms/parse-review-media";
 import type { ProductReviewItem } from "@/components/patterns/product-reviews-section";
 import type { AppLocale } from "@/constants/i18n";
 import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
 import { getProductCommerceMeta } from "@/infra/datocms/get-product-commerce-meta";
 import { getProductPageByHandle } from "@/infra/datocms/get-product-page";
@@ -22,7 +21,7 @@ import { getStorefrontProductByHandle } from "@/infra/shopify/storefront";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
@@ -46,7 +45,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: ProductPdpProps): Promise<Metadata> {
   const { slug, handle } = await params;
   if (!isAppLocale(slug) || !handle.trim()) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("product", DEFAULT_APP_LOCALE));
+    return buildNotFoundMetadata(isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE);
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -57,7 +56,7 @@ export async function generateMetadata({ params }: ProductPdpProps): Promise<Met
     getStorefrontProductByHandle(handle, locale),
   ]);
   if ("errors" in result || !result.data.productPage) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("product", locale));
+    return buildNotFoundMetadata(locale);
   }
   const page = result.data.productPage;
   const identity = buildSiteIdentity({ seo: pickSiteSeo(seoResult) });
