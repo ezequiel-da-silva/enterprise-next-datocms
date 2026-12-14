@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.72.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.71.2...next-dato-v0.72.0) (2026-12-14)
+
+
+### Features
+
+* **seo,footer:** add organization legal entity and support info from global settings, update JSON-LD graph, and refine metadata handling ([f008711](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/f008711fc8dedb98211b8ba3a72046a45573b4dd))
+
 ## [0.71.2](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.71.1...next-dato-v0.71.2) (2026-12-12)
 
 
