@@ -59,7 +59,7 @@ type HeaderSearchProps = {
   placeholder?: string | null;
   submitLabel?: string | null;
   /**
-   * `header` (default): lg+ chrome field with scrim, ⌘K and width expansion.
+   * `header` (default): lg+ chrome field with scrim and width expansion.
    * `drawer`: mobile menu field — in-flow panel, no scrim, no global shortcut.
    */
   variant?: "header" | "drawer";
@@ -74,10 +74,10 @@ function syncSearchScrimTop() {
 
 /**
  * Desktop chrome search (lg+): WAI-ARIA combobox (`role="combobox"` + `listbox`) with live preview.
- * Keyboard: ⌘K / Ctrl K focuses the input; ArrowUp/Down move the active option
- * (`aria-activedescendant`), Enter opens it, Escape closes, Tab closes without trapping focus.
- * On the search results route, preview/scrim stay closed — header only edits `q` + submit.
- * Mobile uses the drawer `HeaderSearchForm` (`searchBlock`) instead.
+ * Keyboard: ⌘K / Ctrl K still focuses the input (no visual kbd badge); ArrowUp/Down move the
+ * active option (`aria-activedescendant`), Enter opens it, Escape closes, Tab closes without
+ * trapping focus. On the search results route, preview/scrim stay closed — header only edits
+ * `q` + submit. Mobile uses the drawer `HeaderSearchForm` (`searchBlock`) instead.
  */
 export function HeaderSearch({
   action,
@@ -348,7 +348,6 @@ export function HeaderSearch({
         controlsId={listboxId}
         activeDescendantId={activeDescendantId}
         onInputKeyDown={handleInputKeyDown}
-        shortcutHint={!drawer}
       />
 
       {scrim}

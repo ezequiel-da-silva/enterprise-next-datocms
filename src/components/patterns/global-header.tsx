@@ -3,10 +3,10 @@ import { ChromeSessionControls } from "@/components/patterns/chrome-session-cont
 import {
   LazyHeaderSearch,
   LazyLocaleSwitcher,
-  LazyWishlistHeaderButton,
 } from "@/components/patterns/global-header-lazy";
 import { HeaderNavLazy } from "@/components/patterns/header-nav-lazy";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { WishlistHeaderButton } from "@/components/patterns/wishlist-header-button";
 import type { NavigationData } from "@/infra/datocms/types-navigation";
 import { isNavigationMegaMenu } from "@/lib/datocms/is-navigation-mega-menu";
 import type { AppLocale } from "@/constants/i18n";
@@ -162,7 +162,9 @@ export function GlobalHeader({
               className="hidden lg:inline-flex"
             />
           ) : null}
-          {showCommerce ? <LazyWishlistHeaderButton locale={locale} /> : null}
+          {/* Eager chrome heart — lazy+`loading:null` flickered on reload when the pointer
+              already sat on the icon (Jakob / CLS). Badge still hydrates after localStorage. */}
+          {showCommerce ? <WishlistHeaderButton locale={locale} /> : null}
           {cartEnabled ? (
             <ChromeSessionControls locale={locale} cartEnabled accountEnabled={false} />
           ) : null}
