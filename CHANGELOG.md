@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.72.1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.72.0...next-dato-v0.72.1) (2026-12-14)
+
+
+### Refactoring
+
+* **header:** eager load wishlist button to prevent layout shift and flicker on reload ([3afcf85](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/3afcf8539b36fc23b38cba26d9e169ca71cbb731))
+* **header:** remove visual ⌘K shortcut badge from header search form ([2625b83](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/2625b832258db797ccdc5a55339ad3ce59dcd42e))
+
 ## [0.72.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.71.2...next-dato-v0.72.0) (2026-12-14)
 
 
