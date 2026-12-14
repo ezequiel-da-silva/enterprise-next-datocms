@@ -119,7 +119,19 @@ export function SearchSectionBlock({
             <StructuredTextRenderer data={intro} contentLinkGroup={contentLinkGroup} locale={locale} />
           </div>
         ) : null}
-        {hideForm ? null : (
+        {/* When chrome already has header search, keep the in-page form only below `lg`
+            (mobile drawer-only search left the results page without an input). */}
+        {hideForm ? (
+          <div className="lg:hidden">
+            <SearchForm
+              action={formAction}
+              query={query}
+              locale={locale}
+              placeholder={placeholder || undefined}
+              submitLabel={submitLabel || undefined}
+            />
+          </div>
+        ) : (
           <SearchForm
             action={formAction}
             query={query}

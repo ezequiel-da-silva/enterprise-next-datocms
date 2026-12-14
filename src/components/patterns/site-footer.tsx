@@ -7,6 +7,10 @@ import type { AppLocale } from "@/constants/i18n";
 import { navLinkAriaProps } from "@/lib/a11y/nav-link";
 import { isSafeExternalHref } from "@/lib/datocms/link-block";
 import { isExternalHref, localizeInternalHref } from "@/lib/i18n/nav-href";
+import {
+  organizationLegalHasVisibleFields,
+  type OrganizationLegal,
+} from "@/lib/seo/organization-legal";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -91,6 +95,8 @@ type SiteFooterProps = {
   secureCheckoutNote?: string | null;
   paymentsLabel?: string | null;
   showPix?: boolean;
+  /** Optional legal entity lines from `global_setting` (omit empty fields). */
+  organizationLegal?: OrganizationLegal | null;
 };
 
 export function SiteFooter({
@@ -102,6 +108,7 @@ export function SiteFooter({
   secureCheckoutNote = null,
   paymentsLabel = null,
   showPix = locale === "pt",
+  organizationLegal = null,
 }: SiteFooterProps) {
   const footerLogo = data?.footerLogo;
   const footerMenu = data?.footerMenu?.filter(Boolean) ?? [];
@@ -112,6 +119,9 @@ export function SiteFooter({
   const legalNavLabel =
     locale === "pt" ? "Links legais" : locale === "es" ? "Enlaces legales" : "Legal links";
   const footerNavLabel = locale === "pt" ? "Rodapé" : locale === "es" ? "Pie de página" : "Footer";
+  const showLegalBlock = organizationLegal
+    ? organizationLegalHasVisibleFields(organizationLegal)
+    : false;
 
   return (
     <footer className="mt-auto border-t border-border bg-muted/20">
@@ -139,6 +149,40 @@ export function SiteFooter({
               ) : null}
               {marketSummary?.trim() ? (
                 <p className="text-xs text-muted-foreground">{marketSummary.trim()}</p>
+              ) : null}
+              {showLegalBlock && organizationLegal ? (
+                <address
+                  className="max-w-sm space-y-1 text-xs not-italic leading-relaxed text-muted-foreground"
+                  data-ui-section="FooterLegalEntity"
+                >
+                  {organizationLegal.legalName ? (
+                    <p className="font-medium text-foreground/80">{organizationLegal.legalName}</p>
+                  ) : null}
+                  {organizationLegal.taxId ? <p>{organizationLegal.taxId}</p> : null}
+                  {organizationLegal.address ? (
+                    <p className="whitespace-pre-line">{organizationLegal.address}</p>
+                  ) : null}
+                  {organizationLegal.supportEmail ? (
+                    <p>
+                      <a
+                        href={`mailto:${organizationLegal.supportEmail}`}
+                        className="underline-offset-2 hover:text-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {organizationLegal.supportEmail}
+                      </a>
+                    </p>
+                  ) : null}
+                  {organizationLegal.supportPhone ? (
+                    <p>
+                      <a
+                        href={`tel:${organizationLegal.supportPhone.replace(/[^\d+]/g, "")}`}
+                        className="underline-offset-2 hover:text-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {organizationLegal.supportPhone}
+                      </a>
+                    </p>
+                  ) : null}
+                </address>
               ) : null}
               {social.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-3 pt-1">

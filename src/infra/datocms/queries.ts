@@ -1226,6 +1226,12 @@ export const GLOBAL_SETTING_SELECTION = `
       collectionsPage {
         ${GLOBAL_SETTING_PAGE_REF}
       }
+      legalName
+      taxId
+      address
+      supportEmail
+      supportPhone
+      sameAs
 `;
 
 export const GET_GLOBAL_SETTINGS = /* GraphQL */ `

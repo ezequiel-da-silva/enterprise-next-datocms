@@ -22,6 +22,27 @@ export function buildSiteJsonLdGraph(
     url: base,
   };
 
+  if (identity.legalName) {
+    organization.legalName = identity.legalName;
+  }
+  if (identity.taxId) {
+    organization.taxID = identity.taxId;
+  }
+  if (identity.address) {
+    organization.address = {
+      "@type": "PostalAddress",
+      streetAddress: identity.address,
+    };
+  }
+  if (identity.supportEmail || identity.supportPhone) {
+    organization.contactPoint = {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      ...(identity.supportEmail ? { email: identity.supportEmail } : {}),
+      ...(identity.supportPhone ? { telephone: identity.supportPhone } : {}),
+    };
+  }
+
   if (identity.logoUrl) {
     organization.logo = { "@type": "ImageObject", url: identity.logoUrl };
   }
