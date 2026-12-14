@@ -23,7 +23,8 @@ function searchOpenLabel(locale: AppLocale): string {
 }
 
 /**
- * Desktop search: light shell until first focus / click / ⌘K, then load `header-search` chunk.
+ * Desktop search: light shell until first focus / click / ⌘K (focus shortcut, no UI badge),
+ * then load `header-search` chunk.
  * Mobile drawer search stays latched in `HeaderNav` via `searchReady`.
  */
 export function LazyHeaderSearch(props: LazyHeaderSearchProps) {
