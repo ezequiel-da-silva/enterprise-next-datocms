@@ -16,5 +16,6 @@ export function SearchResultsTracker({ query, resultsCount }: SearchResultsTrack
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
-  return null;
+  /* Hydration probe — also lets E2E wait until the client island is mounted. */
+  return <span data-ga-search-tracker={`${query.trim()}:${resultsCount}`} hidden />;
 }

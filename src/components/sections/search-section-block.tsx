@@ -40,7 +40,7 @@ function introHasContent(value: unknown): boolean {
   return Array.isArray(doc?.children) && doc.children.length > 0;
 }
 
-async function SearchResultsSlot({
+async function SearchResultsBody({
   results,
   query,
   locale,
@@ -56,8 +56,16 @@ async function SearchResultsSlot({
   catalogQuickAdd?: CatalogProductCardQuickAdd | null;
 }) {
   const payload: SearchResultsPayload = results ? await results : { hits: [] };
+  const trimmed = query.trim();
   return (
     <>
+      {/*
+        Tracker sits here (resolved payload) as a direct client child of the async slot.
+        Keep it outside any nested client tree so hydration reliably runs useEffect.
+      */}
+      {trimmed && !payload.error ? (
+        <SearchResultsTracker query={trimmed} resultsCount={payload.hits.length} />
+      ) : null}
       <SearchResults
         query={query}
         hits={payload.hits}
@@ -68,9 +76,6 @@ async function SearchResultsSlot({
         quickAdd={catalogQuickAdd}
         recovery={payload.recovery}
       />
-      {query.trim() && !payload.error ? (
-        <SearchResultsTracker query={query} resultsCount={payload.hits.length} />
-      ) : null}
     </>
   );
 }
@@ -141,7 +146,7 @@ export function SearchSectionBlock({
           />
         )}
         <Suspense fallback={<SearchSkeleton />}>
-          <SearchResultsSlot
+          <SearchResultsBody
             results={results}
             query={query}
             locale={locale}
