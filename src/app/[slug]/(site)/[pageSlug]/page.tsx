@@ -40,8 +40,16 @@ import {
   getProductsSectionCmsCopy,
   getVideoUiCopy,
 } from "@/infra/datocms/get-ui-strings";
-import { parseCatalogSearchParams } from "@/lib/catalog/catalog-filters";
-import { buildDatoPageMetadata, cmsContentOgImage, withSearchQueryNoIndex } from "@/lib/seo/build-dato-page-metadata";
+import {
+  catalogListingShouldNoIndex,
+  parseCatalogSearchParams,
+} from "@/lib/catalog/catalog-filters";
+import {
+  buildDatoPageMetadata,
+  cmsContentOgImage,
+  withCatalogListingNoIndex,
+  withSearchQueryNoIndex,
+} from "@/lib/seo/build-dato-page-metadata";
 import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { buildHreflangPathsFromSlugLocales, buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
@@ -122,10 +130,21 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       cmsPageCanonicalPath(s, l),
     ),
   });
-  /* Avoid awaiting searchParams unless this CMS page is the configured search page. */
+  const needsCatalogFilters = contentNeedsCatalogFilters(page.contentPage);
   const configuredSearchPage = await getSearchPage(locale, isEnabled);
-  if (configuredSearchPage?.id !== page.id) return meta;
-  const query = readSearchQuery((await searchParams).q);
+  const isConfiguredSearch = configuredSearchPage?.id === page.id;
+  /* Await searchParams only when filters or search `?q=` can affect robots. */
+  if (!needsCatalogFilters && !isConfiguredSearch) return meta;
+
+  const queryParams = await searchParams;
+  if (needsCatalogFilters) {
+    const filters = parseCatalogSearchParams(queryParams);
+    if (catalogListingShouldNoIndex(filters)) {
+      return withCatalogListingNoIndex(meta);
+    }
+  }
+  if (!isConfiguredSearch) return meta;
+  const query = readSearchQuery(queryParams.q);
   if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
 }

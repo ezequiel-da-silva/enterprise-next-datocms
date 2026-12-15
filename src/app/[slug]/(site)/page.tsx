@@ -39,8 +39,16 @@ import {
   getProductsSectionCmsCopy,
   getVideoUiCopy,
 } from "@/infra/datocms/get-ui-strings";
-import { parseCatalogSearchParams } from "@/lib/catalog/catalog-filters";
-import { buildDatoPageMetadata, cmsContentOgImage, withSearchQueryNoIndex } from "@/lib/seo/build-dato-page-metadata";
+import {
+  catalogListingShouldNoIndex,
+  parseCatalogSearchParams,
+} from "@/lib/catalog/catalog-filters";
+import {
+  buildDatoPageMetadata,
+  cmsContentOgImage,
+  withCatalogListingNoIndex,
+  withSearchQueryNoIndex,
+} from "@/lib/seo/build-dato-page-metadata";
 import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
@@ -124,9 +132,21 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   });
   /* Avoid awaiting searchParams on locale homes — keeps `/en` / `/pt` ISR-able. */
   if (isAppLocale(slug) && pageSlug === "home") return meta;
+
+  const needsCatalogFilters = contentNeedsCatalogFilters(page.contentPage);
   const configuredSearchPage = await getSearchPage(cmsLocale, isEnabled);
-  if (configuredSearchPage?.id !== page.id) return meta;
-  const query = readSearchQuery((await searchParams).q);
+  const isConfiguredSearch = configuredSearchPage?.id === page.id;
+  if (!needsCatalogFilters && !isConfiguredSearch) return meta;
+
+  const queryParams = await searchParams;
+  if (needsCatalogFilters) {
+    const filters = parseCatalogSearchParams(queryParams);
+    if (catalogListingShouldNoIndex(filters)) {
+      return withCatalogListingNoIndex(meta);
+    }
+  }
+  if (!isConfiguredSearch) return meta;
+  const query = readSearchQuery(queryParams.q);
   if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
 }
