@@ -17,8 +17,7 @@ import { getStaticParamsBlogPosts } from "@/infra/datocms/static-params";
 import { getVideoUiCopy } from "@/infra/datocms/get-ui-strings";
 import { buildBlogPostJsonLdGraph } from "@/lib/seo/build-blog-post-jsonld";
 import { buildDatoPageMetadata, cmsContentOgImage } from "@/lib/seo/build-dato-page-metadata";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import {
   crumbsToNavItems,
   homeBreadcrumbLabel,
@@ -46,7 +45,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug, postSlug } = await params;
   if (!isAppLocale(slug)) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("article", DEFAULT_APP_LOCALE));
+    return buildNotFoundMetadata(DEFAULT_APP_LOCALE);
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -56,7 +55,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   ]);
 
   if ("errors" in result || !result.data.post) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("article", locale));
+    return buildNotFoundMetadata(locale);
   }
 
   const { post, _site } = result.data;

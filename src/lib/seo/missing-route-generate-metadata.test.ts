@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 vi.mock("@/infra/datocms/get-product-page", () => ({
   getProductPageByHandle: vi.fn(async () => ({ data: { productPage: null, _site: { faviconMetaTags: null } } })),
 }));
+vi.mock("@/infra/datocms/get-product-commerce-meta", () => ({
+  getProductCommerceMeta: vi.fn(async () => null),
+}));
 vi.mock("@/infra/datocms/get-site-seo", () => ({
   getSiteSeo: vi.fn(async () => ({ data: null })),
   pickSiteSeo: vi.fn(() => null),
@@ -33,6 +36,11 @@ vi.mock("@/infra/datocms/get-search-page", () => ({
   contentNeedsSearchResults: vi.fn(() => false),
   isSearchPageAliasSlug: vi.fn(() => false),
   searchPagePath: vi.fn(() => "/pt/search"),
+}));
+vi.mock("@/infra/datocms/get-blog", () => ({
+  getPostBySlug: vi.fn(async () => ({ data: { post: null, _site: { faviconMetaTags: null } } })),
+  getCategoryBySlug: vi.fn(async () => ({ data: { category: null, _site: { faviconMetaTags: null } } })),
+  getAuthorBySlug: vi.fn(async () => ({ data: { author: null, _site: { faviconMetaTags: null } } })),
 }));
 
 function assertMissMetadata(meta: Metadata, absoluteTitle: string) {
@@ -106,6 +114,23 @@ describe("generateMetadata miss paths", () => {
       const en = await generateMetadata({
         params: Promise.resolve({ slug: "en", pageSlug: "does-not-exist" }),
         searchParams: Promise.resolve({}),
+      });
+      assertMissMetadata(en, "Page not found");
+    });
+  });
+
+  describe("blog post", () => {
+    it("returns localized 404 metadata when post is missing (not short Artigo · segment)", async () => {
+      const { generateMetadata } = await import(
+        "@/app/[slug]/(site)/blog/[postSlug]/page"
+      );
+      const pt = await generateMetadata({
+        params: Promise.resolve({ slug: "pt", postSlug: "nao-existe" }),
+      });
+      assertMissMetadata(pt, "Página não encontrada");
+
+      const en = await generateMetadata({
+        params: Promise.resolve({ slug: "en", postSlug: "missing" }),
       });
       assertMissMetadata(en, "Page not found");
     });

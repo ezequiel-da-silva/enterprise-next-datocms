@@ -6,8 +6,7 @@ import { getProductsIndexPage, productsIndexPath } from "@/infra/datocms/get-pro
 import { getOrderConfirmationCopy } from "@/infra/datocms/get-ui-strings";
 import { buildMetadata } from "@/lib/seo";
 import { crumbsToNavItems, homeBreadcrumbLabel } from "@/lib/seo/breadcrumb-labels";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { sanitizeOrderDisplayName } from "@/lib/shopify/parse-order-webhook";
 import { isCartEnabled } from "@/lib/shopify/cart-cookie";
 import type { Metadata } from "next";
@@ -27,9 +26,7 @@ function confirmationPath(locale: AppLocale): string {
 export async function generateMetadata({ params }: OrderConfirmationPageProps): Promise<Metadata> {
   const { slug } = await params;
   if (!isCartEnabled() || !isAppLocale(slug)) {
-    return buildUnavailableMetadata(
-      unavailableFallbackTitle("order", isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE),
-    );
+    return buildNotFoundMetadata(isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE);
   }
   const copy = await getOrderConfirmationCopy(slug);
   return buildMetadata({
