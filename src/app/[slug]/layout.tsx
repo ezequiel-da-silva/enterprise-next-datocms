@@ -49,6 +49,7 @@ import {
 } from "@/lib/seo/format-market-policy-trust";
 import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
 import { readGaMeasurementId } from "@/lib/analytics/ga-config";
+import { buildGa4LinkerDomains } from "@/lib/analytics/ga4-linker";
 import { isSpeedInsightsEnabled } from "@/lib/analytics/speed-insights-config";
 import { readShopifyPrivacyConfig } from "@/lib/shopify/customer-privacy-config";
 import { isCartEnabled } from "@/lib/shopify/cart-cookie";
@@ -256,6 +257,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           nonce={null}
           locale={appLocale}
           stampGaClientId={stampGaClientIdOnExistingCart}
+          gaLinkerDomains={buildGa4LinkerDomains()}
         />
         <DraftContentLink />
       </div>

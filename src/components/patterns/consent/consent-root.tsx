@@ -36,6 +36,8 @@ type ConsentRootProps = {
   nonce: string | null;
   locale: AppLocale;
   stampGaClientId: StampGaClientIdAction;
+  /** Shopify checkout hosts for GA4 cross-domain linker (server-built). */
+  gaLinkerDomains?: string[];
 };
 
 export function ConsentRoot({
@@ -48,6 +50,7 @@ export function ConsentRoot({
   nonce,
   locale,
   stampGaClientId,
+  gaLinkerDomains = [],
 }: ConsentRootProps) {
   const pathname = usePathname() ?? "/";
   /** Session routes mount GA with a real nonce in `(session)/layout` — skip here (nonce is null under static CSP). */
@@ -62,6 +65,7 @@ export function ConsentRoot({
           nonce={nonce}
           locale={locale}
           stampGaClientId={stampGaClientId}
+          linkerDomains={gaLinkerDomains}
         />
       ) : null}
       {!skipAnalytics && speedInsightsEnabled ? <SpeedInsightsRoot /> : null}

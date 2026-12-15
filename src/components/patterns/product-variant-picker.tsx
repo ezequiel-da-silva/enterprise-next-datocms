@@ -19,6 +19,7 @@ import type { ShippingEstimateCopy } from "@/lib/i18n/shipping-estimate-copy";
 import { formatPixHint } from "@/lib/shopify/format-pix-hint";
 import { ProductStickyBuyBarLazy } from "@/components/patterns/product-sticky-buy-bar-lazy";
 import type { AppLocale } from "@/constants/i18n";
+import { resolveProductImageAlt } from "@/lib/a11y/product-image-alt";
 import { trackViewItem } from "@/lib/analytics/ecommerce";
 import type { ProductGalleryCopy } from "@/lib/i18n/product-gallery-copy";
 import { formatInstallmentHint } from "@/lib/shopify/format-installment-hint";
@@ -359,6 +360,10 @@ export function ProductVariantPicker({
             priceLabel={stickyPriceLabel}
             discountBadge={stickyDiscountBadge}
             thumbnailUrl={selected.image?.url ?? images[0]?.url ?? null}
+            thumbnailAlt={resolveProductImageAlt(
+              selected.image?.alt ?? images[0]?.alt,
+              selected.itemName,
+            )}
             visible={stickyVisible}
           >
             {pricing.isB2bLocked && b2bHref ? (

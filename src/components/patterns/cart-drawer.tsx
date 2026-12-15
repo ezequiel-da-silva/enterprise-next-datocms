@@ -15,6 +15,7 @@ import {
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
 import { cartBeginCheckoutPayload } from "@/lib/analytics/cart-begin-checkout";
 import { trackBeginCheckout } from "@/lib/analytics/ecommerce";
+import { assignCheckoutWithGaLinker } from "@/lib/analytics/ga4-linker";
 import { resolveFreeShippingRemaining, resolveItemCountLabel } from "@/lib/i18n/cart-copy";
 import { chromeCopy } from "@/lib/i18n/chrome-copy";
 import { computeFreeShippingProgress } from "@/lib/shopify/free-shipping-progress";
@@ -115,13 +116,13 @@ export function CartDrawer() {
       if (payload) trackBeginCheckout(payload);
     }
     if (!prepareCheckoutUrl) {
-      if (checkoutUrl) window.location.assign(checkoutUrl);
+      if (checkoutUrl) assignCheckoutWithGaLinker(checkoutUrl);
       return;
     }
     startCheckoutTransition(async () => {
       const freshUrl = await prepareCheckoutUrl(locale);
       const target = freshUrl ?? checkoutUrl;
-      if (target) window.location.assign(target);
+      if (target) assignCheckoutWithGaLinker(target);
     });
   }
 

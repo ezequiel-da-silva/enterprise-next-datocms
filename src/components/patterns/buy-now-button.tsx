@@ -3,6 +3,7 @@
 import { Button } from "@/components/atoms/button";
 import type { BuyNowActionState } from "@/core/entities/cart";
 import { trackBeginCheckout } from "@/lib/analytics/ecommerce";
+import { assignCheckoutWithGaLinker } from "@/lib/analytics/ga4-linker";
 import { useActionState, useEffect, useRef } from "react";
 
 export type BuyNowCopy = {
@@ -56,7 +57,7 @@ export function BuyNowButton({
       value: state.value,
       items: state.items,
     });
-    window.location.assign(state.checkoutUrl);
+    assignCheckoutWithGaLinker(state.checkoutUrl);
   }, [state, onError]);
 
   return (

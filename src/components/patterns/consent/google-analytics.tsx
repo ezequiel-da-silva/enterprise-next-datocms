@@ -9,6 +9,7 @@ import {
   serializeGaClientIdCookie,
   serializeGaClientIdCookieRemoval,
 } from "@/lib/analytics/ga-client-id";
+import { buildGa4BootstrapHtml } from "@/lib/analytics/ga4-linker";
 import { flushQueuedGaEvents } from "@/lib/analytics/ecommerce";
 import { ConsentScript } from "./consent-script";
 import { useConsent } from "./consent-store";
@@ -20,13 +21,6 @@ const DENIED = {
   ad_user_data: "denied",
   ad_personalization: "denied",
   analytics_storage: "denied",
-} as const;
-
-const GRANTED = {
-  ad_storage: "granted",
-  ad_user_data: "granted",
-  ad_personalization: "granted",
-  analytics_storage: "granted",
 } as const;
 
 type Gtag = (...args: unknown[]) => void;
@@ -73,27 +67,20 @@ function syncGaClientIdCookie(
   }
 }
 
-function bootstrap(measurementId: string): string {
-  return [
-    "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}",
-    `gtag('consent','default',${JSON.stringify(DENIED)});`,
-    `gtag('consent','update',${JSON.stringify(GRANTED)});`,
-    "gtag('js',new Date());",
-    `gtag('config',${JSON.stringify(measurementId)});`,
-  ].join("");
-}
-
 /** GA4 (gtag) behind consent. If consent is withdrawn later, Consent Mode is switched back to denied. */
 export function GoogleAnalytics({
   measurementId,
   nonce,
   locale,
   stampGaClientId,
+  linkerDomains = [],
 }: {
   measurementId: string;
   nonce: string | null;
   locale: AppLocale;
   stampGaClientId: StampGaClientIdAction;
+  /** Shopify checkout / store hosts for cross-domain `_gl` (from server env). */
+  linkerDomains?: string[];
 }) {
   const consent = useConsent();
 
@@ -113,7 +100,7 @@ export function GoogleAnalytics({
         id="ga4-init"
         nonce={nonce ?? undefined}
         strategy="lazyOnload"
-        dangerouslySetInnerHTML={{ __html: bootstrap(measurementId) }}
+        dangerouslySetInnerHTML={{ __html: buildGa4BootstrapHtml(measurementId, linkerDomains) }}
         onLoad={() => {
           if (consent === "granted") {
             flushQueuedGaEvents();

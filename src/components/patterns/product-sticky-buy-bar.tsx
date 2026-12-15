@@ -12,6 +12,8 @@ type ProductStickyBuyBarProps = {
   discountBadge?: string | null;
   /** Small product thumbnail, shown from `lg` (desktop bar). */
   thumbnailUrl?: string | null;
+  /** Accessible name for the thumbnail (`altText` or product title). */
+  thumbnailAlt?: string;
   visible: boolean;
   children: ReactNode;
 };
@@ -27,6 +29,7 @@ export function ProductStickyBuyBar({
   priceLabel,
   discountBadge = null,
   thumbnailUrl = null,
+  thumbnailAlt = "",
   visible,
   children,
 }: ProductStickyBuyBarProps) {
@@ -41,7 +44,7 @@ export function ProductStickyBuyBar({
         {thumbnailUrl ? (
           <Image
             src={thumbnailUrl}
-            alt=""
+            alt={thumbnailAlt || title}
             width={48}
             height={48}
             sizes="48px"

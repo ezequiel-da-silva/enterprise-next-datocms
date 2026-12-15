@@ -4,6 +4,7 @@ import { GoogleAnalytics } from "@/components/patterns/consent/google-analytics"
 import { SpeedInsightsRoot } from "@/components/patterns/consent/speed-insights-root";
 import { isAppLocale, type AppLocale } from "@/constants/i18n";
 import { readGaMeasurementId } from "@/lib/analytics/ga-config";
+import { buildGa4LinkerDomains } from "@/lib/analytics/ga4-linker";
 import { isSpeedInsightsEnabled } from "@/lib/analytics/speed-insights-config";
 import { getNonce } from "@/lib/nonce";
 import { notFound } from "next/navigation";
@@ -36,6 +37,7 @@ export default async function SessionSegmentLayout({
           nonce={nonce}
           locale={locale}
           stampGaClientId={stampGaClientIdOnExistingCart}
+          linkerDomains={buildGa4LinkerDomains()}
         />
       ) : null}
       {speedInsightsEnabled ? <SpeedInsightsRoot /> : null}
