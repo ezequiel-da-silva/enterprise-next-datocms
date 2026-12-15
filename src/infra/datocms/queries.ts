@@ -1503,6 +1503,7 @@ export const LIST_PRODUCT_HANDLES = /* GraphQL */ `
   query ListProductHandles {
     allProductPages(first: 200, orderBy: _updatedAt_DESC) {
       shopifyHandle
+      shopifyStatus
       _updatedAt
     }
   }
@@ -1602,6 +1603,11 @@ const LLMS_COMMERCE_FIELDS = `
   }
 `;
 
+const LLMS_PRODUCT_FIELDS = `
+  ${LLMS_COMMERCE_FIELDS}
+  shopifyStatus
+`;
+
 /** Catálogo citável de /llms.txt. Um alias por locale; first: 200, o mesmo teto do sitemap. */
 export const LLMS_CATALOG = /* GraphQL */ `
   query LlmsCatalog {
@@ -1633,13 +1639,13 @@ export const LLMS_CATALOG = /* GraphQL */ `
       seoSettingsSocial { noIndex }
     }
     productsEn: allProductPages(locale: en, fallbackLocales: [en, pt_BR, es], first: 200, orderBy: _updatedAt_DESC) {
-      ${LLMS_COMMERCE_FIELDS}
+      ${LLMS_PRODUCT_FIELDS}
     }
     productsPtBR: allProductPages(locale: pt_BR, fallbackLocales: [en, pt_BR, es], first: 200, orderBy: _updatedAt_DESC) {
-      ${LLMS_COMMERCE_FIELDS}
+      ${LLMS_PRODUCT_FIELDS}
     }
     productsEs: allProductPages(locale: es, fallbackLocales: [en, pt_BR, es], first: 200, orderBy: _updatedAt_DESC) {
-      ${LLMS_COMMERCE_FIELDS}
+      ${LLMS_PRODUCT_FIELDS}
     }
     collectionsEn: allCollectionPages(locale: en, fallbackLocales: [en, pt_BR, es], first: 200, orderBy: _updatedAt_DESC) {
       ${LLMS_COMMERCE_FIELDS}

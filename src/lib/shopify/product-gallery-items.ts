@@ -59,16 +59,14 @@ export function toGalleryItemsFromMedia(
 type GalleryImageSource = { url: string; alt: string; width: number; height: number };
 
 /**
- * URL of the image the PDP gallery paints first. Matches `ProductMediaGallery`:
- * media (or the image list), then variant images not already present, then the
- * active variant URL, otherwise the first image. A leading video returns null.
+ * Full PDP gallery list: Storefront `media` (or classic images), then variant-only
+ * images not already present. Safe for Server Components — pass into the client gallery.
  */
-export function resolveGalleryMainImageUrl(input: {
+export function buildPdpGalleryItems(input: {
   mediaItems: ProductGalleryItem[];
   images: GalleryImageSource[];
   variantImages: GalleryImageSource[];
-  activeImageUrl: string | null;
-}): string | null {
+}): ProductGalleryItem[] {
   const base = input.mediaItems.length > 0 ? input.mediaItems : toGalleryItemsFromImages(input.images);
   const items = [...base];
   for (const image of input.variantImages) {
@@ -84,6 +82,21 @@ export function resolveGalleryMainImageUrl(input: {
       });
     }
   }
+  return items;
+}
+
+/**
+ * URL of the image the PDP gallery paints first. Matches `ProductMediaGallery`:
+ * media (or the image list), then variant images not already present, then the
+ * active variant URL, otherwise the first image. A leading video returns null.
+ */
+export function resolveGalleryMainImageUrl(input: {
+  mediaItems: ProductGalleryItem[];
+  images: GalleryImageSource[];
+  variantImages: GalleryImageSource[];
+  activeImageUrl: string | null;
+}): string | null {
+  const items = buildPdpGalleryItems(input);
   let index = 0;
   if (input.activeImageUrl) {
     const byUrl = items.findIndex((item) => item.kind === "image" && item.url === input.activeImageUrl);

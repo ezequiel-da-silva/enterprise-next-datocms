@@ -8,7 +8,9 @@ import { productPagePath } from "@/lib/datocms/product-page-path";
 import { DATOCMS_CACHE_TAGS } from "@/lib/datocms/revalidate-tags";
 import { llmsPublicTitle, type LlmsLink } from "@/lib/seo/build-llms-txt";
 import { getSiteBaseUrl } from "@/lib/seo/site-config";
+import { isIndexableShopifyStatus } from "@/lib/shopify/is-indexable-shopify-status";
 import { cache } from "react";
+
 
 type SeoBits = { title?: string | null; description?: string | null; noIndex?: boolean | null } | null;
 
@@ -30,8 +32,10 @@ type CommerceRow = {
   title?: string | null;
   description?: string | null;
   shopifyHandle?: string | null;
+  shopifyStatus?: string | null;
   seo?: { noIndex?: boolean | null } | null;
 };
+
 
 type LlmsCatalogData = {
   pagesEn: PageRow[];
@@ -111,6 +115,7 @@ function pushCommerce(
   pathFor: (locale: AppLocale, handle: string) => string,
 ): void {
   if (row.seo?.noIndex === true) return;
+  if (!isIndexableShopifyStatus(row.shopifyStatus)) return;
   const handle = text(row.shopifyHandle);
   const title = text(row.title);
   if (!handle || !title) return;

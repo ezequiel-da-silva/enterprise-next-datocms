@@ -263,6 +263,32 @@ Desligado por defeito. Com `SHOPIFY_CART_ENABLED=1`:
 7. (Opcional) BigQuery linking (sandbox) no Admin — eventos brutos em SQL; Looker Studio / Metabase ligam ao BQ, não ao Next. Dimensões custom para `content_type` / `content_id` se quiseres relatórios de `select_content`.
 8. Validar: DebugView / Realtime + opt-in `npm run test:e2e:ga`.
 
+**No código (linker cross-domain):** após consentimento, o bootstrap do gtag chama `gtag('set','linker',{ domains })` **antes** do `config`, com hosts de `SHOPIFY_CHECKOUT_DOMAIN` / `SHOPIFY_STORE_DOMAIN` + `checkout.shopify.com` (`buildGa4LinkerDomains`). Links `<a href={checkoutUrl}>` recebem `_gl` automaticamente; Buy now / drawer usam `assignCheckoutWithGaLinker` para o mesmo parâmetro em `location.assign`.
+
+### Checklist pós-deploy (auditoria / Quick Wins)
+
+Validar **depois** de cada deploy de produção (ou após mudar GA / Shopify / Dato):
+
+#### GA4 Admin — cross-domain
+
+- [ ] Admin → Data stream → Configure tag settings → **Configure your domains**: domínio do storefront (`NEXT_PUBLIC_SITE_URL`), `SHOPIFY_STORE_DOMAIN` (ex. `loja.myshopify.com`), domínio de checkout custom se existir (`SHOPIFY_CHECKOUT_DOMAIN`), e `checkout.shopify.com`.
+- [ ] **List unwanted referrals**: `checkout.shopify.com` e o host `*.myshopify.com` da loja (evita sessão nova / source “shopify” no regresso).
+- [ ] Smoke: com consentimento aceite, clicar “Finalizar compra” / Buy now e confirmar `_gl=` no URL do checkout; DebugView continua a mesma sessão.
+- [ ] Confirmar que **não** há pixel GA4 de compra duplicado na Shopify (MP `purchase` já cobre).
+
+#### Upstash Redis — rate limit partilhado
+
+- [ ] Em produção: `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` **ou** `KV_REST_API_URL` + `KV_REST_API_TOKEN` (integração Vercel → Storage → Upstash) definidos como Sensitive.
+- [ ] Sem essas envs o limite cai para **memória por instância** serverless — insuficiente em multi-instance. Detalhe: [SECURITY.md → checklist](./SECURITY.md) (item “Rate limit partilhado”).
+
+#### DatoCMS — conformidade Brasil (Decreto 7.962 / LGPD copy)
+
+Não inventar CNPJ. Campos vazios **omit** rodapé e chaves Organization no JSON-LD.
+
+- [ ] `global_setting`: `legalName` (razão social), CNPJ/`taxId`, endereço físico, canais de atendimento (`setup-global-setting-legal.ts` / UI Dato).
+- [ ] Página legal de trocas/devoluções publicada e ligada no footer (ex. `envios-e-devolucoes`) — direito de arrependimento **7 dias** (Art. 49) espelhado no copy.
+- [ ] `market_policy` do mercado **BR**: frete, prazos, `return_days`, parcelas/PIX alinhados ao texto da página e ao JSON-LD PDP. Ver [DATOCMS.md → Política de mercado](./DATOCMS.md#política-de-mercado-market_policy).
+
 Fluxo e segurança:
 
 1. Server Actions em `src/app/actions/cart.ts` chamam `cartCreate` / `cartLinesAdd` / `cartLinesUpdate` / `cartLinesRemove` com `@inContext(country)` do locale. O token Storefront nunca chega ao browser.

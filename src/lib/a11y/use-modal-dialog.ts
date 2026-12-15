@@ -17,6 +17,27 @@ type UseModalDialogOptions = {
 };
 
 /**
+ * Prefer `returnFocusRef`, else the element that had focus when the dialog opened —
+ * only if still mounted.
+ */
+export function resolveModalReturnFocus(
+  returnFocusEl: HTMLElement | null | undefined,
+  previouslyFocused: Element | null,
+  isStillMounted: (el: Element) => boolean = (el) =>
+    typeof document !== "undefined" && document.contains(el),
+): HTMLElement | null {
+  if (returnFocusEl && isStillMounted(returnFocusEl)) return returnFocusEl;
+  if (
+    previouslyFocused &&
+    typeof (previouslyFocused as HTMLElement).focus === "function" &&
+    isStillMounted(previouslyFocused)
+  ) {
+    return previouslyFocused as HTMLElement;
+  }
+  return null;
+}
+
+/**
  * Escape, Tab wrap, scroll lock and inert backdrop for modal dialogs/drawers.
  * Matches the mobile nav pattern in `header-nav.tsx`.
  */
@@ -70,6 +91,14 @@ export function useModalDialog({
   }, [open, panelRef, inertTargets]);
 
   useEffect(() => {
+    if (!open) return;
+    const previouslyFocused = document.activeElement;
+    return () => {
+      resolveModalReturnFocus(returnFocusRef?.current, previouslyFocused)?.focus();
+    };
+  }, [open, returnFocusRef]);
+
+  useEffect(() => {
     if (!open || !panelRef.current) return;
     const panel = panelRef.current;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -89,5 +118,5 @@ export function useModalDialog({
     panel.addEventListener("keydown", onKeyDown);
     return () => panel.removeEventListener("keydown", onKeyDown);
   }, [open, panelRef]);
-
 }
+

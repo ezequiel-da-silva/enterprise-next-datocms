@@ -11,7 +11,26 @@ import { resolveLinkBlock } from "@/lib/datocms/link-block";
 import { cn } from "@/lib/cn";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+
+/** First column wins — Terreno/Coleções must not list the same collection href twice. */
+export function categoriesWithoutDuplicateHrefs(
+  categories: NavMegaMenuCategoryRecord[],
+  locale: AppLocale,
+): NavMegaMenuCategoryRecord[] {
+  const seen = new Set<string>();
+  return categories.map((category) => ({
+    ...category,
+    links: category.links.filter((record) => {
+      const resolved = resolveLinkBlock(record, locale);
+      const href = resolved?.href?.trim();
+      if (!href) return true;
+      if (seen.has(href)) return false;
+      seen.add(href);
+      return true;
+    }),
+  }));
+}
 
 function ResolvedMegaLink({
   record,
@@ -177,21 +196,36 @@ export function DesktopMegaMenu({ item, locale, shopAll = null }: DesktopMegaMen
   const open = hoverOpen || pinned;
   const label = item.label?.trim() || "Menu";
   const campaign = item.campaign[0] ?? null;
-  const categories = item.categories.filter(Boolean);
+  const categories = useMemo(
+    () => categoriesWithoutDuplicateHrefs(item.categories.filter(Boolean), locale),
+    [item.categories, locale],
+  );
+  const categoryHrefs = useMemo(() => {
+    const hrefs = new Set<string>();
+    for (const category of categories) {
+      for (const record of category.links) {
+        const href = resolveLinkBlock(record, locale)?.href?.trim();
+        if (href) hrefs.add(href);
+      }
+    }
+    return hrefs;
+  }, [categories, locale]);
+  const shopAllUnique =
+    shopAll && !categoryHrefs.has(shopAll.href.trim()) ? shopAll : null;
 
   useEffect(() => {
-    if (!pinned) return;
+    if (!open) return;
+    const close = () => {
+      setPinned(false);
+      setHoverOpen(false);
+    };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setPinned(false);
-        setHoverOpen(false);
-      }
+      if (event.key === "Escape") close();
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (!target || rootRef.current?.contains(target)) return;
-      setPinned(false);
-      setHoverOpen(false);
+      close();
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
@@ -199,7 +233,7 @@ export function DesktopMegaMenu({ item, locale, shopAll = null }: DesktopMegaMen
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [pinned]);
+  }, [open]);
 
   return (
     <div
@@ -259,7 +293,9 @@ export function DesktopMegaMenu({ item, locale, shopAll = null }: DesktopMegaMen
               </div>
               {campaign ? <CampaignColumn campaign={campaign} locale={locale} /> : null}
             </div>
-            {shopAll ? <ShopAllFooter href={shopAll.href} label={shopAll.label} /> : null}
+            {shopAllUnique ? (
+              <ShopAllFooter href={shopAllUnique.href} label={shopAllUnique.label} />
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -279,6 +315,22 @@ export function MobileMegaMenu({ item, locale, onNavigate, shopAll = null }: Mob
   const label = item.label?.trim() || "Menu";
   const campaign = item.campaign[0] ?? null;
   const panelId = useId();
+  const categories = useMemo(
+    () => categoriesWithoutDuplicateHrefs(item.categories.filter(Boolean), locale),
+    [item.categories, locale],
+  );
+  const categoryHrefs = useMemo(() => {
+    const hrefs = new Set<string>();
+    for (const category of categories) {
+      for (const record of category.links) {
+        const href = resolveLinkBlock(record, locale)?.href?.trim();
+        if (href) hrefs.add(href);
+      }
+    }
+    return hrefs;
+  }, [categories, locale]);
+  const shopAllUnique =
+    shopAll && !categoryHrefs.has(shopAll.href.trim()) ? shopAll : null;
 
   return (
     <div>
@@ -303,7 +355,7 @@ export function MobileMegaMenu({ item, locale, onNavigate, shopAll = null }: Mob
       </button>
       {open ? (
         <div id={panelId} className="mt-2 space-y-4 border-l border-border pl-3">
-          {item.categories.map((category) => (
+          {categories.map((category) => (
             <CategoryColumn
               key={category.id}
               category={category}
@@ -314,8 +366,12 @@ export function MobileMegaMenu({ item, locale, onNavigate, shopAll = null }: Mob
           {campaign ? (
             <CampaignColumn campaign={campaign} locale={locale} onNavigate={onNavigate} />
           ) : null}
-          {shopAll ? (
-            <ShopAllFooter href={shopAll.href} label={shopAll.label} onNavigate={onNavigate} />
+          {shopAllUnique ? (
+            <ShopAllFooter
+              href={shopAllUnique.href}
+              label={shopAllUnique.label}
+              onNavigate={onNavigate}
+            />
           ) : null}
         </div>
       ) : null}

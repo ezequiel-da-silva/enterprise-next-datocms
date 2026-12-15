@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/atoms/button";
+import type { AppLocale } from "@/constants/i18n";
 import type { ShippingEstimateCopy } from "@/lib/i18n/shipping-estimate-copy";
 import { normalizeBrCep } from "@/lib/shopify/estimate-shipping";
 import { useId, useState, type FormEvent } from "react";
@@ -15,7 +16,7 @@ type EstimateResponse = {
 };
 
 type ProductShippingEstimateProps = {
-  locale: "pt";
+  locale: AppLocale;
   /** Selected variant price — unlocks free shipping when over threshold. */
   subtotal: number | null;
   copy: ProductShippingEstimateCopy;

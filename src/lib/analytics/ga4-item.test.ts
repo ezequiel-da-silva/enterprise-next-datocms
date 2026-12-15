@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { formatGa4ItemVariant, toGa4Item } from "@/lib/analytics/ga4-item";
+import {
+  formatGa4ItemVariant,
+  resolveGa4ItemName,
+  toGa4Item,
+} from "@/lib/analytics/ga4-item";
+
+describe("resolveGa4ItemName", () => {
+  it("prefers Shopify Storefront title over CMS", () => {
+    expect(resolveGa4ItemName("The Snowboard", "Prancha CMS")).toBe("The Snowboard");
+    expect(resolveGa4ItemName("  Wax  ", "Cera")).toBe("Wax");
+  });
+
+  it("falls back to CMS title when Shopify is missing", () => {
+    expect(resolveGa4ItemName(null, "Prancha CMS")).toBe("Prancha CMS");
+    expect(resolveGa4ItemName("  ", "Prancha CMS")).toBe("Prancha CMS");
+    expect(resolveGa4ItemName(undefined, undefined)).toBe("");
+  });
+});
 
 describe("formatGa4ItemVariant", () => {
   it("joins option values with / (never Name: value)", () => {

@@ -2,7 +2,6 @@ import { addToCart } from "@/app/actions/cart";
 import { CollectionPageArticle } from "@/components/patterns/collection-page-article";
 import type { AppLocale } from "@/constants/i18n";
 import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { getCollectionPageByHandle } from "@/infra/datocms/get-collection-page";
 import {
   collectionsIndexLabel,
@@ -30,7 +29,7 @@ import {
   buildDatoPageMetadata,
   withCatalogListingNoIndex,
 } from "@/lib/seo/build-dato-page-metadata";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 import { resolveCatalogQuickAdd } from "@/lib/shopify/catalog-quick-add";
@@ -50,7 +49,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params, searchParams }: CollectionPlpProps): Promise<Metadata> {
   const { slug, handle } = await params;
   if (!isAppLocale(slug) || !handle.trim()) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("collection", DEFAULT_APP_LOCALE));
+    return buildNotFoundMetadata(isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE);
   }
   const locale = slug as AppLocale;
   const filters = parseCatalogSearchParams(await searchParams);
@@ -62,10 +61,10 @@ export async function generateMetadata({ params, searchParams }: CollectionPlpPr
     getStorefrontCollectionByHandle(handle, locale),
   ]);
   if ("errors" in result || !result.data.collectionPage) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("collection", locale));
+    return buildNotFoundMetadata(locale);
   }
   if (!storefront) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("collection", locale));
+    return buildNotFoundMetadata(locale);
   }
   const page = result.data.collectionPage;
   const identity = buildSiteIdentity({ seo: pickSiteSeo(seoResult) });

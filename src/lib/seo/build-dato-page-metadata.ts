@@ -205,3 +205,18 @@ export function withCatalogListingNoIndex(meta: Metadata): Metadata {
     },
   };
 }
+
+/** PDP when Shopify status is ARCHIVED or DRAFT: noindex,nofollow. */
+export function withProductUnavailableNoIndex(meta: Metadata): Metadata {
+  return {
+    ...meta,
+    robots: {
+      index: false,
+      follow: false,
+      googleBot: {
+        index: false,
+        follow: false,
+      },
+    },
+  };
+}

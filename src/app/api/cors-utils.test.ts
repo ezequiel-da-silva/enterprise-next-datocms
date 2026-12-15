@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { resolveDatoCorsOrigin } from "@/app/api/cors-utils";
+import { isRelativeUrl, resolveDatoCorsOrigin } from "@/app/api/cors-utils";
 
 describe("resolveDatoCorsOrigin", () => {
   beforeEach(() => {
@@ -31,5 +31,21 @@ describe("resolveDatoCorsOrigin", () => {
   it("rejects unknown origins and missing Origin", () => {
     expect(resolveDatoCorsOrigin(null)).toBeNull();
     expect(resolveDatoCorsOrigin("https://evil.example")).toBeNull();
+  });
+});
+
+describe("isRelativeUrl", () => {
+  it("allows same-document paths including query", () => {
+    expect(isRelativeUrl("/pt")).toBe(true);
+    expect(isRelativeUrl("/pt/loja?a=1")).toBe(true);
+    expect(isRelativeUrl("/en/products/wax#reviews")).toBe(true);
+  });
+
+  it("rejects protocol-relative, schemes, and backslash vectors", () => {
+    expect(isRelativeUrl("//evil.com")).toBe(false);
+    expect(isRelativeUrl("/\\evil.com")).toBe(false);
+    expect(isRelativeUrl("https://evil.com")).toBe(false);
+    expect(isRelativeUrl("javascript:alert(1)")).toBe(false);
+    expect(isRelativeUrl("evil.com")).toBe(false);
   });
 });

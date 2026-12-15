@@ -15,8 +15,7 @@ import { getAuthorBySlug, getPostsByAuthor } from "@/infra/datocms/get-blog";
 import { getStaticParamsAuthors } from "@/infra/datocms/static-params";
 import { isSafeExternalHref } from "@/lib/datocms/link-block";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { buildListingPageJsonLd } from "@/lib/seo/build-listing-page-jsonld";
 import { buildAuthorPersonJsonLd } from "@/lib/seo/build-author-person-jsonld";
 import {
@@ -43,7 +42,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: AuthorPageProps): Promise<Metadata> {
   const { slug, authorSlug } = await params;
   if (!isAppLocale(slug)) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("author", DEFAULT_APP_LOCALE));
+    return buildNotFoundMetadata(DEFAULT_APP_LOCALE);
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -53,7 +52,7 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
   ]);
 
   if ("errors" in result || !result.data.author) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("author", locale));
+    return buildNotFoundMetadata(locale);
   }
 
   const { author, _site } = result.data;

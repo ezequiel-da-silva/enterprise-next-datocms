@@ -149,7 +149,7 @@ export function HeaderSearchForm({
               }
             : {})}
           className={cn(
-            "w-full min-w-0 rounded-full border border-border bg-background py-2 pl-12 text-sm text-foreground shadow-sm transition placeholder:truncate placeholder:text-muted-foreground hover:border-foreground/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-search-cancel-button]:hidden",
+            "w-full min-w-0 rounded-full border border-border bg-background py-2 pl-12 text-sm text-foreground shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-out placeholder:truncate placeholder:text-muted-foreground hover:border-foreground/25 focus-visible:border-ring/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none [&::-webkit-search-cancel-button]:hidden",
             showClear ? "pr-11" : "pr-4",
             "min-h-12",
           )}

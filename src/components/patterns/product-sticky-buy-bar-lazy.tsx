@@ -16,6 +16,7 @@ type ProductStickyBuyBarLazyProps = {
   priceLabel: string;
   discountBadge?: string | null;
   thumbnailUrl?: string | null;
+  thumbnailAlt?: string;
   visible: boolean;
   children: ReactNode;
 };

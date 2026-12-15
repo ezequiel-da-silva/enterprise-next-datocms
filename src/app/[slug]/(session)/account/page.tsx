@@ -5,8 +5,7 @@ import { accountOAuthLocalNotice } from "@/lib/shopify/account-oauth-setup-hint"
 import { getAccountCopy } from "@/infra/datocms/get-ui-strings";
 import { isAccountErrorCode } from "@/lib/i18n/account-copy";
 import { buildMetadata } from "@/lib/seo";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import {
   accountPath,
   CUSTOMER_COOKIE,
@@ -26,9 +25,7 @@ type AccountPageProps = {
 export async function generateMetadata({ params }: AccountPageProps): Promise<Metadata> {
   const { slug } = await params;
   if (!isCustomerAccountEnabled() || !isAppLocale(slug)) {
-    return buildUnavailableMetadata(
-      unavailableFallbackTitle("account", isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE),
-    );
+    return buildNotFoundMetadata(isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE);
   }
   const copy = await getAccountCopy(slug);
   return buildMetadata({

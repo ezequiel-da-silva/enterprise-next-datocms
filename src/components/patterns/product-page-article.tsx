@@ -19,9 +19,10 @@ import {
   ProductSpecsTable,
   type ProductSpecValues,
 } from "@/components/patterns/product-specs-table";
-import { formatGa4ItemVariant } from "@/lib/analytics/ga4-item";
+import { formatGa4ItemVariant, resolveGa4ItemName } from "@/lib/analytics/ga4-item";
 import { pdpGalleryPreloadProps } from "@/lib/datocms-image-loader";
 import {
+  buildPdpGalleryItems,
   resolveGalleryMainImageUrl,
   toGalleryItemsFromMedia,
 } from "@/lib/shopify/product-gallery-items";
@@ -56,7 +57,7 @@ import { formatRatingAverage } from "@/lib/i18n/reviews-copy";
 import { computeRatingAggregate } from "@/lib/seo/build-reviews-jsonld";
 import { formatProductSpecEyebrow } from "@/lib/i18n/product-spec-eyebrow";
 import { PRODUCT_GALLERY_COPY } from "@/lib/i18n/product-gallery-copy";
-import { SHIPPING_ESTIMATE_COPY_PT } from "@/lib/i18n/shipping-estimate-copy";
+import { shippingEstimateCopyFor } from "@/lib/i18n/shipping-estimate-copy";
 import {
   currencyForShopifyCountry,
   formatMarketPolicyTrust,
@@ -167,7 +168,7 @@ function pickerVariants(
         image: null,
         quantityAvailable: null,
         itemId,
-        itemName: title,
+        itemName: resolveGa4ItemName(storefront.title, title),
         price: parsePrice(price.amount),
         currency: price.currencyCode || "USD",
       },
@@ -194,7 +195,7 @@ function pickerVariants(
       image: toPickerImage(variant.image, `${title} — ${variant.title}`),
       quantityAvailable: variant.quantityAvailable,
       itemId,
-      itemName: title,
+      itemName: resolveGa4ItemName(storefront.title, title),
       price: parsePrice(variant.price.amount),
       currency: variant.price.currencyCode || "USD",
       itemVariant: formatGa4ItemVariant(variant.selectedOptions, variant.title),
@@ -336,17 +337,28 @@ export function ProductPageArticle({
   const paymentHint =
     locale === "pt" ? pdpCopy.paymentHint.trim() || null : null;
   const specEyebrow = formatProductSpecEyebrow(locale, specs);
+  const pickerImageList = storefront ? pickerImages(title, storefront) : [];
+  const mediaItems = storefront ? toGalleryItemsFromMedia(storefront.media, title) : [];
+  const galleryItems =
+    storefront && variants
+      ? buildPdpGalleryItems({
+          mediaItems,
+          images: pickerImageList,
+          variantImages: variants.flatMap((variant) =>
+            variant.image ? [variant.image] : [],
+          ),
+        })
+      : [];
   if (storefront && variants) {
-    const images = pickerImages(title, storefront);
     const initial =
       variants.find((variant) => variant.available) ?? variants[0];
     const lcpSrc = resolveGalleryMainImageUrl({
-      mediaItems: toGalleryItemsFromMedia(storefront.media, title),
-      images,
+      mediaItems,
+      images: pickerImageList,
       variantImages: variants.flatMap((variant) =>
         variant.image ? [variant.image] : [],
       ),
-      activeImageUrl: initial?.image?.url ?? images[0]?.url ?? null,
+      activeImageUrl: initial?.image?.url ?? pickerImageList[0]?.url ?? null,
     });
     if (lcpSrc) {
       const lcp = pdpGalleryPreloadProps(lcpSrc);
@@ -472,8 +484,8 @@ export function ProductPageArticle({
         <>
           <ProductVariantPicker
             variants={variants}
-            images={pickerImages(title, storefront)}
-            mediaItems={toGalleryItemsFromMedia(storefront.media, title)}
+            images={pickerImageList}
+            galleryItems={galleryItems}
             galleryCopy={PRODUCT_GALLERY_COPY[locale]}
             copy={{
               thumbnailLabel: pdpCopy.viewImage,
@@ -504,9 +516,7 @@ export function ProductPageArticle({
             installmentCount={marketPolicy?.installmentCount ?? null}
             installmentMultiplier={marketPolicy?.installmentMultiplier ?? null}
             pixDiscountPercent={marketPolicy?.pixDiscountPercent ?? null}
-            shippingEstimateCopy={
-              locale === "pt" ? SHIPPING_ESTIMATE_COPY_PT : null
-            }
+            shippingEstimateCopy={shippingEstimateCopyFor(locale)}
             quantityLabels={{
               quantity: pdpCopy.quantityLabel,
               decrease: pdpCopy.quantityDecrease,

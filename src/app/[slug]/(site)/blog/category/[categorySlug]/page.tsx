@@ -13,8 +13,7 @@ import {
 import { getCategoryBySlug, getPostsByCategory } from "@/infra/datocms/get-blog";
 import { getStaticParamsCategories } from "@/infra/datocms/static-params";
 import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { buildListingPageJsonLd } from "@/lib/seo/build-listing-page-jsonld";
 import {
   crumbsToNavItems,
@@ -41,7 +40,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug, categorySlug } = await params;
   if (!isAppLocale(slug)) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("category", DEFAULT_APP_LOCALE));
+    return buildNotFoundMetadata(DEFAULT_APP_LOCALE);
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -51,7 +50,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   ]);
 
   if ("errors" in result || !result.data.category) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("category", locale));
+    return buildNotFoundMetadata(locale);
   }
 
   const { category, _site } = result.data;

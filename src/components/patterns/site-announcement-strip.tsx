@@ -14,7 +14,7 @@ export function SiteAnnouncementStrip({ text, href }: SiteAnnouncementStripProps
   const body = href?.trim() ? (
     <Link
       href={href.trim()}
-      className="truncate underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="truncate underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-md:inline-flex max-md:min-h-11 max-md:items-center"
     >
       {line}
     </Link>
@@ -25,7 +25,7 @@ export function SiteAnnouncementStrip({ text, href }: SiteAnnouncementStripProps
   return (
     <div
       data-ui-section="SiteAnnouncementStrip"
-      className="flex h-8 items-center justify-center border-b border-border/60 bg-muted/60 px-4 text-center text-xs text-muted-foreground"
+      className="flex min-h-11 items-center justify-center border-b border-border/60 bg-muted/60 px-4 text-center text-xs text-muted-foreground md:h-8 md:min-h-8"
       role="note"
     >
       {body}

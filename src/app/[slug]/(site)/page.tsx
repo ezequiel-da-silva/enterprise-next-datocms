@@ -39,10 +39,12 @@ import {
   getProductsSectionCmsCopy,
   getVideoUiCopy,
 } from "@/infra/datocms/get-ui-strings";
-import { parseCatalogSearchParams } from "@/lib/catalog/catalog-filters";
-import { buildDatoPageMetadata, cmsContentOgImage, withSearchQueryNoIndex } from "@/lib/seo/build-dato-page-metadata";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import {
+  buildDatoPageMetadata,
+  cmsContentOgImage,
+  withSearchQueryNoIndex,
+} from "@/lib/seo/build-dato-page-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { getStaticParamsPages } from "@/infra/datocms/static-params";
 import { buildHreflangPathsFromSlugLocales, buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
@@ -89,7 +91,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((locale) => legalPagePath(legalResult.page.slug, locale)),
       });
     }
-    return buildUnavailableMetadata(unavailableFallbackTitle("page", cmsLocale));
+    return buildNotFoundMetadata(cmsLocale);
   }
 
   const { page, _site } = result.data;
@@ -107,7 +109,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((locale) => legalPagePath(legalResult.page.slug, locale)),
       });
     }
-    return buildUnavailableMetadata(unavailableFallbackTitle("page", cmsLocale));
+    return buildNotFoundMetadata(cmsLocale);
   }
 
   const path = cmsPageCanonicalPath(pageSlug, cmsLocale);
@@ -124,9 +126,14 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   });
   /* Avoid awaiting searchParams on locale homes — keeps `/en` / `/pt` ISR-able. */
   if (isAppLocale(slug) && pageSlug === "home") return meta;
+
   const configuredSearchPage = await getSearchPage(cmsLocale, isEnabled);
-  if (configuredSearchPage?.id !== page.id) return meta;
-  const query = readSearchQuery((await searchParams).q);
+  const isConfiguredSearch = configuredSearchPage?.id === page.id;
+  /* Catalog filter noindex → proxy X-Robots-Tag; only search `?q=` awaits searchParams. */
+  if (!isConfiguredSearch) return meta;
+
+  const queryParams = await searchParams;
+  const query = readSearchQuery(queryParams.q);
   if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
 }
@@ -194,13 +201,11 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
     : undefined;
   const needsSearch = contentNeedsSearchResults(page.contentPage);
   /*
-   * Await searchParams only for search / filterable Shopify PLPs (`!hasLimit`).
-   * Home featured listings use hasLimit — keep ISR (`s-maxage`) without awaiting.
+   * Await searchParams only for search. Filterable shop (`/loja`) keeps ISR;
+   * filters hydrate from the URL on the client.
    */
   const queryParams =
-    needsSearch || needsCatalogFilters || configuredSearchPage?.id === page.id
-      ? await searchParams
-      : {};
+    needsSearch || configuredSearchPage?.id === page.id ? await searchParams : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(cmsLocale),
     getVideoUiCopy(cmsLocale),
@@ -232,7 +237,6 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
       searchQuery={query || undefined}
       searchResults={searchResults}
       hideSearchForm={hideSearchForm}
-      catalogFilters={needsCatalogFilters ? parseCatalogSearchParams(queryParams) : undefined}
       catalogFiltersCopy={catalogFiltersCopy}
       catalogFiltersPath={needsCatalogFilters ? canonicalPath : undefined}
       catalogQuickAdd={catalogQuickAdd}

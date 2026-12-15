@@ -318,7 +318,7 @@ export function HeaderSearch({
       className={
         drawer
           ? "relative w-full min-w-0"
-          : "relative w-full min-w-[8rem] max-w-[12rem] transition-[max-width] duration-200 ease-out focus-within:max-w-[18rem] motion-reduce:transition-none xl:max-w-[15rem] xl:focus-within:max-w-[20rem]"
+          : "relative w-full min-w-[8rem] max-w-[12rem] transition-[max-width] duration-300 ease-in-out focus-within:max-w-[18rem] motion-reduce:transition-none xl:max-w-[15rem] xl:focus-within:max-w-[20rem]"
       }
       onFocusCapture={(event) => {
         if (!onSearchPage && event.target instanceof HTMLInputElement) setOpen(true);

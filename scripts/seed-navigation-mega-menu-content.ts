@@ -273,21 +273,24 @@ export default async function seedNavigationMegaMenuContent(client: Client): Pro
       }
 
       const terrainLinks: ReturnType<typeof buildBlockRecord>[] = [];
+      const terrainChosen: CatalogHit[] = [];
       if (terrainHits.length > 0) {
-        for (const hit of terrainHits.slice(0, 6)) {
-          terrainLinks.push(collectionLink(link.id, collectionLabel(l, hit), hit.id));
-        }
+        terrainChosen.push(...terrainHits.slice(0, 6));
       } else if (restHits.length > 0) {
-        for (const hit of restHits.slice(0, 3)) {
-          terrainLinks.push(collectionLink(link.id, collectionLabel(l, hit), hit.id));
-        }
-      } else if (shopPage) {
+        terrainChosen.push(...restHits.slice(0, 3));
+      }
+      for (const hit of terrainChosen) {
+        terrainLinks.push(collectionLink(link.id, collectionLabel(l, hit), hit.id));
+      }
+      if (terrainLinks.length === 0 && shopPage) {
         terrainLinks.push(pageLink(link.id, ui.catalogLabel, shopPage.id));
       }
 
+      /* Coleções must not repeat Terreno (or Nível) collection links — same href twice in the mega. */
+      const takenIds = new Set([...levelHits, ...terrainChosen].map((c) => c.id));
+      const collectionPool = collections.filter((c) => !takenIds.has(c.id)).slice(0, 6);
       const collectionLinks: ReturnType<typeof buildBlockRecord>[] = [];
-      const pool = restHits.length > 0 ? restHits : collections.slice(0, 6);
-      for (const hit of pool) {
+      for (const hit of collectionPool) {
         collectionLinks.push(collectionLink(link.id, collectionLabel(l, hit), hit.id));
       }
       if (collectionsPage) {
@@ -296,9 +299,6 @@ export default async function seedNavigationMegaMenuContent(client: Client): Pro
 
       if (levelLinks.length === 0 && shopPage) {
         levelLinks.push(pageLink(link.id, ui.catalogLabel, shopPage.id));
-      }
-      if (terrainLinks.length === 0 && shopPage) {
-        terrainLinks.push(pageLink(link.id, ui.catalogLabel, shopPage.id));
       }
       if (collectionLinks.length === 0 && collectionsPage) {
         collectionLinks.push(pageLink(link.id, ui.viewAllLabel, collectionsPage.id));

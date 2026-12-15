@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildDatoPageMetadata,
   withCatalogListingNoIndex,
+  withProductUnavailableNoIndex,
 } from "@/lib/seo/build-dato-page-metadata";
 import type { TitleMetaLinkTag } from "react-datocms/seo";
 
@@ -246,6 +247,25 @@ describe("withCatalogListingNoIndex", () => {
       index: false,
       follow: true,
       googleBot: { index: false, follow: true },
+    });
+    expect(next.alternates?.canonical).toBe(meta.alternates?.canonical);
+  });
+});
+
+describe("withProductUnavailableNoIndex", () => {
+  it("sets noindex,nofollow and keeps the existing canonical", () => {
+    const meta = buildDatoPageMetadata({
+      path: "/en/products/old-wax",
+      seoMetaTags: null,
+      faviconMetaTags: null,
+      seoSettingsSocial: EMPTY_SEO,
+      fallbackTitle: "Old wax",
+    });
+    const next = withProductUnavailableNoIndex(meta);
+    expect(next.robots).toEqual({
+      index: false,
+      follow: false,
+      googleBot: { index: false, follow: false },
     });
     expect(next.alternates?.canonical).toBe(meta.alternates?.canonical);
   });

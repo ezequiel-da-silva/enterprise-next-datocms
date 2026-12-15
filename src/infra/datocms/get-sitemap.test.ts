@@ -209,4 +209,39 @@ describe("getSitemapEntries", () => {
       ]),
     );
   });
+
+  it("omits ARCHIVED and DRAFT products from the sitemap", async () => {
+    datocmsFetch
+      .mockResolvedValueOnce({ data: emptyBuckets() })
+      .mockResolvedValueOnce({ data: { allLegalPages: [] } })
+      .mockResolvedValueOnce({
+        data: {
+          allProductPages: [
+            {
+              shopifyHandle: "active-wax",
+              shopifyStatus: "ACTIVE",
+              _updatedAt: "2024-01-01T00:00:00.000Z",
+            },
+            {
+              shopifyHandle: "old-wax",
+              shopifyStatus: "ARCHIVED",
+              _updatedAt: "2024-01-01T00:00:00.000Z",
+            },
+            {
+              shopifyHandle: "draft-wax",
+              shopifyStatus: "DRAFT",
+              _updatedAt: "2024-01-01T00:00:00.000Z",
+            },
+          ],
+        },
+      })
+      .mockResolvedValue({ errors: [{ message: "skip" }] });
+
+    const entries = await loadEntries();
+    const urls = entries.map((entry) => entry.url);
+
+    expect(urls).toContain("https://example.com/en/products/active-wax");
+    expect(urls.some((url) => url.includes("/products/old-wax"))).toBe(false);
+    expect(urls.some((url) => url.includes("/products/draft-wax"))).toBe(false);
+  });
 });

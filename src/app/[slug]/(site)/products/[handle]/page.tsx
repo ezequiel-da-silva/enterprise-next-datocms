@@ -8,7 +8,6 @@ import { parseReviewMedia } from "@/lib/datocms/parse-review-media";
 import type { ProductReviewItem } from "@/components/patterns/product-reviews-section";
 import type { AppLocale } from "@/constants/i18n";
 import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
 import { getMarketPolicy } from "@/infra/datocms/get-market-policy";
 import { getProductCommerceMeta } from "@/infra/datocms/get-product-commerce-meta";
 import { getProductPageByHandle } from "@/infra/datocms/get-product-page";
@@ -21,14 +20,19 @@ import { getStaticParamsProductPages } from "@/infra/datocms/static-params";
 import { getStorefrontProductByHandle } from "@/infra/shopify/storefront";
 import { getSiteSeo, pickSiteSeo } from "@/infra/datocms/get-site-seo";
 import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
-import { buildDatoPageMetadata } from "@/lib/seo/build-dato-page-metadata";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import {
+  buildDatoPageMetadata,
+  withProductUnavailableNoIndex,
+} from "@/lib/seo/build-dato-page-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
+import { isIndexableShopifyStatus } from "@/lib/shopify/is-indexable-shopify-status";
 import { INCLUDE_DRAFTS_PUBLIC } from "@/lib/datocms/include-drafts";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+
 
 type ProductPdpProps = {
   params: Promise<{ slug: string; handle: string }>;
@@ -46,22 +50,23 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: ProductPdpProps): Promise<Metadata> {
   const { slug, handle } = await params;
   if (!isAppLocale(slug) || !handle.trim()) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("product", DEFAULT_APP_LOCALE));
+    return buildNotFoundMetadata(isAppLocale(slug) ? slug : DEFAULT_APP_LOCALE);
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
-  const [result, seoResult, siteOg, storefront] = await Promise.all([
+  const [result, seoResult, siteOg, storefront, commerceMeta] = await Promise.all([
     getProductPageByHandle(locale, handle, isEnabled),
     getSiteSeo(locale, isEnabled),
     resolveSiteOgImage(locale, isEnabled),
     getStorefrontProductByHandle(handle, locale),
+    getProductCommerceMeta(handle, isEnabled),
   ]);
   if ("errors" in result || !result.data.productPage) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("product", locale));
+    return buildNotFoundMetadata(locale);
   }
   const page = result.data.productPage;
   const identity = buildSiteIdentity({ seo: pickSiteSeo(seoResult) });
-  return buildDatoPageMetadata({
+  const meta = buildDatoPageMetadata({
     path: productPagePath(locale, handle),
     seoMetaTags: page._seoMetaTags,
     faviconMetaTags: result.data._site.faviconMetaTags,
@@ -71,6 +76,10 @@ export async function generateMetadata({ params }: ProductPdpProps): Promise<Met
     fallbackDescription: page.description?.trim() || identity.description,
     hreflangPaths: buildLocaleAlternatePaths((l) => productPagePath(l, handle)),
   });
+  if (!isIndexableShopifyStatus(commerceMeta?.shopifyStatus)) {
+    return withProductUnavailableNoIndex(meta);
+  }
+  return meta;
 }
 
 export default async function ProductPdpPage({ params }: ProductPdpProps) {

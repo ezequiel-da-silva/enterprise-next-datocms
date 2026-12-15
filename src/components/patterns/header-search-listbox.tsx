@@ -1,5 +1,6 @@
 import { HighlightedText } from "@/components/atoms/highlighted-text";
 import type { AppLocale } from "@/constants/i18n";
+import { resolveProductImageAlt } from "@/lib/a11y/product-image-alt";
 import { cn } from "@/lib/cn";
 import type { SearchHit } from "@/lib/datocms/search-hit";
 import type { SearchPanelOption } from "@/lib/datocms/search-panel-options";
@@ -112,7 +113,7 @@ function ProductOptionContent({
         {image?.url ? (
           <Image
             src={image.url}
-            alt=""
+            alt={resolveProductImageAlt(image.altText, product.title)}
             width={48}
             height={48}
             sizes="48px"

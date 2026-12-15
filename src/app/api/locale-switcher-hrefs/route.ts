@@ -1,4 +1,6 @@
+import { clientIpKey } from "@/app/api/account/account-route-utils";
 import { isAppLocale, type AppLocale } from "@/constants/i18n";
+import { checkRateLimit } from "@/infra/security/rate-limit";
 import { readSearchQuery } from "@/lib/datocms/search-query";
 import {
   appendLocaleSwitcherSearch,
@@ -10,6 +12,7 @@ import { draftMode } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
 const MAX_PATHNAME_LENGTH = 512;
+const RATE_LIMIT = { limit: 30, windowMs: 60_000 };
 
 function parsePathnameParam(raw: string | null): { pathname: string; locale: AppLocale } | null {
   if (!raw || raw.length > MAX_PATHNAME_LENGTH) return null;
@@ -30,6 +33,14 @@ export async function GET(request: NextRequest) {
   const parsed = parsePathnameParam(request.nextUrl.searchParams.get("pathname"));
   if (!parsed) {
     return NextResponse.json({ error: "Invalid pathname" }, { status: 400 });
+  }
+
+  const rate = await checkRateLimit(clientIpKey(request, "locale-switcher-hrefs"), RATE_LIMIT);
+  if (!rate.ok) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSec ?? 60) } },
+    );
   }
 
   const { isEnabled } = await draftMode();

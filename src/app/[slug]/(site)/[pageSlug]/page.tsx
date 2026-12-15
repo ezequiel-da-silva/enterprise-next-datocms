@@ -40,10 +40,12 @@ import {
   getProductsSectionCmsCopy,
   getVideoUiCopy,
 } from "@/infra/datocms/get-ui-strings";
-import { parseCatalogSearchParams } from "@/lib/catalog/catalog-filters";
-import { buildDatoPageMetadata, cmsContentOgImage, withSearchQueryNoIndex } from "@/lib/seo/build-dato-page-metadata";
-import { unavailableFallbackTitle } from "@/lib/i18n/unavailable-fallback-title";
-import { buildUnavailableMetadata } from "@/lib/seo/build-unavailable-metadata";
+import {
+  buildDatoPageMetadata,
+  cmsContentOgImage,
+  withSearchQueryNoIndex,
+} from "@/lib/seo/build-dato-page-metadata";
+import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { buildHreflangPathsFromSlugLocales, buildLocaleAlternatePaths } from "@/lib/seo/hreflang";
 import { resolveSiteOgImage } from "@/lib/seo/resolve-site-og-image";
@@ -67,7 +69,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug, pageSlug } = await params;
   if (!isAppLocale(slug)) {
-    return buildUnavailableMetadata(unavailableFallbackTitle("page", DEFAULT_APP_LOCALE));
+    return buildNotFoundMetadata(DEFAULT_APP_LOCALE);
   }
   const locale = slug as AppLocale;
   const isEnabled = INCLUDE_DRAFTS_PUBLIC;
@@ -90,7 +92,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((appLocale) => legalPagePath(legalResult.page.slug, appLocale)),
       });
     }
-    return buildUnavailableMetadata(unavailableFallbackTitle("page", locale));
+    return buildNotFoundMetadata(locale);
   }
 
   const { page, _site } = result.data;
@@ -108,7 +110,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
         hreflangPaths: buildLocaleAlternatePaths((appLocale) => legalPagePath(legalResult.page.slug, appLocale)),
       });
     }
-    return buildUnavailableMetadata(unavailableFallbackTitle("page", locale));
+    return buildNotFoundMetadata(locale);
   }
 
   const path = cmsPageCanonicalPath(pageSlug, locale);
@@ -123,10 +125,16 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       cmsPageCanonicalPath(s, l),
     ),
   });
-  /* Avoid awaiting searchParams unless this CMS page is the configured search page. */
   const configuredSearchPage = await getSearchPage(locale, isEnabled);
-  if (configuredSearchPage?.id !== page.id) return meta;
-  const query = readSearchQuery((await searchParams).q);
+  const isConfiguredSearch = configuredSearchPage?.id === page.id;
+  /*
+   * Catalog filter noindex is applied via proxy `X-Robots-Tag` so this page stays
+   * ISR (no `await searchParams` for loja/shop/tienda). Search `?q=` still needs it.
+   */
+  if (!isConfiguredSearch) return meta;
+
+  const queryParams = await searchParams;
+  const query = readSearchQuery(queryParams.q);
   if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
 }
@@ -201,14 +209,11 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
     : undefined;
   const needsSearch = contentNeedsSearchResults(page.contentPage);
   /*
-   * Await searchParams only for search / filterable Shopify PLPs (`!hasLimit`).
-   * Featured listings (hasLimit) and blog CMS pages stay ISR. Shop/loja without
-   * hasLimit remains dynamic (`ƒ`) for filter querystrings.
+   * Await searchParams only for search pages (`?q=`). Filterable shop PLPs
+   * (loja/shop/tienda) keep ISR: filters hydrate from the URL on the client.
    */
   const queryParams =
-    needsSearch || needsCatalogFilters || configuredSearchPage?.id === page.id
-      ? await searchParams
-      : {};
+    needsSearch || configuredSearchPage?.id === page.id ? await searchParams : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(locale),
     getVideoUiCopy(locale),
@@ -252,7 +257,6 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
       searchQuery={query || undefined}
       searchResults={searchResults}
       hideSearchForm={hideSearchForm}
-      catalogFilters={needsCatalogFilters ? parseCatalogSearchParams(queryParams) : undefined}
       catalogFiltersCopy={catalogFiltersCopy}
       catalogFiltersPath={needsCatalogFilters ? canonicalPath : undefined}
       catalogQuickAdd={catalogQuickAdd}
