@@ -19,7 +19,7 @@ import {
   ProductSpecsTable,
   type ProductSpecValues,
 } from "@/components/patterns/product-specs-table";
-import { formatGa4ItemVariant } from "@/lib/analytics/ga4-item";
+import { formatGa4ItemVariant, resolveGa4ItemName } from "@/lib/analytics/ga4-item";
 import { pdpGalleryPreloadProps } from "@/lib/datocms-image-loader";
 import {
   resolveGalleryMainImageUrl,
@@ -167,7 +167,7 @@ function pickerVariants(
         image: null,
         quantityAvailable: null,
         itemId,
-        itemName: title,
+        itemName: resolveGa4ItemName(storefront.title, title),
         price: parsePrice(price.amount),
         currency: price.currencyCode || "USD",
       },
@@ -194,7 +194,7 @@ function pickerVariants(
       image: toPickerImage(variant.image, `${title} — ${variant.title}`),
       quantityAvailable: variant.quantityAvailable,
       itemId,
-      itemName: title,
+      itemName: resolveGa4ItemName(storefront.title, title),
       price: parsePrice(variant.price.amount),
       currency: variant.price.currencyCode || "USD",
       itemVariant: formatGa4ItemVariant(variant.selectedOptions, variant.title),

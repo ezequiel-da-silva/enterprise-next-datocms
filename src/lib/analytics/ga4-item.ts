@@ -20,6 +20,19 @@ export function formatGa4ItemVariant(
   return trimmed;
 }
 
+/**
+ * Prefer Shopify Storefront title so view_item / add_to_cart match view_cart / begin_checkout.
+ * Falls back to CMS page title when Storefront title is missing.
+ */
+export function resolveGa4ItemName(
+  shopifyTitle?: string | null,
+  cmsTitle?: string | null,
+): string {
+  const shopify = shopifyTitle?.trim();
+  if (shopify) return shopify;
+  return cmsTitle?.trim() ?? "";
+}
+
 /** Builds a `Ga4Item` with consistent `item_id` / `item_name` / `item_variant`. */
 export function toGa4Item(input: {
   itemId: string;
