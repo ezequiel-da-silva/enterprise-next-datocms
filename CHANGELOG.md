@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.73.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.72.1...next-dato-v0.73.0) (2026-12-15)
+
+
+### Features
+
+* **analytics,a11y:** add GA4 cross-domain linker for Shopify checkout and improve image alt handling ([9edcd81](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/9edcd814b9a124626e33e127c245b78e9b4c8c0c))
+* **i18n,seo,shopify:** localize shipping estimator, handle archived/draft product SEO and sitemaps, and add route security and a11y improvements ([0d8b2e4](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/0d8b2e4dc59010bc15e8724661f15718d7ddc50e))
+
+
+### Bug Fixes
+
+* **analytics,e2e:** robust GA4 search tracking with consent stubs and hydration probes ([19154f6](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/19154f61fda8961902d48bfb11c94c397db4467c))
+* **navigation:** deduplicate collection hrefs in mega menu and seed script, and hide redundant shop-all links ([89d995a](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/89d995a3ff606ea5a3c514912fc00fdc543769e5))
+* **next:** PWA manifest /pt with 192/512 maskable icons ([e353001](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/e353001d7ddf96e0fcb9f1e0bef21cd07d341b63))
+* **next:** unify GA4 item_name from Storefront title ([924a428](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/924a428db3847e0bd42c19891376c9a77f8e5a9f))
+* **seo:** absolute 404 title without duplicate robots ([daa4b44](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/daa4b442d5bcfb320f3c49bdbbf31eed2db9e7de))
+* **seo:** noindex filtered CMS catalog listings ([af015fb](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/af015fb8e6cfe00c869e7c110cd8f7f74e5e60cb))
+
+
+### Refactoring
+
+* **catalog,pdp:** keep shop PLPs ISR with client filters and proxy robots headers ([abb12e3](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/abb12e357dc644ef64616389cecd6044158620b5))
+* **header:** enable SSR for header nav and search components and refine search transition animations ([a126a21](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/a126a2168fe240df8d7c0cd3824d46fd4092380c))
+* **seo:** remove explicit robots meta from 404 metadata and add tests for missing route metadata ([a9bd539](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/a9bd539a36f257e769716ab512d1efca58130988))
+
 ## [0.72.1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.72.0...next-dato-v0.72.1) (2026-12-14)
 
 
