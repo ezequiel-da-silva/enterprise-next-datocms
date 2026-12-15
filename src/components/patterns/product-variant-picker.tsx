@@ -131,7 +131,7 @@ type ProductVariantPickerProps = {
   installmentMultiplier?: number | null;
   /** `market_policy.pix_discount_percent` (BR); omit/null hides the Pix line. */
   pixDiscountPercent?: number | null;
-  /** CEP form copy when `buyBoxLocale === "pt"`. */
+  /** CEP form copy for the BR shipping simulator (localized by page locale). */
   shippingEstimateCopy?: ShippingEstimateCopy | null;
   /** Labels of the −/+ quantity control. */
   quantityLabels: QuantityStepperLabels;
@@ -554,9 +554,9 @@ export function ProductVariantPicker({
         ) : null}
         <div className="order-4 space-y-1.5 text-sm text-muted-foreground lg:order-5">
           {trustLine ? <p>{trustLine}</p> : null}
-          {buyBoxLocale === "pt" && shippingEstimateCopy ? (
+          {shippingEstimateCopy && buyBoxLocale ? (
             <ProductShippingEstimateLazy
-              locale="pt"
+              locale={buyBoxLocale}
               subtotal={selected?.price ?? null}
               copy={shippingEstimateCopy}
             />

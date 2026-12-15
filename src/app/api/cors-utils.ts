@@ -66,17 +66,29 @@ export function jsonWithCors(body: unknown, status = 200, requestOrigin?: string
   return NextResponse.json(body, withCors({ status }, requestOrigin));
 }
 
+/**
+ * Same-document path only — never protocol-relative (`//host`), schemes, or `\`.
+ * Allows query/hash (`/pt/loja?a=1`) for draft redirects.
+ */
 export function isRelativeUrl(path: string): boolean {
+  const trimmed = path.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return false;
+  if (trimmed.includes("\\") || /[\u0000-\u001F\u007F]/.test(trimmed)) return false;
+
   try {
-    new URL(path);
-    return false;
-  } catch {
+    const base = "https://internal.invalid";
+    const url = new URL(trimmed, base);
+    if (url.origin !== base) return false;
+    let decodedPath: string;
     try {
-      new URL(path, "http://example.com");
-      return true;
+      decodedPath = decodeURIComponent(url.pathname);
     } catch {
       return false;
     }
+    if (decodedPath.startsWith("//") || decodedPath.includes("\\")) return false;
+    return true;
+  } catch {
+    return false;
   }
 }
 

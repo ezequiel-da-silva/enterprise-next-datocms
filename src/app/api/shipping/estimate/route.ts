@@ -9,7 +9,6 @@ import {
   estimateShippingFromMarketPolicy,
   normalizeBrCep,
 } from "@/lib/shopify/estimate-shipping";
-import { shopifyCountryFromLocale } from "@/lib/shopify/locale-map";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +35,7 @@ export async function GET(request: NextRequest) {
   const cep = normalizeBrCep(request.nextUrl.searchParams.get("cep") ?? "");
   const subtotal = parseSubtotal(request.nextUrl.searchParams.get("subtotal"));
 
-  if (!locale || locale !== "pt" || !cep) {
+  if (!locale || !cep) {
     return NextResponse.json({ error: "Invalid locale or CEP" }, { status: 400 });
   }
 
@@ -48,10 +47,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const country = shopifyCountryFromLocale(locale);
-  if (country !== "BR") {
-    return NextResponse.json({ error: "Market unavailable" }, { status: 400 });
-  }
+  /* CEP simulator is BR-market rates; `locale` only localizes response labels. */
+  const country = "BR" as const;
 
   const policy = await getMarketPolicy(country);
   const estimate = estimateShippingFromMarketPolicy(

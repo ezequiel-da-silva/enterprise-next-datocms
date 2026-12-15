@@ -3,6 +3,7 @@
 import { Button } from "@/components/atoms/button";
 import { Container } from "@/components/atoms/container";
 import { errorCopy, errorLocaleFromPath } from "@/lib/i18n/error-copy";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -12,7 +13,8 @@ type ErrorProps = {
 };
 
 export default function Error({ error, reset }: ErrorProps) {
-  const copy = errorCopy(errorLocaleFromPath(usePathname()));
+  const locale = errorLocaleFromPath(usePathname());
+  const copy = errorCopy(locale);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   /* Moves focus off whatever was clicked so screen readers announce the error; next Tab reaches the retry button. */
@@ -40,9 +42,14 @@ export default function Error({ error, reset }: ErrorProps) {
           {error.message}
         </pre>
       ) : null}
-      <Button type="button" variant="primary" className="mt-6" onClick={reset}>
-        {copy.retry}
-      </Button>
+      <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row">
+        <Button type="button" variant="primary" className="min-h-[44px]" onClick={reset}>
+          {copy.retry}
+        </Button>
+        <Button asChild variant="outline" className="min-h-[44px]">
+          <Link href={`/${locale}`}>{copy.home}</Link>
+        </Button>
+      </div>
     </Container>
   );
 }

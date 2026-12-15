@@ -56,7 +56,7 @@ import { formatRatingAverage } from "@/lib/i18n/reviews-copy";
 import { computeRatingAggregate } from "@/lib/seo/build-reviews-jsonld";
 import { formatProductSpecEyebrow } from "@/lib/i18n/product-spec-eyebrow";
 import { PRODUCT_GALLERY_COPY } from "@/lib/i18n/product-gallery-copy";
-import { SHIPPING_ESTIMATE_COPY_PT } from "@/lib/i18n/shipping-estimate-copy";
+import { shippingEstimateCopyFor } from "@/lib/i18n/shipping-estimate-copy";
 import {
   currencyForShopifyCountry,
   formatMarketPolicyTrust,
@@ -504,9 +504,7 @@ export function ProductPageArticle({
             installmentCount={marketPolicy?.installmentCount ?? null}
             installmentMultiplier={marketPolicy?.installmentMultiplier ?? null}
             pixDiscountPercent={marketPolicy?.pixDiscountPercent ?? null}
-            shippingEstimateCopy={
-              locale === "pt" ? SHIPPING_ESTIMATE_COPY_PT : null
-            }
+            shippingEstimateCopy={shippingEstimateCopyFor(locale)}
             quantityLabels={{
               quantity: pdpCopy.quantityLabel,
               decrease: pdpCopy.quantityDecrease,

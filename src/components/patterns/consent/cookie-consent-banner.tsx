@@ -90,7 +90,7 @@ export function CookieConsentBanner({ copy, privacyPolicyUrl, shopifyPrivacy }: 
                 {" "}
                 <a
                   href={privacyPolicyUrl}
-                  className="font-medium text-foreground underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="max-md:touch-target-text font-medium text-foreground underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {copy.privacyPolicy}
                 </a>

@@ -6,6 +6,8 @@ export type ErrorCopy = {
   retry: string;
   /** Label for `error.digest`, the id that also appears in the server log line. */
   reference: string;
+  /** Safe link back to `/{locale}` home. */
+  home: string;
 };
 
 export const ERROR_COPY: Record<AppLocale, ErrorCopy> = {
@@ -14,18 +16,21 @@ export const ERROR_COPY: Record<AppLocale, ErrorCopy> = {
     description: "An unexpected error occurred. Try again or come back later.",
     retry: "Try again",
     reference: "Reference code",
+    home: "Back to home",
   },
   pt: {
     title: "Algo deu errado",
     description: "Ocorreu um erro inesperado. Tente novamente ou volte mais tarde.",
     retry: "Tentar novamente",
     reference: "Código de referência",
+    home: "Voltar ao início",
   },
   es: {
     title: "Algo salió mal",
     description: "Se produjo un error inesperado. Inténtalo de nuevo o vuelve más tarde.",
     retry: "Intentar de nuevo",
     reference: "Código de referencia",
+    home: "Volver al inicio",
   },
 };
 

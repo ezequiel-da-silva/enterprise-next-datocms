@@ -3,8 +3,10 @@
 import type { AppLocale } from "@/constants/i18n";
 import type { ConsentState } from "@/lib/consent/consent-cookie";
 import type { ConsentCopy } from "@/lib/i18n/consent-copy";
+import { needsNonceCsp } from "@/lib/security/csp";
 import type { ShopifyPrivacyConfig } from "@/lib/shopify/customer-privacy-config";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { InitialConsentContext } from "./consent-store";
 import type { StampGaClientIdAction } from "./google-analytics";
 
@@ -47,10 +49,14 @@ export function ConsentRoot({
   locale,
   stampGaClientId,
 }: ConsentRootProps) {
+  const pathname = usePathname() ?? "/";
+  /** Session routes mount GA with a real nonce in `(session)/layout` — skip here (nonce is null under static CSP). */
+  const skipAnalytics = needsNonceCsp(pathname, false);
+
   return (
     <InitialConsentContext.Provider value={initialConsent}>
       <CookieConsentBanner copy={copy} privacyPolicyUrl={privacyPolicyUrl} shopifyPrivacy={shopifyPrivacy} />
-      {gaMeasurementId ? (
+      {!skipAnalytics && gaMeasurementId ? (
         <GoogleAnalytics
           measurementId={gaMeasurementId}
           nonce={nonce}
@@ -58,7 +64,7 @@ export function ConsentRoot({
           stampGaClientId={stampGaClientId}
         />
       ) : null}
-      {speedInsightsEnabled ? <SpeedInsightsRoot /> : null}
+      {!skipAnalytics && speedInsightsEnabled ? <SpeedInsightsRoot /> : null}
     </InitialConsentContext.Provider>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ProductShippingEstimateCopy } from "@/components/patterns/product-shipping-estimate";
+import type { AppLocale } from "@/constants/i18n";
 import dynamic from "next/dynamic";
 
 const ProductShippingEstimate = dynamic(
@@ -15,7 +16,7 @@ const ProductShippingEstimate = dynamic(
 );
 
 type ProductShippingEstimateLazyProps = {
-  locale: "pt";
+  locale: AppLocale;
   subtotal: number | null;
   copy: ProductShippingEstimateCopy;
 };

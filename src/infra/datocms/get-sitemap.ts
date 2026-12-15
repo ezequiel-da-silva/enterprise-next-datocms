@@ -14,8 +14,10 @@ import {
   type DatoSlugLocaleEntry,
 } from "@/lib/seo/hreflang";
 import { getSiteBaseUrl } from "@/lib/seo/site-config";
+import { isIndexableShopifyStatus } from "@/lib/shopify/is-indexable-shopify-status";
 import { cache } from "react";
 import type { MetadataRoute } from "next";
+
 
 const SITEMAP_TAG = "datocms:sitemap";
 
@@ -338,7 +340,11 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
   }
 
   const productResult = await datocmsFetch<{
-    allProductPages: { shopifyHandle: string | null; _updatedAt: string }[];
+    allProductPages: {
+      shopifyHandle: string | null;
+      shopifyStatus?: string | null;
+      _updatedAt: string;
+    }[];
   }>({
     query: LIST_PRODUCT_HANDLES,
     tags: [SITEMAP_TAG],
@@ -349,6 +355,7 @@ async function collectSitemapEntries(base: URL): Promise<MetadataRoute.Sitemap> 
     for (const row of productResult.data.allProductPages) {
       const handle = row.shopifyHandle?.trim();
       if (!handle || seen.has(handle)) continue;
+      if (!isIndexableShopifyStatus(row.shopifyStatus)) continue;
       seen.add(handle);
       const paths = Object.fromEntries(
         APP_LOCALES.map((l) => [l, `/${l}/products/${handle}`]),
