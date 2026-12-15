@@ -61,8 +61,30 @@ function isSafeFaExportKey(exportKey: string): boolean {
 }
 
 /**
- * Load a single icon module — never the whole FA family pack (~120 KiB+).
- * Deep imports (`…/faTruck`) keep unused icons out of the Home client graph.
+ * Prefer the path data already stored by the Dato FA plugin / CMA seed.
+ * Avoids Turbopack-broken deep `import(…/faTruck)` and keeps Home off the FA packs.
+ */
+function definitionFromCmsJson(
+  prefix: string | undefined,
+  iconName: string | undefined,
+  iconPath: unknown,
+): IconDefinition | null {
+  const family = normalizeFamily(prefix);
+  if (!family || !iconName?.trim() || !Array.isArray(iconPath) || iconPath.length < 5) return null;
+  const width = iconPath[0];
+  const height = iconPath[1];
+  if (typeof width !== "number" || typeof height !== "number") return null;
+  const candidate: IconDefinition = {
+    prefix: family,
+    iconName: iconName.trim() as IconDefinition["iconName"],
+    icon: iconPath as IconDefinition["icon"],
+  };
+  return isIconDefinition(candidate) ? candidate : null;
+}
+
+/**
+ * Fallback when CMS JSON has only prefix + iconName (no path).
+ * Barrel import (statically analyzable) — deep `…/${exportKey}` fails under Turbopack.
  */
 async function resolveIconDefinition(family: FaFamily, exportKey: string): Promise<IconDefinition | null> {
   if (!isSafeFaExportKey(exportKey)) return null;
@@ -70,18 +92,18 @@ async function resolveIconDefinition(family: FaFamily, exportKey: string): Promi
     let mod: Record<string, unknown>;
     if (family === "fas") {
       mod = await import(
-        /* webpackChunkName: "fa-solid-[request]" */
-        `@fortawesome/free-solid-svg-icons/${exportKey}`
+        /* webpackChunkName: "fa-solid" */
+        "@fortawesome/free-solid-svg-icons"
       );
     } else if (family === "far") {
       mod = await import(
-        /* webpackChunkName: "fa-regular-[request]" */
-        `@fortawesome/free-regular-svg-icons/${exportKey}`
+        /* webpackChunkName: "fa-regular" */
+        "@fortawesome/free-regular-svg-icons"
       );
     } else {
       mod = await import(
-        /* webpackChunkName: "fa-brands-[request]" */
-        `@fortawesome/free-brands-svg-icons/${exportKey}`
+        /* webpackChunkName: "fa-brands" */
+        "@fortawesome/free-brands-svg-icons"
       );
     }
     const candidate = mod[exportKey] ?? mod.default;
@@ -178,18 +200,27 @@ export function DynamicFaIcon({
 
   const family = useMemo(() => normalizeFamily(prefix), [prefix]);
   const exportKey = useMemo(() => (iconName ? iconNameToExportKey(iconName) : ""), [iconName]);
+  const embedded = useMemo(
+    () => definitionFromCmsJson(prefix, iconName, icon?.icon),
+    [prefix, iconName, icon?.icon],
+  );
 
   const invalid = !family || !exportKey;
 
-  const [definition, setDefinition] = useState<IconDefinition | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [definition, setDefinition] = useState<IconDefinition | null>(embedded);
+  const [loading, setLoading] = useState(!embedded && !invalid);
 
   const decorative = !title;
-  const mergedClassName = cn(colorClassName, className);
+  const mergedClassName = cn("shrink-0", sizeBoxClass(size), colorClassName, className);
 
   /* Sincronizar estado com nova chave (prefix/iconName) antes do paint; o fetch assíncrono fica no `useEffect`. */
   /* eslint-disable react-hooks/set-state-in-effect -- reset explícito ao mudar família/export */
   useLayoutEffect(() => {
+    if (embedded) {
+      setLoading(false);
+      setDefinition(embedded);
+      return;
+    }
     if (invalid) {
       setLoading(false);
       setDefinition(null);
@@ -197,11 +228,11 @@ export function DynamicFaIcon({
     }
     setLoading(true);
     setDefinition(null);
-  }, [invalid, family, exportKey]);
+  }, [invalid, family, exportKey, embedded]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
-    if (invalid) return;
+    if (embedded || invalid || !family) return;
 
     let cancelled = false;
     void (async () => {
@@ -216,9 +247,9 @@ export function DynamicFaIcon({
     return () => {
       cancelled = true;
     };
-  }, [invalid, family, exportKey]);
+  }, [invalid, family, exportKey, embedded]);
 
-  if (invalid) {
+  if (invalid && !embedded) {
     return (
       <FallbackIcon
         className={mergedClassName}

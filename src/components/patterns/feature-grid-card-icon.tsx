@@ -17,7 +17,7 @@ export function FeatureGridCardIcon({ icon, className }: FeatureGridCardIconProp
         className,
       )}
     >
-      <DynamicFaIcon icon={icon} size="lg" className="text-primary" />
+      <DynamicFaIcon icon={icon} size="2x" className="text-primary" />
     </div>
   );
 }

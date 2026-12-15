@@ -80,7 +80,9 @@ export function readCardIconJson(record: Record<string, unknown>): DatoFontAweso
   const prefix = typeof icon.prefix === "string" ? icon.prefix : undefined;
   const iconName = typeof icon.iconName === "string" ? icon.iconName : undefined;
   if (!prefix && !iconName) return null;
-  return { prefix, iconName };
+  // Keep FA path data when the plugin/seed stored a full IconDefinition.
+  const pathData = Array.isArray(icon.icon) ? icon.icon : undefined;
+  return pathData ? { prefix, iconName, icon: pathData } : { prefix, iconName };
 }
 
 /** Resolves link record from `link_card` with legacy `button_card` fallback. */
