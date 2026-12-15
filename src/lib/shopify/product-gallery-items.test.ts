@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveGalleryMainImageUrl, type ProductGalleryItem } from "@/lib/shopify/product-gallery-items";
+import {
+  buildPdpGalleryItems,
+  resolveGalleryMainImageUrl,
+  type ProductGalleryItem,
+} from "@/lib/shopify/product-gallery-items";
 
 const image = (url: string): ProductGalleryItem => ({
   kind: "image",
@@ -8,6 +12,20 @@ const image = (url: string): ProductGalleryItem => ({
   alt: url,
   width: 800,
   height: 800,
+});
+
+describe("buildPdpGalleryItems", () => {
+  it("appends variant-only images after media", () => {
+    const items = buildPdpGalleryItems({
+      mediaItems: [image("https://cdn.shopify.com/a.jpg")],
+      images: [],
+      variantImages: [{ url: "https://cdn.shopify.com/c.jpg", alt: "c", width: 10, height: 10 }],
+    });
+    expect(items.map((i) => (i.kind === "image" ? i.url : null))).toEqual([
+      "https://cdn.shopify.com/a.jpg",
+      "https://cdn.shopify.com/c.jpg",
+    ]);
+  });
 });
 
 describe("resolveGalleryMainImageUrl", () => {

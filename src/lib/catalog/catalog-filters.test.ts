@@ -5,6 +5,8 @@ import {
   catalogFacetsActive,
   catalogFiltersActive,
   catalogListingShouldNoIndex,
+  cmsShopPlpShouldNoIndex,
+  isCmsShopPlpPath,
   catalogHref,
   catalogPriceBandBounds,
   productInPriceBand,
@@ -135,6 +137,23 @@ describe("catalogListingShouldNoIndex", () => {
     expect(catalogListingShouldNoIndex({ ...base, terrain: "powder" })).toBe(true);
     expect(catalogListingShouldNoIndex({ ...base, sort: "price_asc" })).toBe(true);
     expect(catalogListingShouldNoIndex({ ...base, page: 2 })).toBe(true);
+  });
+});
+
+describe("isCmsShopPlpPath / cmsShopPlpShouldNoIndex", () => {
+  it("recognizes localized and legacy shop PLP paths", () => {
+    expect(isCmsShopPlpPath("/pt/loja")).toBe(true);
+    expect(isCmsShopPlpPath("/en/shop")).toBe(true);
+    expect(isCmsShopPlpPath("/es/tienda")).toBe(true);
+    expect(isCmsShopPlpPath("/loja")).toBe(true);
+    expect(isCmsShopPlpPath("/pt")).toBe(false);
+    expect(isCmsShopPlpPath("/pt/blog")).toBe(false);
+  });
+
+  it("noindexes filtered shop URLs only", () => {
+    expect(cmsShopPlpShouldNoIndex("/pt/loja", new URLSearchParams())).toBe(false);
+    expect(cmsShopPlpShouldNoIndex("/pt/loja", new URLSearchParams("sort=price_asc"))).toBe(true);
+    expect(cmsShopPlpShouldNoIndex("/pt/blog", new URLSearchParams("sort=price_asc"))).toBe(false);
   });
 });
 

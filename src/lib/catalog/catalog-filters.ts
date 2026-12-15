@@ -4,6 +4,7 @@ import {
   type CatalogProfile,
   type CatalogTerrain,
 } from "@/config/catalog-taxonomy";
+import { isAppLocale } from "@/constants/i18n";
 import type { StorefrontCollectionProduct } from "@/infra/shopify/storefront";
 import { normalizeCatalogSizeKey } from "@/lib/shopify/catalog-size-options";
 
@@ -187,6 +188,54 @@ export function catalogFiltersActive(filters: CatalogFilters): boolean {
  */
 export function catalogListingShouldNoIndex(filters: CatalogFilters): boolean {
   return catalogFiltersActive(filters) || filters.page > 1;
+}
+
+/** Localized CMS shop PLP slugs (`/pt/loja`, `/en/shop`, `/es/tienda`, legacy `/loja`). */
+const CMS_SHOP_PLP_SLUGS = new Set(["loja", "shop", "tienda"]);
+
+/**
+ * True when `pathname` is a filterable CMS shop PLP (not collections).
+ * Used by the proxy to set `X-Robots-Tag` without making the page dynamic.
+ */
+export function isCmsShopPlpPath(pathname: string): boolean {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length === 0) return false;
+  const first = parts[0]!;
+  const second = parts[1];
+  if (parts.length === 1 && CMS_SHOP_PLP_SLUGS.has(first)) return true;
+  if (parts.length === 2 && isAppLocale(first) && CMS_SHOP_PLP_SLUGS.has(second!)) return true;
+  return false;
+}
+
+/** Parse a `URLSearchParams` (or request search) into catalog filters. */
+export function parseCatalogUrlSearchParams(
+  searchParams: URLSearchParams | Readonly<URLSearchParams>,
+): CatalogFilters {
+  const record: Record<string, string | string[] | undefined> = {};
+  searchParams.forEach((value, key) => {
+    const existing = record[key];
+    if (existing === undefined) {
+      record[key] = value;
+      return;
+    }
+    if (Array.isArray(existing)) {
+      existing.push(value);
+      return;
+    }
+    record[key] = [existing, value];
+  });
+  return parseCatalogSearchParams(record);
+}
+
+/**
+ * Proxy helper: CMS shop PLP + active filters → noindex,follow (ISR page metadata stays indexable).
+ */
+export function cmsShopPlpShouldNoIndex(
+  pathname: string,
+  searchParams: URLSearchParams | Readonly<URLSearchParams>,
+): boolean {
+  if (!isCmsShopPlpPath(pathname)) return false;
+  return catalogListingShouldNoIndex(parseCatalogUrlSearchParams(searchParams));
 }
 
 function priceAmount(product: StorefrontCollectionProduct): number {

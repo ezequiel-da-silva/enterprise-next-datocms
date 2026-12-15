@@ -18,6 +18,7 @@ import {
   needsNonceCsp,
 } from "@/lib/security/csp";
 import { localeFromAcceptLanguage } from "@/lib/i18n/accept-language";
+import { cmsShopPlpShouldNoIndex } from "@/lib/catalog/catalog-filters";
 
 function createNonce(): string {
   const bytes = new Uint8Array(16);
@@ -109,6 +110,14 @@ export async function proxy(request: NextRequest) {
   const theme = readThemeCookie(request);
   if (theme) {
     response.headers.set("x-nd-theme", theme);
+  }
+
+  /*
+   * Filterable CMS shop PLPs stay ISR (no await searchParams). Filtered URLs get
+   * noindex via this header instead of Metadata API robots.
+   */
+  if (cmsShopPlpShouldNoIndex(pathname, request.nextUrl.searchParams)) {
+    response.headers.set("X-Robots-Tag", "noindex, follow");
   }
 
   return response;

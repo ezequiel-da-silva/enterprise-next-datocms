@@ -41,13 +41,8 @@ import {
   getVideoUiCopy,
 } from "@/infra/datocms/get-ui-strings";
 import {
-  catalogListingShouldNoIndex,
-  parseCatalogSearchParams,
-} from "@/lib/catalog/catalog-filters";
-import {
   buildDatoPageMetadata,
   cmsContentOgImage,
-  withCatalogListingNoIndex,
   withSearchQueryNoIndex,
 } from "@/lib/seo/build-dato-page-metadata";
 import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
@@ -130,20 +125,15 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       cmsPageCanonicalPath(s, l),
     ),
   });
-  const needsCatalogFilters = contentNeedsCatalogFilters(page.contentPage);
   const configuredSearchPage = await getSearchPage(locale, isEnabled);
   const isConfiguredSearch = configuredSearchPage?.id === page.id;
-  /* Await searchParams only when filters or search `?q=` can affect robots. */
-  if (!needsCatalogFilters && !isConfiguredSearch) return meta;
+  /*
+   * Catalog filter noindex is applied via proxy `X-Robots-Tag` so this page stays
+   * ISR (no `await searchParams` for loja/shop/tienda). Search `?q=` still needs it.
+   */
+  if (!isConfiguredSearch) return meta;
 
   const queryParams = await searchParams;
-  if (needsCatalogFilters) {
-    const filters = parseCatalogSearchParams(queryParams);
-    if (catalogListingShouldNoIndex(filters)) {
-      return withCatalogListingNoIndex(meta);
-    }
-  }
-  if (!isConfiguredSearch) return meta;
   const query = readSearchQuery(queryParams.q);
   if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
@@ -219,14 +209,11 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
     : undefined;
   const needsSearch = contentNeedsSearchResults(page.contentPage);
   /*
-   * Await searchParams only for search / filterable Shopify PLPs (`!hasLimit`).
-   * Featured listings (hasLimit) and blog CMS pages stay ISR. Shop/loja without
-   * hasLimit remains dynamic (`ƒ`) for filter querystrings.
+   * Await searchParams only for search pages (`?q=`). Filterable shop PLPs
+   * (loja/shop/tienda) keep ISR: filters hydrate from the URL on the client.
    */
   const queryParams =
-    needsSearch || needsCatalogFilters || configuredSearchPage?.id === page.id
-      ? await searchParams
-      : {};
+    needsSearch || configuredSearchPage?.id === page.id ? await searchParams : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(locale),
     getVideoUiCopy(locale),
@@ -270,7 +257,6 @@ export default async function LocalePrefixedCmsPage({ params, searchParams }: Pa
       searchQuery={query || undefined}
       searchResults={searchResults}
       hideSearchForm={hideSearchForm}
-      catalogFilters={needsCatalogFilters ? parseCatalogSearchParams(queryParams) : undefined}
       catalogFiltersCopy={catalogFiltersCopy}
       catalogFiltersPath={needsCatalogFilters ? canonicalPath : undefined}
       catalogQuickAdd={catalogQuickAdd}

@@ -22,6 +22,7 @@ import {
 import { formatGa4ItemVariant, resolveGa4ItemName } from "@/lib/analytics/ga4-item";
 import { pdpGalleryPreloadProps } from "@/lib/datocms-image-loader";
 import {
+  buildPdpGalleryItems,
   resolveGalleryMainImageUrl,
   toGalleryItemsFromMedia,
 } from "@/lib/shopify/product-gallery-items";
@@ -336,17 +337,28 @@ export function ProductPageArticle({
   const paymentHint =
     locale === "pt" ? pdpCopy.paymentHint.trim() || null : null;
   const specEyebrow = formatProductSpecEyebrow(locale, specs);
+  const pickerImageList = storefront ? pickerImages(title, storefront) : [];
+  const mediaItems = storefront ? toGalleryItemsFromMedia(storefront.media, title) : [];
+  const galleryItems =
+    storefront && variants
+      ? buildPdpGalleryItems({
+          mediaItems,
+          images: pickerImageList,
+          variantImages: variants.flatMap((variant) =>
+            variant.image ? [variant.image] : [],
+          ),
+        })
+      : [];
   if (storefront && variants) {
-    const images = pickerImages(title, storefront);
     const initial =
       variants.find((variant) => variant.available) ?? variants[0];
     const lcpSrc = resolveGalleryMainImageUrl({
-      mediaItems: toGalleryItemsFromMedia(storefront.media, title),
-      images,
+      mediaItems,
+      images: pickerImageList,
       variantImages: variants.flatMap((variant) =>
         variant.image ? [variant.image] : [],
       ),
-      activeImageUrl: initial?.image?.url ?? images[0]?.url ?? null,
+      activeImageUrl: initial?.image?.url ?? pickerImageList[0]?.url ?? null,
     });
     if (lcpSrc) {
       const lcp = pdpGalleryPreloadProps(lcpSrc);
@@ -472,8 +484,8 @@ export function ProductPageArticle({
         <>
           <ProductVariantPicker
             variants={variants}
-            images={pickerImages(title, storefront)}
-            mediaItems={toGalleryItemsFromMedia(storefront.media, title)}
+            images={pickerImageList}
+            galleryItems={galleryItems}
             galleryCopy={PRODUCT_GALLERY_COPY[locale]}
             copy={{
               thumbnailLabel: pdpCopy.viewImage,

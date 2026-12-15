@@ -40,13 +40,8 @@ import {
   getVideoUiCopy,
 } from "@/infra/datocms/get-ui-strings";
 import {
-  catalogListingShouldNoIndex,
-  parseCatalogSearchParams,
-} from "@/lib/catalog/catalog-filters";
-import {
   buildDatoPageMetadata,
   cmsContentOgImage,
-  withCatalogListingNoIndex,
   withSearchQueryNoIndex,
 } from "@/lib/seo/build-dato-page-metadata";
 import { buildNotFoundMetadata } from "@/lib/seo/build-not-found-metadata";
@@ -132,19 +127,12 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   /* Avoid awaiting searchParams on locale homes — keeps `/en` / `/pt` ISR-able. */
   if (isAppLocale(slug) && pageSlug === "home") return meta;
 
-  const needsCatalogFilters = contentNeedsCatalogFilters(page.contentPage);
   const configuredSearchPage = await getSearchPage(cmsLocale, isEnabled);
   const isConfiguredSearch = configuredSearchPage?.id === page.id;
-  if (!needsCatalogFilters && !isConfiguredSearch) return meta;
+  /* Catalog filter noindex → proxy X-Robots-Tag; only search `?q=` awaits searchParams. */
+  if (!isConfiguredSearch) return meta;
 
   const queryParams = await searchParams;
-  if (needsCatalogFilters) {
-    const filters = parseCatalogSearchParams(queryParams);
-    if (catalogListingShouldNoIndex(filters)) {
-      return withCatalogListingNoIndex(meta);
-    }
-  }
-  if (!isConfiguredSearch) return meta;
   const query = readSearchQuery(queryParams.q);
   if (!query) return meta;
   return withSearchQueryNoIndex(meta, path, query);
@@ -213,13 +201,11 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
     : undefined;
   const needsSearch = contentNeedsSearchResults(page.contentPage);
   /*
-   * Await searchParams only for search / filterable Shopify PLPs (`!hasLimit`).
-   * Home featured listings use hasLimit — keep ISR (`s-maxage`) without awaiting.
+   * Await searchParams only for search. Filterable shop (`/loja`) keeps ISR;
+   * filters hydrate from the URL on the client.
    */
   const queryParams =
-    needsSearch || needsCatalogFilters || configuredSearchPage?.id === page.id
-      ? await searchParams
-      : {};
+    needsSearch || configuredSearchPage?.id === page.id ? await searchParams : {};
   const [productsCmsCopy, videoCopy, catalogFiltersCopy, cartCopy] = await Promise.all([
     getProductsSectionCmsCopy(cmsLocale),
     getVideoUiCopy(cmsLocale),
@@ -251,7 +237,6 @@ export default async function DynamicPage({ params, searchParams }: PageProps) {
       searchQuery={query || undefined}
       searchResults={searchResults}
       hideSearchForm={hideSearchForm}
-      catalogFilters={needsCatalogFilters ? parseCatalogSearchParams(queryParams) : undefined}
       catalogFiltersCopy={catalogFiltersCopy}
       catalogFiltersPath={needsCatalogFilters ? canonicalPath : undefined}
       catalogQuickAdd={catalogQuickAdd}

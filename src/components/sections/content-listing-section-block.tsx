@@ -5,12 +5,14 @@ import { CatalogFilters } from "@/components/patterns/catalog-filters";
 import { SectionTextHeader } from "@/components/patterns/section-text-header";
 import { ShopifyCdnPreconnect } from "@/components/patterns/shopify-cdn-preconnect";
 import { BlogPostsSectionBlock } from "@/components/sections/blog-posts-section-block";
+import { CatalogListingWithUrlFilters } from "@/components/sections/catalog-listing-with-url-filters";
 import { ProductsSectionInteractive } from "@/components/sections/products-section-interactive";
 import type { AppLocale } from "@/constants/i18n";
 import type { LatestPostsCatalog } from "@/infra/datocms/types-blog";
 import type { ContentListingSectionBlockRecord } from "@/infra/datocms/types-page";
 import {
   catalogFacetsActive,
+  DEFAULT_CATALOG_FILTERS,
   filterAndSortCatalogProducts,
   type CatalogFilters as CatalogFiltersState,
 } from "@/lib/catalog/catalog-filters";
@@ -30,6 +32,7 @@ import {
   productsSectionCopy,
   type ProductsSectionCmsCopy,
 } from "@/lib/i18n/products-section-copy";
+import { Suspense } from "react";
 
 type ContentListingSectionBlockProps = {
   record: ContentListingSectionBlockRecord;
@@ -38,6 +41,10 @@ type ContentListingSectionBlockProps = {
   productsCatalog?: ProductsListingCatalog | Promise<ProductsListingCatalog>;
   /** CMS overlays for empty + pagination (resolved in `app/`). */
   productsCmsCopy?: ProductsSectionCmsCopy;
+  /**
+   * Server-parsed filters (collection PLP). When omitted but path+copy are set,
+   * CMS shop PLPs read filters from the URL on the client (keeps the page ISR).
+   */
   catalogFilters?: CatalogFiltersState;
   catalogFiltersCopy?: CatalogFiltersCopy;
   catalogFiltersPath?: string;
@@ -112,18 +119,17 @@ export async function ContentListingSectionBlock({
   const header = textHeaderFromRecord(raw);
   const resolvedCatalog = productsCatalog ? await Promise.resolve(productsCatalog) : {};
   const products = resolvedCatalog[record.id] ?? [];
-  const filters = catalogFilters;
+  const filtersEnabled =
+    catalogFiltersCopy != null && catalogFiltersPath != null && !options.hasLimit;
+  /** Collection PLP passes server filters; CMS shop omits them and reads the URL client-side. */
+  const useUrlFilters = filtersEnabled && catalogFilters == null;
+  const filters = catalogFilters ?? (filtersEnabled ? DEFAULT_CATALOG_FILTERS : undefined);
   const filtered =
     filters != null ? filterAndSortCatalogProducts(products, filters) : products;
   const ranked = options.hasLimit ? hideSoldOutProducts(filtered) : filtered;
   const dataset = applyProductLimit(ranked, options.hasLimit, options.limit, options.displayType);
-  const showFilters =
-    filters != null &&
-    catalogFiltersCopy != null &&
-    catalogFiltersPath != null &&
-    !options.hasLimit;
   const emptyCopy: ProductsSectionCmsCopy =
-    showFilters && catalogFacetsActive(filters) && dataset.length === 0
+    filtersEnabled && filters != null && catalogFacetsActive(filters) && dataset.length === 0
       ? { ...cmsCopy, empty: catalogFiltersCopy.filtersEmpty }
       : cmsCopy;
 
@@ -143,6 +149,22 @@ export async function ContentListingSectionBlock({
     />
   );
 
+  const defaultFiltersUi =
+    filtersEnabled && catalogFiltersPath && catalogFiltersCopy && filters != null ? (
+      <CatalogFilters
+        locale={locale}
+        pathname={catalogFiltersPath}
+        filters={filters}
+        catalog={products}
+        resultCount={dataset.length}
+        copy={catalogFiltersCopy}
+      >
+        {productsInteractive}
+      </CatalogFilters>
+    ) : (
+      productsInteractive
+    );
+
   return (
     <section
       {...cmsBlockAttrs(record)}
@@ -159,19 +181,20 @@ export async function ContentListingSectionBlock({
           headingClassName="type-heading"
           descriptionClassName="type-lead"
         />
-        {showFilters ? (
-          <CatalogFilters
-            locale={locale}
-            pathname={catalogFiltersPath}
-            filters={filters}
-            catalog={products}
-            resultCount={dataset.length}
-            copy={catalogFiltersCopy}
-          >
-            {productsInteractive}
-          </CatalogFilters>
+        {useUrlFilters && catalogFiltersPath && catalogFiltersCopy ? (
+          <Suspense fallback={defaultFiltersUi}>
+            <CatalogListingWithUrlFilters
+              locale={locale}
+              pathname={catalogFiltersPath}
+              catalog={products}
+              copy={catalogFiltersCopy}
+              cmsCopy={cmsCopy}
+              options={options}
+              catalogQuickAdd={catalogQuickAdd}
+            />
+          </Suspense>
         ) : (
-          productsInteractive
+          defaultFiltersUi
         )}
       </Container>
     </section>
