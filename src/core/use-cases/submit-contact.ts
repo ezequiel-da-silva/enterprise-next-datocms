@@ -1,5 +1,11 @@
+import type { AppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE } from "@/constants/i18n";
 import type { ContactSender } from "@/core/ports/contact-sender";
-import { validateContactSubmission, type ContactValidationResult } from "@/core/use-cases/validate-contact-submission";
+import {
+  validateContactSubmission,
+  type ContactValidationResult,
+} from "@/core/use-cases/validate-contact-submission";
+import { contactFormCopy } from "@/lib/i18n/contact-form-copy";
 
 export type SubmitContactResult =
   | { ok: true; message: string }
@@ -8,8 +14,10 @@ export type SubmitContactResult =
 export async function submitContactUseCase(
   input: unknown,
   sendMessage: ContactSender,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
 ): Promise<SubmitContactResult> {
-  const validated: ContactValidationResult = validateContactSubmission(input);
+  const copy = contactFormCopy(locale);
+  const validated: ContactValidationResult = validateContactSubmission(input, locale);
   if (!validated.ok) {
     return { ok: false, fieldErrors: validated.fieldErrors };
   }
@@ -22,13 +30,13 @@ export async function submitContactUseCase(
   if (!sent.ok) {
     return {
       ok: false,
-      message: "Não foi possível enviar a mensagem. Tente novamente mais tarde.",
+      message: copy.status.transportError,
     };
   }
 
   return {
     ok: true,
-    message: "Recebemos sua mensagem. Retornaremos em breve.",
+    message: copy.status.success,
   };
 }
 

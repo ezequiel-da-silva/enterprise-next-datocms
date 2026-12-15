@@ -261,52 +261,61 @@ export function CartDrawer() {
           )}
         </div>
 
-        <footer className="shrink-0 space-y-3 border-t border-border px-4 py-4">
-          <FreeShippingMeter
-            progress={shippingProgress}
-            progressLabel={progressLabel}
-            simpleFreeLabel={copy.freeShippingUnlocked}
-          />
-          {subtotal ? (
-            <p className="flex justify-between text-sm font-medium text-foreground">
-              <span>{copy.subtotal}</span>
-              <span>{formatStorefrontMoney(locale, subtotal.amount, subtotal.currencyCode)}</span>
-            </p>
-          ) : null}
-          {trustNote?.trim() ? <p className="text-xs text-muted-foreground">{trustNote.trim()}</p> : null}
-          {checkoutUrl && cart ? (
-            prepareCheckoutUrl ? (
-              <Button
-                type="button"
-                variant="primary"
-                className="w-full"
-                disabled={checkoutPending}
-                onClick={handleLocalizedCheckout}
-              >
-                {checkoutPending ? "..." : copy.checkout}
-              </Button>
+        {cart && cart.lines.length > 0 ? (
+          <footer className="shrink-0 space-y-3 border-t border-border px-4 py-4">
+            <FreeShippingMeter
+              progress={shippingProgress}
+              progressLabel={progressLabel}
+              simpleFreeLabel={copy.freeShippingUnlocked}
+            />
+            {subtotal ? (
+              <p className="flex justify-between text-sm font-medium text-foreground">
+                <span>{copy.subtotal}</span>
+                <span className="font-mono tabular-nums">
+                  {formatStorefrontMoney(locale, subtotal.amount, subtotal.currencyCode)}
+                </span>
+              </p>
+            ) : null}
+            {trustNote?.trim() ? <p className="text-xs text-muted-foreground">{trustNote.trim()}</p> : null}
+            {checkoutUrl ? (
+              prepareCheckoutUrl ? (
+                <Button
+                  type="button"
+                  variant="primary"
+                  className="touch-target min-h-12 w-full"
+                  disabled={checkoutPending}
+                  aria-busy={checkoutPending}
+                  onClick={handleLocalizedCheckout}
+                >
+                  {checkoutPending ? copy.checkoutRedirecting : copy.checkout}
+                </Button>
+              ) : (
+                <CartCheckoutLink
+                  checkoutUrl={checkoutUrl}
+                  label={copy.checkout}
+                  cart={cart}
+                  className="touch-target min-h-12 w-full"
+                />
+              )
             ) : (
-              <CartCheckoutLink
-                checkoutUrl={checkoutUrl}
-                label={copy.checkout}
-                cart={cart}
-                className="w-full"
-              />
-            )
-          ) : (
-            <Button type="button" variant="primary" className="w-full" disabled>
-              {copy.checkoutUnavailable}
-            </Button>
-          )}
-          <CheckoutTrustStrip locale={locale} paymentsLabel={chrome.footerPaymentsLabel} secureNote={secureNote} />
-          <Link
-            href={cartHref}
-            className="touch-target-text block text-center text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
-            onClick={close}
-          >
-            {copy.viewCart}
-          </Link>
-        </footer>
+              <Button type="button" variant="primary" className="touch-target min-h-12 w-full" disabled>
+                {copy.checkoutUnavailable}
+              </Button>
+            )}
+            <CheckoutTrustStrip
+              locale={locale}
+              paymentsLabel={chrome.footerPaymentsLabel}
+              secureNote={secureNote}
+            />
+            <Link
+              href={cartHref}
+              className="touch-target-text block text-center text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
+              onClick={close}
+            >
+              {copy.viewCart}
+            </Link>
+          </footer>
+        ) : null}
       </div>
     </div>,
     document.body,

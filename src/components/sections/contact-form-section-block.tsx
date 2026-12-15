@@ -71,6 +71,7 @@ export function ContactFormSectionBlock({
           </div>
         ) : null}
         <ContactForm
+          locale={locale}
           action={action}
           successMessage={successMessage || undefined}
           privacyNote={privacyNote || undefined}

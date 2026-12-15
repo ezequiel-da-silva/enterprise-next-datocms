@@ -25,7 +25,7 @@ export const CONSENT_FIELDS = {
   rejectNonEssential: "cookiesRejectNonEssential",
   privacyPolicy: "cookiesPrivacyPolicy",
   manage: "cookiesManage",
-} as const satisfies Record<keyof ConsentCopy, string>;
+} as const satisfies Record<Exclude<keyof ConsentCopy, "descriptionShort">, string>;
 
 export const CART_FIELDS = {
   title: "cartTitle",
@@ -53,6 +53,7 @@ export const CART_FIELDS = {
     keyof CartCopy,
     | "linkLabel"
     | "closeDrawer"
+    | "checkoutRedirecting"
     | "freeShippingRemaining"
     | "freeShippingRemainingTemplate"
     | "itemCountOne"

@@ -1,4 +1,7 @@
+"use client";
+
 import type { AppLocale } from "@/constants/i18n";
+import type { FormEvent } from "react";
 
 type SearchFormProps = {
   action: string;
@@ -33,8 +36,24 @@ export function SearchForm({
   placeholder,
   submitLabel,
 }: SearchFormProps) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const input = form.elements.namedItem("q");
+    if (!(input instanceof HTMLInputElement)) return;
+    if (input.value.trim().length === 0) {
+      event.preventDefault();
+      input.focus();
+    }
+  }
+
   return (
-    <form className="flex flex-col gap-3 sm:flex-row" action={action} method="get" role="search">
+    <form
+      className="flex flex-col gap-3 sm:flex-row"
+      action={action}
+      method="get"
+      role="search"
+      onSubmit={handleSubmit}
+    >
       <label className="sr-only" htmlFor="q">
         {FALLBACK_LABEL[locale]}
       </label>

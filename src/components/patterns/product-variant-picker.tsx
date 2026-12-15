@@ -270,21 +270,59 @@ export function ProductVariantPicker({
   ]);
 
   useEffect(() => {
-    const node = primaryAtcRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
+    const wrapper = primaryAtcRef.current;
+    if (!wrapper || typeof IntersectionObserver === "undefined") return;
 
-    const sync = (entry: IntersectionObserverEntry) => {
-      setStickyVisible(!entry.isIntersecting);
+    // Observe the primary CTA control, not the tall buy-box wrapper (quantity + secondary ATC).
+    const target =
+      wrapper.querySelector<HTMLElement>('button[type="submit"], a[href], button') ?? wrapper;
+
+    const desktopHeaderMq =
+      typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 1024px)") : null;
+
+    // IntersectionObserver only accepts px/% — not rem (throws TypeError otherwise).
+    const rootMarginForViewport = () =>
+      desktopHeaderMq?.matches ? "-64px 0px 0px 0px" : "0px";
+
+    const isOffscreen = (el: HTMLElement, topInsetPx: number) => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      return rect.bottom <= topInsetPx || rect.top >= vh;
     };
 
-    const observer = new IntersectionObserver(
+    const syncFromRect = () => {
+      const topInset = desktopHeaderMq?.matches ? 64 : 0;
+      setStickyVisible(isOffscreen(target, topInset));
+    };
+
+    // First paint: sticky must show if the CTA is already below the fold (short mobile).
+    syncFromRect();
+
+    let observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry) sync(entry);
+        if (entry) setStickyVisible(!entry.isIntersecting);
       },
-      { root: null, rootMargin: "0px", threshold: 0 },
+      { root: null, rootMargin: rootMarginForViewport(), threshold: 0 },
     );
-    observer.observe(node);
-    return () => observer.disconnect();
+    observer.observe(target);
+
+    const rebind = () => {
+      observer.disconnect();
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry) setStickyVisible(!entry.isIntersecting);
+        },
+        { root: null, rootMargin: rootMarginForViewport(), threshold: 0 },
+      );
+      observer.observe(target);
+      syncFromRect();
+    };
+
+    desktopHeaderMq?.addEventListener("change", rebind);
+    return () => {
+      desktopHeaderMq?.removeEventListener("change", rebind);
+      observer.disconnect();
+    };
   }, [cart, selected?.id]);
 
   function choose(name: string, value: string) {

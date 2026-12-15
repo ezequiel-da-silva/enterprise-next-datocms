@@ -2,7 +2,7 @@
 
 import type { AppLocale } from "@/constants/i18n";
 import { cn } from "@/lib/cn";
-import type { ChangeEvent, KeyboardEvent, MouseEvent } from "react";
+import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent } from "react";
 
 const FALLBACK_PLACEHOLDER: Record<AppLocale, string> = {
   en: "Search products…",
@@ -97,6 +97,24 @@ export function HeaderSearchForm({
     });
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const input = form.elements.namedItem("q");
+    const raw =
+      input instanceof HTMLInputElement
+        ? input.value
+        : controlled
+          ? currentValue
+          : "";
+    if (raw.trim().length === 0) {
+      event.preventDefault();
+      if (input instanceof HTMLInputElement) input.focus();
+      else document.getElementById(inputId)?.focus();
+      return;
+    }
+    onSubmit?.();
+  }
+
   return (
     <form
       action={action}
@@ -104,7 +122,7 @@ export function HeaderSearchForm({
       role="search"
       aria-label={submit}
       className={cn("relative z-10 flex w-full", block ? "flex-col items-stretch" : "items-center")}
-      onSubmit={() => onSubmit?.()}
+      onSubmit={handleSubmit}
     >
       <label className="sr-only" htmlFor={inputId}>
         {FALLBACK_LABEL[locale]}

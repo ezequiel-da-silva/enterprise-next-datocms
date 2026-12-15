@@ -20,6 +20,8 @@ type CookieConsentBannerProps = {
  * Non-modal region pinned to the bottom: the page stays usable, so there is no focus trap.
  * Accept is visually primary (Von Restorff); Reject stays outline (Hick: asymmetric hierarchy).
  * Keeps `scroll-padding-bottom` in sync so focused elements are not hidden underneath it.
+ * Mobile: short one-line copy + side-by-side actions (~≤100px). Sticky buy bar sits above via
+ * `--site-cookie-banner-height` at a lower z-index so CTAs are not covered.
  */
 export function CookieConsentBanner({ copy, privacyPolicyUrl, shopifyPrivacy }: CookieConsentBannerProps) {
   const consent = useConsent();
@@ -72,9 +74,9 @@ export function CookieConsentBanner({ copy, privacyPolicyUrl, shopifyPrivacy }: 
       <Container
         size="lg"
         name="CookieConsentBanner"
-        className="flex flex-row flex-wrap items-center gap-2 py-2 md:gap-4 md:py-3 md:justify-between"
+        className="flex flex-row flex-nowrap items-center gap-2 py-2 md:flex-wrap md:gap-4 md:py-3 md:justify-between"
       >
-        <div className="min-w-0 flex-1 basis-[12rem] space-y-0.5">
+        <div className="min-w-0 flex-1 space-y-0.5">
           <h2
             ref={headingRef}
             id={titleId}
@@ -84,7 +86,8 @@ export function CookieConsentBanner({ copy, privacyPolicyUrl, shopifyPrivacy }: 
             {copy.title}
           </h2>
           <p id={descriptionId} className="text-xs text-muted-foreground md:text-sm">
-            {copy.description}
+            <span className="line-clamp-1 md:hidden">{copy.descriptionShort}</span>
+            <span className="hidden md:inline">{copy.description}</span>
             {privacyPolicyUrl ? (
               <>
                 {" "}
@@ -97,7 +100,10 @@ export function CookieConsentBanner({ copy, privacyPolicyUrl, shopifyPrivacy }: 
               </>
             ) : null}
           </p>
-          <p id={essentialNoteId} className="text-[0.65rem] leading-snug text-muted-foreground md:text-xs">
+          <p
+            id={essentialNoteId}
+            className="hidden text-[0.65rem] leading-snug text-muted-foreground md:block md:text-xs"
+          >
             {copy.essentialNote}
           </p>
         </div>

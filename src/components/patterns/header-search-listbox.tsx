@@ -127,12 +127,12 @@ function ProductOptionContent({
           <HighlightedText text={product.title} query={highlight} />
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm">
-          <span className="font-semibold">
+          <span className="font-mono font-semibold tabular-nums">
             {formatStorefrontMoney(locale, price.amount, price.currencyCode)}
           </span>
           {deal ? (
             <>
-              <s className="text-muted-foreground">{deal.compareAtPriceLabel}</s>
+              <s className="font-mono tabular-nums text-muted-foreground">{deal.compareAtPriceLabel}</s>
               <span className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground">
                 {formatDiscountPill(deal.discountPercent)}
               </span>

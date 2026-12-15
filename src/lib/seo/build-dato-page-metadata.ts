@@ -45,9 +45,10 @@ type BuildArgs = {
   fallbackDescription?: string | null;
   /**
    * Open Graph type. Default `website` (overrides Dato `_seoMetaTags` `og:type`).
-   * Pass `article` only for blog posts.
+   * Pass `article` for blog posts; `product` for PDPs (`other["og:type"]` — Next’s
+   * `openGraph.type` union has no `"product"`).
    */
-  openGraphType?: "website" | "article";
+  openGraphType?: "website" | "article" | "product";
 };
 
 /**
@@ -86,9 +87,13 @@ export function buildDatoPageMetadata({
     url: canonical,
     locale: openGraphLocale(pageLocale),
     ...(alternateLocale ? { alternateLocale } : {}),
-    /* Always set — do not inherit Dato `og:type=article` on non-posts. */
-    type: openGraphType,
+    /* Always set for website/article — do not inherit Dato `og:type=article` on non-posts.
+     * `product` is emitted via `other` (Next Metadata has no openGraph.type "product"). */
+    type: openGraphType === "product" ? "website" : openGraphType,
   };
+  if (openGraphType === "product") {
+    delete (openGraph as { type?: string }).type;
+  }
   const twitterBase = typeof fromTags.twitter === "object" && fromTags.twitter ? fromTags.twitter : {};
   const twitterTitle = resolvedTitle ? { title: resolvedTitle } : {};
   const twitterCard = s?.twitterCard as "summary" | "summary_large_image" | "player" | "app" | undefined;
@@ -162,6 +167,7 @@ export function buildDatoPageMetadata({
   return {
     ...fromTagsWithoutRobots,
     ...fromField,
+    ...(openGraphType === "product" ? { other: { "og:type": "product" } } : {}),
     metadataBase: new URL(`${baseUrl}/`),
     alternates: {
       canonical,

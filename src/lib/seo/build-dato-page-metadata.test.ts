@@ -215,6 +215,19 @@ describe("buildDatoPageMetadata openGraph.type", () => {
     });
     expect((meta.openGraph as { type?: string } | undefined)?.type).toBe("article");
   });
+
+  it("emits og:type product via other on PDPs (Next openGraph.type has no product)", () => {
+    const meta = buildDatoPageMetadata({
+      path: "/pt/products/wax",
+      seoMetaTags: GLOBAL_FALLBACK_TAGS,
+      faviconMetaTags: null,
+      seoSettingsSocial: EMPTY_SEO,
+      fallbackTitle: "Wax",
+      openGraphType: "product",
+    });
+    expect((meta.openGraph as { type?: string } | undefined)?.type).toBeUndefined();
+    expect(meta.other?.["og:type"]).toBe("product");
+  });
 });
 
 describe("buildDatoPageMetadata og:image chain", () => {

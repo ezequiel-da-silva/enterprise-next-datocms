@@ -24,6 +24,7 @@ export function toCartDrawerCopy(copy: CartCopy): CartDrawerCopy {
     remove: copy.remove,
     subtotal: copy.subtotal,
     checkout: copy.checkout,
+    checkoutRedirecting: copy.checkoutRedirecting,
     checkoutNote: copy.checkoutNote,
     checkoutUnavailable: copy.checkoutUnavailable,
     closeDrawer: copy.closeDrawer,

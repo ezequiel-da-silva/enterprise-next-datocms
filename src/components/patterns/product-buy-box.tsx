@@ -133,7 +133,7 @@ export function ProductBuyBox({
         <div className="order-1 flex items-start justify-between gap-3">
           <div aria-live="polite" className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="type-heading">{selected.priceLabel}</p>
+              <p className="type-heading font-mono tabular-nums">{selected.priceLabel}</p>
               {badgeLabel ? (
                 <span
                   data-product-badge=""
@@ -144,7 +144,9 @@ export function ProductBuyBox({
               ) : null}
               {selected.compareAtPriceLabel && selected.discountPercent != null ? (
                 <>
-                  <s className="text-base text-muted-foreground">{selected.compareAtPriceLabel}</s>
+                  <s className="font-mono text-base tabular-nums text-muted-foreground">
+                    {selected.compareAtPriceLabel}
+                  </s>
                   <span
                     data-discount-pill=""
                     className="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"

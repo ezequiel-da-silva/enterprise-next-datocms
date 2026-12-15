@@ -138,7 +138,10 @@ export function CartDrawerLineItem({
             <p className="mt-0.5 text-xs text-muted-foreground">{line.variantTitle}</p>
           ) : (
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {formatStorefrontMoney(locale, line.unitPrice.amount, line.unitPrice.currencyCode)} {copy.each}
+              <span className="font-mono tabular-nums">
+                {formatStorefrontMoney(locale, line.unitPrice.amount, line.unitPrice.currencyCode)}
+              </span>{" "}
+              {copy.each}
             </p>
           )}
         </div>
@@ -207,7 +210,7 @@ export function CartDrawerLineItem({
             </form>
           )}
 
-          <p className="text-sm font-semibold text-foreground">
+          <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
             {formatStorefrontMoney(locale, line.total.amount, line.total.currencyCode)}
           </p>
         </div>
