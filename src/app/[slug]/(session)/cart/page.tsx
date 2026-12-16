@@ -1,4 +1,8 @@
-import { removeCartLine, updateCartLine } from "@/app/actions/cart";
+import {
+  prepareLocalizedCheckoutUrl,
+  removeCartLine,
+  updateCartLine,
+} from "@/app/actions/cart";
 import { CartView } from "@/components/sections/cart-view";
 import { DEFAULT_APP_LOCALE, isAppLocale } from "@/constants/i18n";
 import { getEmptyStateCollections } from "@/infra/datocms/get-empty-state-collections";
@@ -66,6 +70,7 @@ export default async function CartPage({ params }: CartPageProps) {
       freeShippingThreshold={marketPolicy?.freeShippingThreshold ?? null}
       marketCurrencyCode={marketCurrencyCode}
       shippingRate={marketPolicy?.shippingRate ?? null}
+      prepareCheckoutUrl={prepareLocalizedCheckoutUrl}
     />
   );
 }

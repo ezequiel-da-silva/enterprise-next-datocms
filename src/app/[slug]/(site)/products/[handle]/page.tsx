@@ -75,6 +75,7 @@ export async function generateMetadata({ params }: ProductPdpProps): Promise<Met
     fallbackOgImage: page.seo?.image?.url ?? storefront?.featuredImage?.url ?? siteOg,
     fallbackDescription: page.description?.trim() || identity.description,
     hreflangPaths: buildLocaleAlternatePaths((l) => productPagePath(l, handle)),
+    openGraphType: "product",
   });
   if (!isIndexableShopifyStatus(commerceMeta?.shopifyStatus)) {
     return withProductUnavailableNoIndex(meta);

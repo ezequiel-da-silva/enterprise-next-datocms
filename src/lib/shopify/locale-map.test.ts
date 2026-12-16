@@ -31,7 +31,7 @@ describe("shopifyCountryFromLocale", () => {
 describe("shopifyLanguageFromLocale", () => {
   it("maps site locales to Storefront LanguageCode", () => {
     expect(shopifyLanguageFromLocale("en")).toBe("EN");
-    expect(shopifyLanguageFromLocale("pt")).toBe("PT");
+    expect(shopifyLanguageFromLocale("pt")).toBe("PT_BR");
     expect(shopifyLanguageFromLocale("es")).toBe("ES");
   });
 });

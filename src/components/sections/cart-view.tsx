@@ -41,6 +41,8 @@ type CartViewProps = {
   freeShippingThreshold?: number | null;
   marketCurrencyCode?: string | null;
   shippingRate?: string | null;
+  /** Syncs Shopify `@inContext` before checkout (same as the cart drawer). */
+  prepareCheckoutUrl?: (locale: AppLocale) => Promise<string | null>;
 };
 
 function variantLabel(line: StorefrontCartLine): string | null {
@@ -94,10 +96,13 @@ function CartLineItem({ line, locale, copy, actions }: CartLineItemProps) {
           </Link>
           {variant ? <p className="text-sm text-muted-foreground">{variant}</p> : null}
           <p className="text-sm text-muted-foreground">
-            {formatStorefrontMoney(locale, line.unitPrice.amount, line.unitPrice.currencyCode)} {copy.each}
+            <span className="font-mono tabular-nums">
+              {formatStorefrontMoney(locale, line.unitPrice.amount, line.unitPrice.currencyCode)}
+            </span>{" "}
+            {copy.each}
           </p>
         </div>
-        <p className="shrink-0 text-right font-semibold text-foreground">
+        <p className="shrink-0 text-right font-mono font-semibold tabular-nums text-foreground">
           {formatStorefrontMoney(locale, line.total.amount, line.total.currencyCode)}
         </p>
       </div>
@@ -191,6 +196,7 @@ export function CartView({
   freeShippingThreshold = null,
   marketCurrencyCode = null,
   shippingRate = null,
+  prepareCheckoutUrl,
 }: CartViewProps) {
   const lines = cart?.lines ?? [];
   const subtotal = cart?.subtotal;
@@ -262,7 +268,9 @@ export function CartView({
             {subtotal ? (
               <p className="flex justify-between text-lg font-semibold text-foreground">
                 <span>{copy.subtotal}</span>
-                <span>{formatStorefrontMoney(locale, subtotal.amount, subtotal.currencyCode)}</span>
+                <span className="font-mono tabular-nums">
+                  {formatStorefrontMoney(locale, subtotal.amount, subtotal.currencyCode)}
+                </span>
               </p>
             ) : null}
             {trustNote?.trim() ? <p className="text-sm text-muted-foreground">{trustNote.trim()}</p> : null}
@@ -271,7 +279,10 @@ export function CartView({
                 checkoutUrl={cart.checkoutUrl}
                 label={copy.checkout}
                 cart={cart}
-                className="touch-target h-12 w-full rounded-lg"
+                className="touch-target min-h-12 w-full rounded-lg"
+                locale={locale}
+                prepareCheckoutUrl={prepareCheckoutUrl}
+                pendingLabel={copy.checkoutRedirecting}
               />
             ) : (
               <p role="alert" className="text-sm text-destructive">

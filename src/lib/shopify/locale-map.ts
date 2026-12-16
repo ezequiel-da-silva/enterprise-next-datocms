@@ -7,8 +7,11 @@ export const DATO_ES_SHOPIFY_CANDIDATES = ["es", "es-ES"] as const;
 /** Storefront `@inContext(country:)` alinhado aos Markets da loja. */
 export type ShopifyCountryCode = "US" | "BR" | "ES";
 
-/** Storefront `@inContext(language:)` para títulos traduzidos. */
-export type ShopifyLanguageCode = "EN" | "PT" | "ES";
+/**
+ * Storefront `@inContext(language:)` for translated titles / checkout UI.
+ * `pt` → `PT_BR` (Market BR); `PT` alone is generic Portuguese and can miss BR checkout copy.
+ */
+export type ShopifyLanguageCode = "EN" | "PT_BR" | "ES";
 
 export function shopifyCountryFromLocale(locale: AppLocale): ShopifyCountryCode {
   if (locale === "pt") return "BR";
@@ -17,7 +20,7 @@ export function shopifyCountryFromLocale(locale: AppLocale): ShopifyCountryCode 
 }
 
 export function shopifyLanguageFromLocale(locale: AppLocale): ShopifyLanguageCode {
-  if (locale === "pt") return "PT";
+  if (locale === "pt") return "PT_BR";
   if (locale === "es") return "ES";
   return "EN";
 }

@@ -1,3 +1,5 @@
+import type { AppLocale } from "@/constants/i18n";
+import { DEFAULT_APP_LOCALE } from "@/constants/i18n";
 import { contactFormSchema, type ContactFormInput } from "@/core/entities/contact";
 import type { ZodError } from "zod";
 
@@ -18,8 +20,9 @@ function formatZodError(error: ZodError): Record<string, string> {
 
 export function validateContactSubmission(
   input: unknown,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
 ): ContactValidationResult {
-  const parsed = contactFormSchema.safeParse(input);
+  const parsed = contactFormSchema(locale).safeParse(input);
   if (!parsed.success) {
     return { ok: false, fieldErrors: formatZodError(parsed.error) };
   }

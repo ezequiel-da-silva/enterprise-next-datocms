@@ -137,10 +137,14 @@ export function CatalogProductCard({
           </p>
         ) : null}
         <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-base font-semibold text-foreground">
-          <span>{formatStorefrontMoney(locale, price.amount, price.currencyCode)}</span>
+          <span className="font-mono tabular-nums">
+            {formatStorefrontMoney(locale, price.amount, price.currencyCode)}
+          </span>
           {deal ? (
             <>
-              <s className="text-sm font-normal text-muted-foreground">{deal.compareAtPriceLabel}</s>
+              <s className="font-mono text-sm font-normal tabular-nums text-muted-foreground">
+                {deal.compareAtPriceLabel}
+              </s>
               <span
                 data-discount-pill=""
                 className="rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground"

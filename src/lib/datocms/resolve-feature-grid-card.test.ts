@@ -26,7 +26,7 @@ describe("resolve-feature-grid-card", () => {
       readCardIconJson({
         icon_card: JSON.stringify({ prefix: "fas", iconName: "truck", icon: [640, 512, [], "f0d1", "M"] }),
       }),
-    ).toEqual({ prefix: "fas", iconName: "truck" });
+    ).toEqual({ prefix: "fas", iconName: "truck", icon: [640, 512, [], "f0d1", "M"] });
   });
 
   it("respects has_icon, has_description, has_image and has_link toggles", () => {

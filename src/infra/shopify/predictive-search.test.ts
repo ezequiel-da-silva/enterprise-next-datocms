@@ -95,7 +95,7 @@ describe("predictiveSearchProducts", () => {
 
   it.each([
     ["en", "US", "EN"],
-    ["pt", "BR", "PT"],
+    ["pt", "BR", "PT_BR"],
     ["es", "ES", "ES"],
   ] as const)("sends the %s market (%s / %s) in @inContext variables", async (locale, country, language) => {
     process.env.SHOPIFY_STORE_DOMAIN = "example.myshopify.com";

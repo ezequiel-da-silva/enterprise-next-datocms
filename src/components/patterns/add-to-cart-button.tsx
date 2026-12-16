@@ -32,6 +32,8 @@ type AddToCartButtonProps = {
   buttonClassName?: string;
   /** Visual weight only (does not change the action or the cart drawer). Defaults to `primary`. */
   variant?: "primary" | "outline";
+  /** Fired once per successful cart mutation (e.g. close Quick Add when the cart drawer opens). */
+  onSuccess?: () => void;
 };
 
 const INITIAL_STATE: CartActionState = { status: "idle" };
@@ -48,6 +50,7 @@ export function AddToCartButton({
   quantity = 1,
   buttonClassName = "touch-target w-full sm:w-auto",
   variant = "primary",
+  onSuccess,
 }: AddToCartButtonProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const formRef = useRef<HTMLFormElement>(null);
@@ -55,6 +58,7 @@ export function AddToCartButton({
 
   const openedSuccessKeyRef = useRef<string | null>(null);
   const trackedSuccessKeyRef = useRef<string | null>(null);
+  const onSuccessKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (state.status !== "success") return;
@@ -71,12 +75,17 @@ export function AddToCartButton({
       });
     }
 
+    if (onSuccess && onSuccessKeyRef.current !== key) {
+      onSuccessKeyRef.current = key;
+      onSuccess();
+    }
+
     if (!drawer) return;
     if (openedSuccessKeyRef.current === key) return;
     openedSuccessKeyRef.current = key;
     const trigger = formRef.current?.querySelector<HTMLElement>('button[type="submit"]');
     drawer.openWithCart(state.cart, trigger ?? null);
-  }, [state, drawer, currency, item, quantity]);
+  }, [state, drawer, currency, item, quantity, onSuccess]);
 
   return (
     <form ref={formRef} action={formAction} data-add-to-cart="" className="space-y-3">

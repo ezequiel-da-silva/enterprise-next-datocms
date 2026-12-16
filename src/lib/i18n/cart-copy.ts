@@ -19,6 +19,8 @@ export type CartCopy = {
   remove: string;
   subtotal: string;
   checkout: string;
+  /** Shown on the drawer Checkout button while `prepareLocalizedCheckoutUrl` runs. */
+  checkoutRedirecting: string;
   checkoutNote: string;
   checkoutUnavailable: string;
   /** Close the quick-cart drawer (dialog dismiss control). */
@@ -65,6 +67,7 @@ export const CART_COPY: Record<AppLocale, CartCopy> = {
     remove: "Remove",
     subtotal: "Subtotal",
     checkout: "Checkout",
+    checkoutRedirecting: "Redirecting to checkout…",
     checkoutNote: "Shipping and taxes are calculated next. You’ll finish securely on Shopify checkout.",
     checkoutUnavailable: "Checkout is temporarily unavailable.",
     closeDrawer: "Close cart",
@@ -93,6 +96,7 @@ export const CART_COPY: Record<AppLocale, CartCopy> = {
     remove: "Remover",
     subtotal: "Subtotal",
     checkout: "Finalizar compra",
+    checkoutRedirecting: "Indo para o checkout…",
     checkoutNote: "Frete e impostos no próximo passo. Você finaliza com segurança no checkout da Shopify.",
     checkoutUnavailable: "O checkout está temporariamente indisponível.",
     closeDrawer: "Fechar carrinho",
@@ -121,6 +125,7 @@ export const CART_COPY: Record<AppLocale, CartCopy> = {
     remove: "Eliminar",
     subtotal: "Subtotal",
     checkout: "Finalizar compra",
+    checkoutRedirecting: "Yendo al pago…",
     checkoutNote: "Envío e impuestos en el siguiente paso. Terminas con seguridad en el checkout de Shopify.",
     checkoutUnavailable: "El checkout no está disponible temporalmente.",
     closeDrawer: "Cerrar carrito",

@@ -1,6 +1,7 @@
 "use client";
 
 import { HONEYPOT_FIELD } from "@/constants/contact-form";
+import type { AppLocale } from "@/constants/i18n";
 import type { ContactActionState } from "@/core/entities/contact";
 import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
@@ -10,20 +11,23 @@ import {
   contactFormClientSchema,
   type ContactFormClientValues,
 } from "@/core/entities/contact";
+import { contactFormCopy } from "@/lib/i18n/contact-form-copy";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useActionState, useEffect, startTransition } from "react";
+import { useActionState, useEffect, useMemo, startTransition } from "react";
 import { useForm } from "react-hook-form";
 
-function toFormData(values: ContactFormClientValues): FormData {
+function toFormData(values: ContactFormClientValues, locale: AppLocale): FormData {
   const fd = new FormData();
   fd.append("name", values.name);
   fd.append("email", values.email);
   fd.append("message", values.message);
+  fd.append("locale", locale);
   fd.append(HONEYPOT_FIELD, values[HONEYPOT_FIELD] ?? "");
   return fd;
 }
 
 export type ContactFormProps = {
+  locale: AppLocale;
   action: (prev: ContactActionState, formData: FormData) => Promise<ContactActionState>;
   /** Copy CMS após sucesso; vazio usa a mensagem da Server Action. */
   successMessage?: string;
@@ -31,8 +35,10 @@ export type ContactFormProps = {
   privacyNote?: string;
 };
 
-export function ContactForm({ action, successMessage, privacyNote }: ContactFormProps) {
+export function ContactForm({ locale, action, successMessage, privacyNote }: ContactFormProps) {
+  const copy = contactFormCopy(locale);
   const [state, formAction, isPending] = useActionState(action, { status: "idle" });
+  const schema = useMemo(() => contactFormClientSchema(locale), [locale]);
 
   const {
     register,
@@ -41,7 +47,7 @@ export function ContactForm({ action, successMessage, privacyNote }: ContactForm
     setError,
     formState: { errors },
   } = useForm<ContactFormClientValues>({
-    resolver: zodResolver(contactFormClientSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       name: "",
       email: "",
@@ -71,11 +77,13 @@ export function ContactForm({ action, successMessage, privacyNote }: ContactForm
       action={formAction}
       onSubmit={handleSubmit((values) => {
         startTransition(() => {
-          formAction(toFormData(values));
+          formAction(toFormData(values, locale));
         });
       })}
     >
-      <Field id="name" label="Nome" error={errors.name?.message}>
+      <input type="hidden" name="locale" value={locale} />
+
+      <Field id="name" label={copy.name} error={errors.name?.message}>
         <Input
           id="name"
           autoComplete="name"
@@ -87,7 +95,7 @@ export function ContactForm({ action, successMessage, privacyNote }: ContactForm
         />
       </Field>
 
-      <Field id="email" label="E-mail" error={errors.email?.message}>
+      <Field id="email" label={copy.email} error={errors.email?.message}>
         <Input
           id="email"
           type="email"
@@ -101,7 +109,7 @@ export function ContactForm({ action, successMessage, privacyNote }: ContactForm
         />
       </Field>
 
-      <Field id="message" label="Mensagem" error={errors.message?.message}>
+      <Field id="message" label={copy.message} error={errors.message?.message}>
         <Textarea
           id="message"
           rows={6}
@@ -115,7 +123,7 @@ export function ContactForm({ action, successMessage, privacyNote }: ContactForm
 
       <div className="relative">
         <label htmlFor={HONEYPOT_FIELD} className="sr-only">
-          Não preencha este campo
+          {copy.honeypot}
         </label>
         <input
           id={HONEYPOT_FIELD}
@@ -140,7 +148,7 @@ export function ContactForm({ action, successMessage, privacyNote }: ContactForm
       ) : null}
 
       <Button type="submit" disabled={isPending} variant="primary" className="h-12">
-        {isPending ? "Enviando…" : "Enviar"}
+        {isPending ? copy.submitting : copy.submit}
       </Button>
 
       {privacyNote ? <p className="text-sm text-muted-foreground">{privacyNote}</p> : null}

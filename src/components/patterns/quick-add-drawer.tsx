@@ -6,9 +6,11 @@ import {
   type AddToCartAction,
   type AddToCartCopy,
 } from "@/components/patterns/add-to-cart-button";
+import { useOptionalCartDrawer } from "@/components/patterns/cart-drawer-context";
 import type { AppLocale } from "@/constants/i18n";
 import { useModalDialog } from "@/lib/a11y/use-modal-dialog";
 import { toGa4Item } from "@/lib/analytics/ga4-item";
+import { trackAddToCart } from "@/lib/analytics/ecommerce";
 import { cn } from "@/lib/cn";
 import type { QuickAddCopy } from "@/lib/i18n/quick-add-copy";
 import {
@@ -52,11 +54,13 @@ export function CatalogProductQuickAdd({
   const [error, setError] = useState<string | null>(null);
   const [payload, setPayload] = useState<QuickAddPayload | null>(null);
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
+  const [directAdding, setDirectAdding] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const desktopTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
+  const cartDrawer = useOptionalCartDrawer();
 
   useModalDialog({
     open,
@@ -65,43 +69,84 @@ export function CatalogProductQuickAdd({
     onClose: () => setOpen(false),
   });
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    setPayload(null);
-    setSelectedValue(null);
-    try {
-      const params = new URLSearchParams({ locale, handle });
-      const res = await fetch(`/api/catalog/product-for-quick-add?${params.toString()}`);
-      if (!res.ok) {
+  const addSingleVariant = useCallback(
+    async (variant: QuickAddVariant, trigger: HTMLButtonElement | null) => {
+      setDirectAdding(true);
+      setError(null);
+      try {
+        const fd = new FormData();
+        fd.append("variantId", variant.id);
+        fd.append("quantity", "1");
+        fd.append("locale", locale);
+        const result = await action({ status: "idle" }, fd);
+        if (result.status !== "success") {
+          setError(result.status === "error" ? result.message : labels.error);
+          return;
+        }
+        const price = Number(variant.price.amount) || 0;
+        trackAddToCart({
+          currency: variant.price.currencyCode,
+          value: price,
+          items: [
+            toGa4Item({
+              itemId: handle,
+              itemName: title,
+              price,
+              quantity: 1,
+              selectedOptions: variant.selectedOptions,
+            }),
+          ],
+        });
+        cartDrawer?.openWithCart(result.cart, trigger);
+      } catch {
         setError(labels.error);
-        return;
+      } finally {
+        setDirectAdding(false);
       }
-      const json = (await res.json()) as QuickAddPayload;
-      setPayload(json);
-      const optionName = resolveQuickAddOptionName(json.variants);
-      if (json.variants.length === 1) {
-        setSelectedValue(json.variants[0]?.selectedOptions[0]?.value ?? "__single");
-      } else if (optionName) {
-        const firstAvailable = uniqueOptionValues(json.variants, optionName).find((value) =>
-          isOptionValueAvailable(json.variants, optionName, value),
-        );
-        setSelectedValue(firstAvailable ?? null);
-      }
-    } catch {
-      setError(labels.error);
-    } finally {
-      setLoading(false);
-    }
-  }, [handle, labels.error, locale]);
+    },
+    [action, cartDrawer, handle, labels.error, locale, title],
+  );
 
-  function openFrom(event: MouseEvent<HTMLButtonElement>, trigger: HTMLButtonElement | null) {
-    event.preventDefault();
-    event.stopPropagation();
-    returnFocusRef.current = trigger;
-    setOpen(true);
-    void load();
-  }
+  const openFrom = useCallback(
+    async (event: MouseEvent<HTMLButtonElement>, trigger: HTMLButtonElement | null) => {
+      event.preventDefault();
+      event.stopPropagation();
+      returnFocusRef.current = trigger;
+      setLoading(true);
+      setError(null);
+      setPayload(null);
+      setSelectedValue(null);
+      try {
+        const params = new URLSearchParams({ locale, handle });
+        const res = await fetch(`/api/catalog/product-for-quick-add?${params.toString()}`);
+        if (!res.ok) {
+          setError(labels.error);
+          setOpen(true);
+          return;
+        }
+        const json = (await res.json()) as QuickAddPayload;
+        if (json.variants.length === 1 && json.variants[0]) {
+          await addSingleVariant(json.variants[0], trigger);
+          return;
+        }
+        setPayload(json);
+        const optionName = resolveQuickAddOptionName(json.variants);
+        if (optionName) {
+          const firstAvailable = uniqueOptionValues(json.variants, optionName).find((value) =>
+            isOptionValueAvailable(json.variants, optionName, value),
+          );
+          setSelectedValue(firstAvailable ?? null);
+        }
+        setOpen(true);
+      } catch {
+        setError(labels.error);
+        setOpen(true);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [addSingleVariant, handle, labels.error, locale],
+  );
 
   const optionName = payload ? resolveQuickAddOptionName(payload.variants) : null;
   const values = payload && optionName ? uniqueOptionValues(payload.variants, optionName) : [];
@@ -117,24 +162,27 @@ export function CatalogProductQuickAdd({
       <button
         ref={desktopTriggerRef}
         type="button"
+        disabled={directAdding}
         className={cn(
           "pointer-events-none absolute inset-x-3 bottom-3 z-20 hidden touch-target items-center justify-center rounded-lg",
           "border border-border bg-background/95 px-3 text-sm font-semibold text-foreground opacity-0 shadow-sm",
           "transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "[@media(hover:hover)_and_(pointer:fine)]:flex",
           "motion-safe:[@media(hover:hover)_and_(pointer:fine)]:pointer-events-auto",
           "motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100",
           "motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100",
         )}
-        onClick={(event) => openFrom(event, desktopTriggerRef.current)}
+        onClick={(event) => void openFrom(event, desktopTriggerRef.current)}
       >
-        {labels.add}
+        {directAdding ? cartCopy.adding : labels.add}
       </button>
       <IconButton
         ref={mobileTriggerRef}
         type="button"
+        disabled={directAdding}
         className="absolute bottom-3 right-3 z-20 border-border/80 bg-background/95 shadow-sm [@media(hover:hover)_and_(pointer:fine)]:hidden"
         aria-label={labels.addAria}
-        onClick={(event) => openFrom(event, mobileTriggerRef.current)}
+        onClick={(event) => void openFrom(event, mobileTriggerRef.current)}
       >
         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <path d="M12 5v14M5 12h14" />
@@ -233,6 +281,7 @@ export function CatalogProductQuickAdd({
                         quantity: 1,
                         selectedOptions: selectedVariant.selectedOptions,
                       })}
+                      onSuccess={() => setOpen(false)}
                     />
                   ) : null}
                 </div>
