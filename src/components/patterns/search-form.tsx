@@ -1,6 +1,8 @@
 "use client";
 
 import type { AppLocale } from "@/constants/i18n";
+import { resolveProductSearchCopy } from "@/lib/datocms/search-copy";
+import { normalizeSearchQuery } from "@/lib/datocms/search-query";
 import type { FormEvent } from "react";
 
 type SearchFormProps = {
@@ -9,12 +11,6 @@ type SearchFormProps = {
   locale: AppLocale;
   placeholder?: string;
   submitLabel?: string;
-};
-
-const FALLBACK_PLACEHOLDER: Record<AppLocale, string> = {
-  en: "Search products…",
-  pt: "Buscar produtos…",
-  es: "Buscar productos…",
 };
 
 const FALLBACK_SUBMIT: Record<AppLocale, string> = {
@@ -40,9 +36,14 @@ export function SearchForm({
     const form = event.currentTarget;
     const input = form.elements.namedItem("q");
     if (!(input instanceof HTMLInputElement)) return;
-    if (input.value.trim().length === 0) {
+    const normalized = normalizeSearchQuery(input.value);
+    if (normalized.length === 0) {
       event.preventDefault();
       input.focus();
+      return;
+    }
+    if (input.value !== normalized) {
+      input.value = normalized;
     }
   }
 
@@ -62,7 +63,7 @@ export function SearchForm({
         name="q"
         type="search"
         defaultValue={query}
-        placeholder={placeholder || FALLBACK_PLACEHOLDER[locale]}
+        placeholder={resolveProductSearchCopy(locale, placeholder)}
         autoComplete="off"
         enterKeyHint="search"
         className="min-h-12 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

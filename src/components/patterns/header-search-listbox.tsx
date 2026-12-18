@@ -4,6 +4,7 @@ import { resolveProductImageAlt } from "@/lib/a11y/product-image-alt";
 import { cn } from "@/lib/cn";
 import type { SearchHit } from "@/lib/datocms/search-hit";
 import type { SearchPanelOption } from "@/lib/datocms/search-panel-options";
+import { catalogBadgeLabel } from "@/lib/i18n/pdp-copy";
 import { formatDiscountPill, resolveCompareAtDeal } from "@/lib/shopify/compare-at-price";
 import { formatStorefrontMoney } from "@/lib/shopify/format-money";
 import Image from "next/image";
@@ -33,7 +34,7 @@ const COPY: Record<AppLocale, PanelCopy> = {
     viewAll: "View all results",
     browseAll: "Browse all products",
     loading: "Searching…",
-    hint: "Type at least 2 characters to preview products and articles.",
+    hint: "Type at least 2 letters to search",
     error: "Search unavailable",
     noResults: "No results for “{query}”.",
     soldOut: "Sold out",
@@ -47,7 +48,7 @@ const COPY: Record<AppLocale, PanelCopy> = {
     viewAll: "Ver todos os resultados",
     browseAll: "Ver todos os produtos",
     loading: "Buscando…",
-    hint: "Escreva pelo menos 2 caracteres para pré-visualizar produtos e artigos.",
+    hint: "Digite ao menos 2 letras para buscar",
     error: "Busca indisponível",
     noResults: "Nenhum resultado para “{query}”.",
     soldOut: "Esgotado",
@@ -61,7 +62,7 @@ const COPY: Record<AppLocale, PanelCopy> = {
     viewAll: "Ver todos los resultados",
     browseAll: "Ver todos los productos",
     loading: "Buscando…",
-    hint: "Escribe al menos 2 caracteres para previsualizar productos y artículos.",
+    hint: "Escribe al menos 2 letras para buscar",
     error: "Búsqueda no disponible",
     noResults: "Ningún resultado para “{query}”.",
     soldOut: "Agotado",
@@ -106,6 +107,7 @@ function ProductOptionContent({
   if (!product) return <span>{hit.title}</span>;
   const price = product.priceRange.minVariantPrice;
   const deal = resolveCompareAtDeal(locale, price, product.compareAtPrice);
+  const badgeLabel = catalogBadgeLabel(locale, product.badge);
   const image = product.featuredImage;
   return (
     <span className="flex items-center gap-3">
@@ -123,7 +125,12 @@ function ProductOptionContent({
         ) : null}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 block font-medium">
+        {badgeLabel ? (
+          <span className="mb-0.5 inline-block rounded-md bg-accent px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+            {badgeLabel}
+          </span>
+        ) : null}
+        <span className="line-clamp-2 block break-words font-medium">
           <HighlightedText text={product.title} query={highlight} />
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm">
@@ -235,7 +242,7 @@ export function HeaderSearchPanelBody({
     if (option.kind === "content" && option.hit) {
       return (
         <Link key={common.id} {...common} className={cn(OPTION_BASE, "flex flex-wrap items-baseline gap-2")}>
-          <span className="font-medium">
+          <span className="min-w-0 break-words font-medium">
             <HighlightedText text={option.hit.title} query={highlight} />
           </span>
           <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -269,9 +276,9 @@ export function HeaderSearchPanelBody({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       {state === "ready" && !hasHits ? (
-        <p className="text-sm" role="status">
+        <p className="break-words text-sm" role="status">
           {copy.noResults.replaceAll("{query}", query)}
         </p>
       ) : null}

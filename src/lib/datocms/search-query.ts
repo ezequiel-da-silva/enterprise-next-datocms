@@ -16,6 +16,19 @@ export function normalizeSearchQuery(raw?: string | null): string {
     .trim();
 }
 
+/** Remove diacríticos (acentos) apenas para comparação/destaque, sem alterar a grafia exibida. */
+export function stripSearchDiacritics(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+/**
+ * Normaliza o termo para comparação (NFKC + colapso + sem diacríticos).
+ * Use `normalizeSearchQuery` para URL, input e textos exibidos ao usuário.
+ */
+export function normalizeSearchQueryForMatch(raw?: string | null): string {
+  return stripSearchDiacritics(normalizeSearchQuery(raw));
+}
+
 /** Termo `q` da query string, normalizado (máx. `SEARCH_MAX_LEN` caracteres). */
 export function readSearchQuery(raw?: string | string[] | null): string {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -23,7 +36,7 @@ export function readSearchQuery(raw?: string | string[] | null): string {
 }
 
 export function searchResultsPath(canonicalPath: string, query?: string): string {
-  const q = query?.trim();
+  const q = normalizeSearchQuery(query);
   if (!q) return canonicalPath;
   return `${canonicalPath}?q=${encodeURIComponent(q)}`;
 }

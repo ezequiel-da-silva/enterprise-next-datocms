@@ -69,6 +69,7 @@ export function GlobalHeader({
       action={searchPath}
       locale={locale}
       query={searchQuery}
+      placeholder={data?.headerSearchPlaceholder}
       submitLabel={data?.headerSearchSubmitLabel}
     />
   ) : null;
@@ -77,6 +78,7 @@ export function GlobalHeader({
         action: searchPath,
         locale,
         query: searchQuery,
+        placeholder: data?.headerSearchPlaceholder,
         submitLabel: data?.headerSearchSubmitLabel,
       }
     : null;

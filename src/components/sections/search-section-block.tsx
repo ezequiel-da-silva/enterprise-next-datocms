@@ -11,6 +11,12 @@ import type { SearchResultsPayload } from "@/lib/datocms/search-hit";
 import type { SearchSectionBlockRecord } from "@/infra/datocms/types-page";
 import { readCdaBool, readCdaString } from "@/lib/datocms/cda-field";
 import { cmsBlockAttrs } from "@/lib/datocms/cms-block-attrs";
+import {
+  isLegacyEditorialSearchCopy,
+  PRODUCT_SEARCH_LEAD,
+  resolveProductSearchCopy,
+  resolveSearchIntroLead,
+} from "@/lib/datocms/search-copy";
 import { sectionLandmarkProps, textHeaderFromRecord } from "@/lib/datocms/resolve-text-header";
 import type { CdaStructuredTextValue } from "datocms-structured-text-utils";
 import { Suspense } from "react";
@@ -92,12 +98,23 @@ export function SearchSectionBlock({
 }: SearchSectionBlockProps) {
   const fields = record as Record<string, unknown>;
   const hasTextHeader = readCdaBool(fields, "hasTextHeader", "has_text_header");
-  const header = hasTextHeader ? textHeaderFromRecord(fields) : { title: "", description: "" };
+  const rawHeader = hasTextHeader ? textHeaderFromRecord(fields) : { title: "", description: "" };
+  const header = {
+    ...rawHeader,
+    description: resolveProductSearchCopy(locale, rawHeader.description ?? ""),
+  };
   const intro = record.intro as CdaStructuredTextValue | null | undefined;
-  const hasIntro = introHasContent(intro?.value);
-  const placeholder = readCdaString(fields, "placeholder", "placeholder");
+  const introLeadOverride = resolveSearchIntroLead(locale, intro?.value);
+  const hasIntro = !introLeadOverride && introHasContent(intro?.value);
+  const placeholder = resolveProductSearchCopy(
+    locale,
+    readCdaString(fields, "placeholder", "placeholder"),
+  );
   const submitLabel = readCdaString(fields, "submitLabel", "submit_label");
-  const emptyHint = readCdaString(fields, "emptyHint", "empty_hint");
+  const rawEmptyHint = readCdaString(fields, "emptyHint", "empty_hint");
+  const emptyHint = isLegacyEditorialSearchCopy(rawEmptyHint)
+    ? `${PRODUCT_SEARCH_LEAD[locale]}.`
+    : rawEmptyHint || `${PRODUCT_SEARCH_LEAD[locale]}.`;
   const noResults = readCdaString(fields, "noResults", "no_results");
   const headingId = `search-${record.id}`;
 
@@ -119,7 +136,9 @@ export function SearchSectionBlock({
             descriptionClassName="type-lead mt-2"
           />
         ) : null}
-        {hasIntro ? (
+        {introLeadOverride ? (
+          <p className="type-lead max-w-prose text-muted-foreground">{introLeadOverride}</p>
+        ) : hasIntro ? (
           <div className="max-w-prose">
             <StructuredTextRenderer data={intro} contentLinkGroup={contentLinkGroup} locale={locale} />
           </div>
@@ -132,7 +151,7 @@ export function SearchSectionBlock({
               action={formAction}
               query={query}
               locale={locale}
-              placeholder={placeholder || undefined}
+              placeholder={placeholder}
               submitLabel={submitLabel || undefined}
             />
           </div>
@@ -141,7 +160,7 @@ export function SearchSectionBlock({
             action={formAction}
             query={query}
             locale={locale}
-            placeholder={placeholder || undefined}
+            placeholder={placeholder}
             submitLabel={submitLabel || undefined}
           />
         )}

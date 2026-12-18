@@ -18,9 +18,8 @@ export const dynamic = "force-dynamic";
 const RATE_LIMIT = { limit: 30, windowMs: 60_000 };
 const GENERIC_ERROR = "unavailable";
 
-const CACHE_IDLE = "private, max-age=60";
-const CACHE_SHORT = "private, max-age=15";
-const CACHE_RESULTS = "private, max-age=60";
+const CACHE_PUBLIC = "public, s-maxage=30, stale-while-revalidate=60";
+const CACHE_DEGRADED = "private, max-age=15";
 
 function parseLocale(raw: string | null): AppLocale | null {
   if (!raw || !isAppLocale(raw)) return null;
@@ -57,11 +56,12 @@ export async function GET(request: NextRequest) {
   }
 
   if (q.length < 2) {
-    if (q.length === 0) {
-      const recovery = await buildSearchRecovery(locale);
-      return NextResponse.json({ hits: [], recovery }, { headers: { "Cache-Control": CACHE_IDLE } });
-    }
-    return NextResponse.json({ hits: [] }, { headers: { "Cache-Control": CACHE_SHORT } });
+    // Idle (empty) and 1-char both get bestsellers recovery — no upstream search yet.
+    const recovery = await buildSearchRecovery(locale);
+    return NextResponse.json(
+      { hits: [], recovery },
+      { headers: { "Cache-Control": CACHE_PUBLIC } },
+    );
   }
 
   const [shopifySettled, editorialSettled, collectionsSettled] = await Promise.allSettled([
@@ -114,6 +114,6 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json(payload, {
-    headers: { "Cache-Control": productsFailed || editorialFailed ? CACHE_SHORT : CACHE_RESULTS },
+    headers: { "Cache-Control": productsFailed || editorialFailed ? CACHE_DEGRADED : CACHE_PUBLIC },
   });
 }
