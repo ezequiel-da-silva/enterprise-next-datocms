@@ -10,7 +10,7 @@ import { trackSearchPanelSelect } from "@/lib/analytics/search-events";
 import type { SearchResultsPayload } from "@/lib/datocms/search-hit";
 import { buildSearchPanelOptions, moveActiveIndex } from "@/lib/datocms/search-panel-options";
 import { isSearchResultsPath, normalizeSearchQuery } from "@/lib/datocms/search-query";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { FocusEvent, KeyboardEvent } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -92,8 +92,11 @@ export function HeaderSearch({
   const inputId = useId();
   const router = useRouter();
   const pathname = usePathname() ?? `/${locale}`;
+  const searchParams = useSearchParams();
   const onSearchPage = isSearchResultsPath(pathname, action);
-  const propQuery = query?.trim() ?? "";
+  // Layout cannot pass searchParams; on `/pesquisar` keep `?q=` visible for refine.
+  const urlQuery = onSearchPage ? normalizeSearchQuery(searchParams.get("q")) : "";
+  const propQuery = normalizeSearchQuery(query) || urlQuery;
   const [open, setOpen] = useState(false);
   const [liveQuery, setLiveQuery] = useState(propQuery);
   const [syncedPropQuery, setSyncedPropQuery] = useState(propQuery);
@@ -358,8 +361,8 @@ export function HeaderSearch({
           data-ui-section={drawer ? "MobileMenuSearch" : "GlobalHeaderSearch"}
           className={
             drawer
-              ? "mt-3 max-h-[60dvh] w-full overflow-y-auto rounded-md border border-border bg-background px-3 py-3"
-              : "absolute left-0 right-auto top-full z-50 mt-2 max-h-[min(70vh,28rem)] w-full overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg"
+              ? "mt-3 max-h-[60dvh] w-full overflow-x-hidden overflow-y-auto rounded-md border border-border bg-background px-3 py-3"
+              : "absolute left-0 right-auto top-full z-50 mt-2 max-h-[min(70vh,28rem)] w-full overflow-x-hidden overflow-y-auto rounded-md border border-border bg-background px-3 py-3 shadow-lg"
           }
         >
           <HeaderSearchPanelBody

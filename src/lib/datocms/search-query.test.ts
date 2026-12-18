@@ -3,8 +3,10 @@ import {
   SEARCH_MAX_LEN,
   isSearchResultsPath,
   normalizeSearchQuery,
+  normalizeSearchQueryForMatch,
   readSearchQuery,
   searchResultsPath,
+  stripSearchDiacritics,
 } from "./search-query";
 
 describe("normalizeSearchQuery", () => {
@@ -37,6 +39,18 @@ describe("normalizeSearchQuery", () => {
     expect(normalizeSearchQuery(null)).toBe("");
     expect(normalizeSearchQuery(undefined)).toBe("");
   });
+
+  it("preserves diacritics for display and URLs", () => {
+    expect(normalizeSearchQuery("  coleção  de  neve ")).toBe("coleção de neve");
+  });
+});
+
+describe("stripSearchDiacritics & normalizeSearchQueryForMatch", () => {
+  it("strips diacritics only for comparison", () => {
+    expect(stripSearchDiacritics("Coleção Ação Épica")).toBe("Colecao Acao Epica");
+    expect(normalizeSearchQueryForMatch("  Coleção   de  Pranchas  ")).toBe("Colecao de Pranchas");
+    expect(normalizeSearchQueryForMatch(null)).toBe("");
+  });
 });
 
 describe("readSearchQuery", () => {
@@ -59,6 +73,12 @@ describe("searchResultsPath", () => {
   it("appends encoded q when present", () => {
     expect(searchResultsPath("/en/search", "snow board")).toBe(
       "/en/search?q=snow%20board",
+    );
+  });
+
+  it("collapses whitespace before encoding q", () => {
+    expect(searchResultsPath("/pt/pesquisar", "  snow   board  ")).toBe(
+      "/pt/pesquisar?q=snow%20board",
     );
   });
 

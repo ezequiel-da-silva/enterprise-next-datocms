@@ -1,12 +1,15 @@
 import { DEFAULT_APP_LOCALE, toDatoSiteLocale, type AppLocale } from "@/constants/i18n";
 import { datocmsFetch } from "@/infra/datocms/client";
+import { getProductPageCards } from "@/infra/datocms/get-product-pages";
 import { SEARCH_CATALOG, SEARCH_LEGAL_PAGES, SEARCH_SITE } from "@/infra/datocms/queries";
 import { buildSearchRecovery } from "@/infra/datocms/search-recovery";
 import { catalogProductsToHits, searchStorefrontProducts } from "@/infra/shopify/catalog-search";
 import { cmsPageCanonicalPath } from "@/lib/datocms/cms-page-path";
 import { collectionPagePath } from "@/lib/datocms/collection-page-path";
 import { productPagePath } from "@/lib/datocms/product-page-path";
+import { enrichCatalogProducts } from "@/lib/datocms/resolve-products-section";
 import type { SearchHit, SearchResultsPayload } from "@/lib/datocms/search-hit";
+import { normalizeSearchQuery } from "@/lib/datocms/search-query";
 import { shouldSkipShopifyCollectionHandle } from "@/lib/shopify/skip-collection-handle";
 import { stripStega } from "react-datocms/stega";
 
@@ -110,7 +113,7 @@ export async function searchEditorialSite(
   query: string,
   locale: AppLocale = DEFAULT_APP_LOCALE,
 ): Promise<SearchResultsPayload> {
-  const q = query.trim();
+  const q = normalizeSearchQuery(query);
   if (q.length < 2) {
     return { hits: [] };
   }
@@ -150,7 +153,7 @@ export async function searchCollectionHits(
   query: string,
   locale: AppLocale = DEFAULT_APP_LOCALE,
 ): Promise<SearchHit[]> {
-  const q = query.trim();
+  const q = normalizeSearchQuery(query);
   if (q.length < 2) return [];
 
   const result = await datocmsFetch<{ products: CatalogSearchRow[]; collections: CatalogSearchRow[] }>({
@@ -175,25 +178,30 @@ export async function searchSite(
   query: string,
   locale: AppLocale = DEFAULT_APP_LOCALE,
 ): Promise<SearchResultsPayload> {
-  const q = query.trim();
+  const q = normalizeSearchQuery(query);
+  // Short queries skip Shopify/Dato filters but still surface bestsellers recovery.
   if (q.length < 2) {
-    return { hits: [] };
+    if (!q) return { hits: [] };
+    return { hits: [], recovery: await buildSearchRecovery(locale) };
   }
 
-  const [storefrontSettled, editorialSettled, catalogSettled] = await Promise.allSettled([
-    searchStorefrontProducts(q, locale, 24),
-    searchEditorialSite(q, locale),
-    datocmsFetch<{ products: CatalogSearchRow[]; collections: CatalogSearchRow[] }>({
-      query: SEARCH_CATALOG,
-      variables: { q, locale: toDatoSiteLocale(locale) },
-      tags: [SEARCH_TAG],
-      revalidate: 120,
-    }),
-  ]);
+  const [storefrontSettled, productPagesSettled, editorialSettled, catalogSettled] =
+    await Promise.allSettled([
+      searchStorefrontProducts(q, locale, 24),
+      getProductPageCards(locale, false),
+      searchEditorialSite(q, locale),
+      datocmsFetch<{ products: CatalogSearchRow[]; collections: CatalogSearchRow[] }>({
+        query: SEARCH_CATALOG,
+        variables: { q, locale: toDatoSiteLocale(locale) },
+        tags: [SEARCH_TAG],
+        revalidate: 120,
+      }),
+    ]);
 
+  const productPages = productPagesSettled.status === "fulfilled" ? productPagesSettled.value : [];
   const productHits =
     storefrontSettled.status === "fulfilled"
-      ? catalogProductsToHits(storefrontSettled.value, locale)
+      ? catalogProductsToHits(enrichCatalogProducts(storefrontSettled.value, productPages), locale)
       : [];
 
   const editorialPayload =

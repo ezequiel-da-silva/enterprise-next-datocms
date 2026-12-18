@@ -1,3 +1,4 @@
+import { serializeJsonForScript } from "@/lib/security/serialize-json-for-script";
 import { stripStega } from "react-datocms/stega";
 
 export type JsonLdNode = Record<string, unknown>;
@@ -32,7 +33,10 @@ export function JsonLdScriptSync({ graph, nonce }: JsonLdScriptSyncProps) {
       nonce={nonce ?? undefined}
       suppressHydrationWarning
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify({ "@context": "https://schema.org", "@graph": cleanPayload }),
+        __html: serializeJsonForScript({
+          "@context": "https://schema.org",
+          "@graph": cleanPayload,
+        }),
       }}
     />
   );

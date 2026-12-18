@@ -24,6 +24,10 @@ const CATALOG_SEARCH_QUERY = /* GraphQL */ `
           id
           handle
           title
+          tags
+          seoHidden: metafield(namespace: "seo", key: "hidden") {
+            value
+          }
           availableForSale
           featuredImage {
             url

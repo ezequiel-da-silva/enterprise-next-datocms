@@ -1,3 +1,4 @@
+import { serializeJsonForScript } from "@/lib/security/serialize-json-for-script";
 import { normalizeShopDomain } from "@/lib/shopify/parse-product-webhook";
 
 type Env = Record<string, string | undefined>;
@@ -44,15 +45,15 @@ const GRANTED = {
 export function buildGa4BootstrapHtml(measurementId: string, domains: string[]): string {
   const lines = [
     "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}",
-    `window.__ndGaMeasurementId=${JSON.stringify(measurementId)};`,
-    `gtag('consent','default',${JSON.stringify(DENIED)});`,
-    `gtag('consent','update',${JSON.stringify(GRANTED)});`,
+    `window.__ndGaMeasurementId=${serializeJsonForScript(measurementId)};`,
+    `gtag('consent','default',${serializeJsonForScript(DENIED)});`,
+    `gtag('consent','update',${serializeJsonForScript(GRANTED)});`,
     "gtag('js',new Date());",
   ];
   if (domains.length > 0) {
-    lines.push(`gtag('set','linker',${JSON.stringify({ domains })});`);
+    lines.push(`gtag('set','linker',${serializeJsonForScript({ domains })});`);
   }
-  lines.push(`gtag('config',${JSON.stringify(measurementId)});`);
+  lines.push(`gtag('config',${serializeJsonForScript(measurementId)});`);
   return lines.join("");
 }
 

@@ -1,4 +1,5 @@
 import type { AppLocale } from "@/constants/i18n";
+import { getProductPageCards } from "@/infra/datocms/get-product-pages";
 import {
   asRecord,
   readImage,
@@ -7,10 +8,14 @@ import {
   type StorefrontCollectionProduct,
 } from "@/infra/shopify/storefront";
 import { productPagePath } from "@/lib/datocms/product-page-path";
+import { enrichCatalogProducts } from "@/lib/datocms/resolve-products-section";
 import type { SearchHit } from "@/lib/datocms/search-hit";
 import { shopifyCountryFromLocale, shopifyLanguageFromLocale } from "@/lib/shopify/locale-map";
+import { shouldHideSearchProduct } from "@/lib/shopify/should-hide-search-product";
 
 const PREDICTIVE_LIMIT = 4;
+/** Over-fetch slightly so filtering hidden/test products still fills up to `PREDICTIVE_LIMIT`. */
+const PREDICTIVE_FETCH_LIMIT = 8;
 /** Soft ceiling so a slow Storefront never blocks the header preview. */
 const PREDICTIVE_TIMEOUT_MS = 1_500;
 
@@ -19,7 +24,7 @@ const PREDICTIVE_PRODUCTS_QUERY = /* GraphQL */ `
   @inContext(country: $country, language: $language) {
     predictiveSearch(
       query: $query
-      limit: ${PREDICTIVE_LIMIT}
+      limit: ${PREDICTIVE_FETCH_LIMIT}
       types: [PRODUCT]
       unavailableProducts: LAST
     ) {
@@ -27,6 +32,10 @@ const PREDICTIVE_PRODUCTS_QUERY = /* GraphQL */ `
         id
         handle
         title
+        tags
+        seoHidden: metafield(namespace: "seo", key: "hidden") {
+          value
+        }
         availableForSale
         featuredImage {
           url
@@ -58,6 +67,7 @@ const PREDICTIVE_PRODUCTS_QUERY = /* GraphQL */ `
 export function mapPredictiveProduct(value: unknown): StorefrontCollectionProduct | null {
   const record = asRecord(value);
   if (!record) return null;
+  if (shouldHideSearchProduct(record)) return null;
   if (typeof record.handle !== "string" || !record.handle.trim()) return null;
   if (typeof record.title !== "string" || !record.title.trim()) return null;
   const minPrice = readMoney(asRecord(record.priceRange)?.minVariantPrice);
@@ -119,17 +129,21 @@ export async function predictiveSearchProducts(
   const q = query.trim();
   if (q.length < 2) return [];
 
-  const payload = await storefrontGraphqlWithTimeout(
-    PREDICTIVE_PRODUCTS_QUERY,
-    {
-      query: q,
-      country: shopifyCountryFromLocale(locale),
-      language: shopifyLanguageFromLocale(locale),
-    },
-    PREDICTIVE_TIMEOUT_MS,
-  );
+  const [payload, pages] = await Promise.all([
+    storefrontGraphqlWithTimeout(
+      PREDICTIVE_PRODUCTS_QUERY,
+      {
+        query: q,
+        country: shopifyCountryFromLocale(locale),
+        language: shopifyLanguageFromLocale(locale),
+      },
+      PREDICTIVE_TIMEOUT_MS,
+    ),
+    getProductPageCards(locale, false).catch(() => []),
+  ]);
 
-  return parsePredictiveProducts(payload);
+  const parsed = parsePredictiveProducts(payload);
+  return parsed.length > 0 ? enrichCatalogProducts(parsed, pages) : [];
 }
 
 /** Convert Storefront cards into `SearchHit` rows for the preview payload. */

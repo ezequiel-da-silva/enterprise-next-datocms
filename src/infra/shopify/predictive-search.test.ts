@@ -1,4 +1,13 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const datoMocks = vi.hoisted(() => ({
+  getProductPageCards: vi.fn(),
+}));
+
+vi.mock("@/infra/datocms/get-product-pages", () => ({
+  getProductPageCards: datoMocks.getProductPageCards,
+}));
+
 import {
   mapPredictiveProduct,
   predictiveProductsToHits,
@@ -48,6 +57,21 @@ describe("mapPredictiveProduct", () => {
     expect(mapPredictiveProduct({ handle: "x", title: "Y" })).toBeNull();
     expect(mapPredictiveProduct({ handle: "", title: "Y", priceRange: { minVariantPrice: { amount: "1", currencyCode: "USD" } } })).toBeNull();
   });
+
+  it("filters hidden demo handles, seo.hidden metafield, and test tags", () => {
+    const base = {
+      title: "Hidden",
+      availableForSale: true,
+      priceRange: { minVariantPrice: { amount: "100.00", currencyCode: "BRL" } },
+    };
+    expect(mapPredictiveProduct({ ...base, handle: "the-hidden-snowboard" })).toBeNull();
+    expect(
+      mapPredictiveProduct({ ...base, handle: "board", seoHidden: { value: "1" } }),
+    ).toBeNull();
+    expect(
+      mapPredictiveProduct({ ...base, handle: "board", tags: ["snow", "test"] }),
+    ).toBeNull();
+  });
 });
 
 describe("predictiveProductsToHits", () => {
@@ -72,9 +96,14 @@ describe("predictiveProductsToHits", () => {
 });
 
 describe("predictiveSearchProducts", () => {
+  beforeEach(() => {
+    datoMocks.getProductPageCards.mockResolvedValue([]);
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    datoMocks.getProductPageCards.mockReset();
     delete process.env.SHOPIFY_STORE_DOMAIN;
     delete process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
   });
@@ -153,10 +182,64 @@ describe("predictiveSearchProducts", () => {
         featuredImage: null,
         hoverImage: null,
         badge: null,
+        profile: null,
+        terrain: null,
+        riderLevel: null,
+        flex: null,
+        ratingSummary: null,
         priceRange: { minVariantPrice: { amount: "10.00", currencyCode: "USD" } },
         compareAtPrice: null,
         sizes: [],
       },
     ]);
+  });
+
+  it("overlays localized DatoCMS title and badge from product_page cards", async () => {
+    process.env.SHOPIFY_STORE_DOMAIN = "example.myshopify.com";
+    process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN = "token";
+    datoMocks.getProductPageCards.mockResolvedValueOnce([
+      {
+        handle: "the-complete-snowboard",
+        title: "Prancha de Snowboard: Complete",
+        badge: "new",
+        profile: "camber",
+        terrain: "all_mountain",
+        riderLevel: "intermediate",
+        flex: 6,
+        baseImage: null,
+        ratingSummary: null,
+      },
+    ]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          data: {
+            predictiveSearch: {
+              products: [
+                {
+                  id: "gid://shopify/Product/2",
+                  handle: "the-complete-snowboard",
+                  title: "The Complete Snowboard",
+                  availableForSale: true,
+                  featuredImage: null,
+                  priceRange: { minVariantPrice: { amount: "4431.00", currencyCode: "BRL" } },
+                  compareAtPriceRange: { minVariantPrice: null },
+                },
+              ],
+            },
+          },
+        }),
+      ),
+    );
+
+    const results = await predictiveSearchProducts("neve", "pt");
+    expect(results[0]).toMatchObject({
+      handle: "the-complete-snowboard",
+      title: "Prancha de Snowboard: Complete",
+      badge: "new",
+      terrain: "all_mountain",
+      riderLevel: "intermediate",
+    });
   });
 });

@@ -32,4 +32,30 @@ describe("splitHighlight", () => {
   it("returns no parts for empty text", () => {
     expect(splitHighlight("", "snow")).toEqual([]);
   });
+
+  it("matches diacritics insensitively while preserving original spelling", () => {
+    const parts = splitHighlight("A coleção de snowboards: Liquid", "colecao");
+    expect(parts).toEqual([
+      { text: "A ", match: false },
+      { text: "coleção", match: true },
+      { text: " de snowboards: Liquid", match: false },
+    ]);
+    expect(join(parts)).toBe("A coleção de snowboards: Liquid");
+  });
+
+  it("matches accented query against unaccented text and decomposed Unicode", () => {
+    const decomposed = "Colec\u0327a\u0303o Neve";
+    const parts = splitHighlight(decomposed, "coleção");
+    expect(parts).toEqual([
+      { text: "Colec\u0327a\u0303o", match: true },
+      { text: " Neve", match: false },
+    ]);
+    expect(join(parts)).toBe(decomposed);
+  });
+
+  it("returns original text cleanly when a light typo has no substring match", () => {
+    const parts = splitHighlight("The Minimal Snowboard", "snowbord");
+    expect(parts).toEqual([{ text: "The Minimal Snowboard", match: false }]);
+    expect(join(parts)).toBe("The Minimal Snowboard");
+  });
 });

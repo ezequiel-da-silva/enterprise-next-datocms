@@ -32,9 +32,9 @@ const FALLBACK_ERROR: Record<AppLocale, string> = {
 };
 
 const FALLBACK_EMPTY: Record<AppLocale, string> = {
-  en: "Type a term to search products, pages or articles.",
-  pt: "Digite um termo para buscar produtos, páginas ou artigos.",
-  es: "Escribe un término para buscar productos, páginas o artículos.",
+  en: "Search products, collections or articles.",
+  pt: "Busque produtos, coleções ou artigos.",
+  es: "Busca productos, colecciones o artículos.",
 };
 
 const FALLBACK_NO_RESULTS: Record<AppLocale, string> = {

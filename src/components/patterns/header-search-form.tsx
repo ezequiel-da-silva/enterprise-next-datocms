@@ -2,13 +2,9 @@
 
 import type { AppLocale } from "@/constants/i18n";
 import { cn } from "@/lib/cn";
+import { resolveProductSearchCopy } from "@/lib/datocms/search-copy";
+import { normalizeSearchQuery } from "@/lib/datocms/search-query";
 import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent } from "react";
-
-const FALLBACK_PLACEHOLDER: Record<AppLocale, string> = {
-  en: "Search products…",
-  pt: "Buscar produtos…",
-  es: "Buscar productos…",
-};
 
 const FALLBACK_SUBMIT: Record<AppLocale, string> = {
   en: "Search",
@@ -106,11 +102,15 @@ export function HeaderSearchForm({
         : controlled
           ? currentValue
           : "";
-    if (raw.trim().length === 0) {
+    const normalized = normalizeSearchQuery(raw);
+    if (normalized.length === 0) {
       event.preventDefault();
       if (input instanceof HTMLInputElement) input.focus();
       else document.getElementById(inputId)?.focus();
       return;
+    }
+    if (input instanceof HTMLInputElement && input.value !== normalized) {
+      input.value = normalized;
     }
     onSubmit?.();
   }
@@ -152,7 +152,7 @@ export function HeaderSearchForm({
           {...(controlled
             ? { value: value ?? "", onChange: handleChange }
             : { defaultValue: query })}
-          placeholder={placeholder?.trim() || FALLBACK_PLACEHOLDER[locale]}
+          placeholder={resolveProductSearchCopy(locale, placeholder)}
           autoComplete="off"
           enterKeyHint="search"
           {...(combobox
