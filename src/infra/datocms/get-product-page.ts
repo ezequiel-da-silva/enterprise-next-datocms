@@ -45,7 +45,7 @@ const loadProductPage = cache(
         ...cdaFetchCache({
           includeDrafts,
           tags: ["datocms:product", `product:${handle}`],
-          revalidate: 120,
+          revalidate: 86400,
           bypassPublishedCacheInDev: true,
         }),
       });

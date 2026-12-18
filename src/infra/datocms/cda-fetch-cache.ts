@@ -1,24 +1,25 @@
 import type { DatocmsRequestOptions } from "@/infra/datocms/client";
 
-const DEV_REVALIDATE_SECONDS = 60;
+/** ISR padrão de 24h — o webhook `/api/revalidate` purga por tag imediatamente ao publicar. */
+export const CDA_REVALIDATE_SECONDS = 86_400;
+const DEV_REVALIDATE_SECONDS = 3_600;
 
 export type CdaFetchCacheInput = {
   includeDrafts: boolean;
   tags: string[];
-  /** ISR em produção (segundos). Em `next dev` publicado desce para 60s. */
+  /** ISR em produção (segundos). Em `next dev` publicado desce para `DEV_REVALIDATE_SECONDS` (1h). */
   revalidate: number;
   /**
-   * Páginas/records cujo `null` em cache bloqueava publicações locais
-   * (`page: null` após publish). Chrome, redirects e singletons NÃO devem
-   * passar isto — o `no-store` global em dev esgota o CDA.
+   * Mantido por compatibilidade; só ativa `no-store` em dev se `DATOCMS_DEV_NO_STORE=1`
+   * estiver explícito no ambiente, evitando esgotar a cota mensal da CDA em `next dev`.
    */
   bypassPublishedCacheInDev?: boolean;
 };
 
 /**
  * Draft: sempre `no-store` (Content Link + rascunhos).
- * Publicado: tags + ISR. Em desenvolvimento usa revalidate curto em vez de
- * `no-store`, excepto quando `bypassPublishedCacheInDev` está ligado.
+ * Publicado: tags + ISR. Em desenvolvimento usa revalidate de 1h em vez de `no-store`
+ * (a menos que `DATOCMS_DEV_NO_STORE=1` esteja definido).
  */
 export function cdaFetchCache(
   options: CdaFetchCacheInput,
@@ -28,7 +29,9 @@ export function cdaFetchCache(
   }
 
   const bypassDev =
-    Boolean(options.bypassPublishedCacheInDev) && process.env.NODE_ENV === "development";
+    Boolean(options.bypassPublishedCacheInDev) &&
+    process.env.NODE_ENV === "development" &&
+    process.env.DATOCMS_DEV_NO_STORE === "1";
   if (bypassDev) {
     return { tags: undefined, revalidate: false, cache: "no-store" };
   }

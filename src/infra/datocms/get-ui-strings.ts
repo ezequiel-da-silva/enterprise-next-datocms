@@ -63,7 +63,7 @@ const loadUiStrings = cache(async (locale: AppLocale): Promise<UiStringsRecord |
     ...cdaFetchCache({
       includeDrafts: false,
       tags: [DATOCMS_CACHE_TAGS.uiStrings, `ui-strings:${locale}`],
-      revalidate: 300,
+      revalidate: 86400,
     }),
   });
   if ("errors" in result) {

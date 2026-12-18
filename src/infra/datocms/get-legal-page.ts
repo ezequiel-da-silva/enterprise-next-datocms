@@ -32,7 +32,7 @@ const loadLegalPageBySlug = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:legal", `legal:${locale}:${slug}`],
-        revalidate: 120,
+        revalidate: 86400,
         bypassPublishedCacheInDev: true,
       }),
     });

@@ -5,8 +5,7 @@ import { buildLlmsTxt } from "@/lib/seo/build-llms-txt";
 import { getSiteBaseUrl } from "@/lib/seo/site-config";
 import { buildSiteIdentity } from "@/lib/seo/site-identity";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 /**
  * `/llms.txt` — Markdown para agentes/LLMs (título, uma linha, URL por locale).
@@ -35,7 +34,7 @@ export async function GET() {
   return new Response(body, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
     },
   });
 }

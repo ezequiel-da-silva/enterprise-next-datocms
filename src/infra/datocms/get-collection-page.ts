@@ -19,7 +19,7 @@ const loadCollectionPage = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:collection", `collection:${handle}`],
-        revalidate: 120,
+        revalidate: 86400,
         bypassPublishedCacheInDev: true,
       }),
     });

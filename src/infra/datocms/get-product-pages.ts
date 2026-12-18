@@ -60,7 +60,7 @@ const loadProductPages = cache(async (locale: AppLocale, includeDrafts: boolean)
     ...cdaFetchCache({
       includeDrafts,
       tags: ["datocms:product"],
-      revalidate: 120,
+      revalidate: 86400,
     }),
   });
   if ("errors" in result) return [];

@@ -24,7 +24,7 @@ const loadGlobalSettings = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: [GLOBAL_SETTINGS_TAG, `global-settings:${locale}`, DATOCMS_CACHE_TAGS.page],
-        revalidate: 300,
+        revalidate: 86400,
       }),
     });
   },

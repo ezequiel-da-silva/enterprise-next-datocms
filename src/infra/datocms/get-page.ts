@@ -35,7 +35,7 @@ const loadPageBySlug = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:page", `page:${locale}:${slug}`],
-        revalidate: 120,
+        revalidate: 86400,
         /** Evita cache de `page: null` após publicares no Dato em next dev. */
         bypassPublishedCacheInDev: true,
       }),

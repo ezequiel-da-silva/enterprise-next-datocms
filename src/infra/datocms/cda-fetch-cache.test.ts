@@ -28,24 +28,34 @@ describe("cdaFetchCache", () => {
     ).toEqual({ tags: ["datocms:redirects"], revalidate: 300, cache: undefined });
   });
 
-  it("uses a short revalidate in next dev instead of no-store", () => {
+  it("uses 1h revalidate in next dev instead of no-store", () => {
     vi.stubEnv("NODE_ENV", "development");
     expect(
       cdaFetchCache({
         includeDrafts: false,
         tags: ["datocms:navigation"],
-        revalidate: 300,
+        revalidate: 86_400,
       }),
-    ).toEqual({ tags: ["datocms:navigation"], revalidate: 60, cache: undefined });
+    ).toEqual({ tags: ["datocms:navigation"], revalidate: 3_600, cache: undefined });
   });
 
-  it("still no-stores record fetches in next dev when opted in", () => {
+  it("caches published record fetches in next dev unless DATOCMS_DEV_NO_STORE=1", () => {
     vi.stubEnv("NODE_ENV", "development");
     expect(
       cdaFetchCache({
         includeDrafts: false,
         tags: ["datocms:page"],
-        revalidate: 120,
+        revalidate: 86_400,
+        bypassPublishedCacheInDev: true,
+      }),
+    ).toEqual({ tags: ["datocms:page"], revalidate: 3_600, cache: undefined });
+
+    vi.stubEnv("DATOCMS_DEV_NO_STORE", "1");
+    expect(
+      cdaFetchCache({
+        includeDrafts: false,
+        tags: ["datocms:page"],
+        revalidate: 86_400,
         bypassPublishedCacheInDev: true,
       }),
     ).toEqual({ tags: undefined, revalidate: false, cache: "no-store" });

@@ -131,7 +131,7 @@ const loadLegalPolicy = cache(
       ...cdaFetchCache({
         includeDrafts: false,
         tags: ["datocms:legal", `legal:${slug}`],
-        revalidate: 300,
+        revalidate: 86400,
       }),
     });
 

@@ -16,7 +16,7 @@ type MarketPoliciesQueryResult = { allMarketPolicies: MarketPolicyRecord[] | nul
 const loadMarketPolicies = cache(async (): Promise<MarketPolicyRecord[]> => {
   const result = await datocmsFetch<MarketPoliciesQueryResult>({
     query: GET_MARKET_POLICIES,
-    ...cdaFetchCache({ includeDrafts: false, tags: [DATOCMS_CACHE_TAGS.marketPolicy], revalidate: 300 }),
+    ...cdaFetchCache({ includeDrafts: false, tags: [DATOCMS_CACHE_TAGS.marketPolicy], revalidate: 86400 }),
   });
   if ("errors" in result) {
     logWarnThrottled(
