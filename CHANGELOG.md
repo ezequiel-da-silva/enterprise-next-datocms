@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.74.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.73.0...next-dato-v0.74.0) (2027-01-02)
+
+
+### Features
+
+* **search:** robust product search, diacritic-insensitive highlighting, and edge caching ([7a92c10](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/7a92c105c17c8ba7a53f7359edf472b88acedfe5))
+* **search:** robust product search, diacritic-insensitive highlighting, and edge caching ([0255cf1](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/0255cf1001b708f5fd808b3b0fd8a7aba2440771))
+
+
+### Bug Fixes
+
+* **seo,test:** preload heavy page modules at file scope in seo tests to prevent timeout flakes ([78c05c5](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/78c05c5f6e48735a124f623340ee226d58e7bb35))
+* **ui:** polish CRO cart, PDP sticky ATC, contact i18n, and checkout locale ([367db6f](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/367db6f3921a71a13c760d8015843d74163ce22e))
+* **ui:** use embedded Font Awesome SVG paths in DynamicFaIcon to fix Turbopack dynamic import issues ([c351bff](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/c351bff97940da3aaa133bfd98afbf671f43588f))
+
+
+### Refactoring
+
+* **search,cache:** optimize DatoCMS search with 24h ISR indexes and in-memory filtering ([0d764b8](https://github.com/ezequiel-da-silva/enterprise-next-datocms/commit/0d764b8dbbdcf89dba92ffd1830df6669c8e0591))
+
 ## [0.73.0](https://github.com/ezequiel-da-silva/enterprise-next-datocms/compare/next-dato-v0.72.1...next-dato-v0.73.0) (2026-12-15)
 
 
