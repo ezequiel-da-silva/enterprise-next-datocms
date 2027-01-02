@@ -27,7 +27,7 @@ const loadEmptyStateCollections = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: [DATOCMS_CACHE_TAGS.collection],
-        revalidate: 120,
+        revalidate: 86400,
       }),
     });
     if ("errors" in result) return [];

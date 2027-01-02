@@ -80,7 +80,7 @@ export async function datocmsFetch<T>(
     ? undefined
     : {
         tags,
-        revalidate: revalidate === false ? undefined : (revalidate ?? 300),
+        revalidate: revalidate === false ? undefined : (revalidate ?? 86_400),
       };
 
   const baseHeaders = buildRequestHeaders({

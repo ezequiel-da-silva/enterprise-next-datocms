@@ -137,7 +137,7 @@ const loadLlmsCatalog = cache(async (): Promise<LlmsCatalog> => {
     ...cdaFetchCache({
       includeDrafts: false,
       tags: [DATOCMS_CACHE_TAGS.sitemap],
-      revalidate: 3600,
+      revalidate: 86400,
     }),
   });
   if ("errors" in result) return EMPTY;

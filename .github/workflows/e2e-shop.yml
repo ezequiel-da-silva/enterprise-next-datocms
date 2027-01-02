@@ -1,11 +1,10 @@
-name: E2E shop (nightly)
+name: E2E shop (manual)
 
 # Opt-in Storefront conversion + catalog filters. Not a required PR check.
-# Skips cleanly when Shopify/Dato secrets are missing (never fails the schedule for that).
+# Triggered manually via workflow_dispatch to preserve DatoCMS CDA monthly quota.
+# Skips cleanly when Shopify/Dato secrets are missing.
 
 on:
-  schedule:
-    - cron: "0 6 * * *"
   workflow_dispatch:
 
 concurrency:

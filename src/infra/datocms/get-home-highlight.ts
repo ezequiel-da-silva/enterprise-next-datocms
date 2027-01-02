@@ -9,7 +9,7 @@ export async function getHomeHighlightLocales(): Promise<{ locales: string[]; er
   const result = await datocmsFetch<HomeHighlightData>({
     query: HOME_HIGHLIGHT,
     tags: ["datocms:site"],
-    revalidate: 600,
+    revalidate: 86400,
   });
 
   if ("errors" in result) {

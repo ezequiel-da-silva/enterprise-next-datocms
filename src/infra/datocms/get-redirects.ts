@@ -20,7 +20,7 @@ export async function getRedirects(): Promise<DatocmsResponse<AllRedirectsQuery>
     ...cdaFetchCache({
       includeDrafts: false,
       tags: [REDIRECTS_TAG],
-      revalidate: 300,
+      revalidate: 86400,
     }),
   });
 }

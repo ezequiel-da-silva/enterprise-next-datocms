@@ -1435,6 +1435,52 @@ export const SEARCH_CATALOG = /* GraphQL */ `
   }
 `;
 
+/**
+ * Índice editorial por locale (sem `$q`) para cache ISR de 24h + filtragem em memória.
+ * Evita 1–3 chamadas CDA por keystroke na busca do header e na página `/search`.
+ */
+export const SEARCH_EDITORIAL_INDEX = /* GraphQL */ `
+  query SearchEditorialIndex($locale: SiteLocale!) {
+    pages: allPages(locale: $locale, first: 100, orderBy: _updatedAt_DESC) {
+      id
+      title
+      slug
+    }
+    posts: allPosts(locale: $locale, first: 100, orderBy: _updatedAt_DESC) {
+      id
+      postTitle
+      postSlug
+    }
+    authors: allAuthors(locale: $locale, first: 100, orderBy: _updatedAt_DESC) {
+      id
+      authorName
+      authorSlug
+    }
+  }
+`;
+
+/** Índice isolado de páginas legais por locale (degrada se `legal_page` não existir). */
+export const SEARCH_LEGAL_INDEX = /* GraphQL */ `
+  query SearchLegalIndex($locale: SiteLocale!) {
+    allLegalPages(locale: $locale, first: 100, orderBy: _updatedAt_DESC) {
+      id
+      title
+      slug
+    }
+  }
+`;
+
+/** Índice isolado de coleções DatoCMS por locale para cache ISR de 24h + filtragem em memória. */
+export const SEARCH_COLLECTIONS_INDEX = /* GraphQL */ `
+  query SearchCollectionsIndex($locale: SiteLocale!) {
+    collections: allCollectionPages(locale: $locale, first: 100, orderBy: _updatedAt_DESC) {
+      id
+      title
+      shopifyHandle
+    }
+  }
+`;
+
 export const PRODUCT_PAGE_BY_HANDLE = /* GraphQL */ `
   query ProductPageByHandle($handle: String!, $locale: SiteLocale!, $withEditingUrl: Boolean!) {
     productPage(

@@ -50,7 +50,7 @@ const loadAllPosts = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:blog", "datocms:posts"],
-        revalidate: 120,
+        revalidate: 86400,
       }),
     });
   },
@@ -74,7 +74,7 @@ const loadPostBySlug = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:blog", "datocms:posts", `post:${locale}:${slug}`],
-        revalidate: 120,
+        revalidate: 86400,
         bypassPublishedCacheInDev: true,
       }),
     });
@@ -101,7 +101,7 @@ const loadAuthorBySlug = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:blog", "datocms:authors", `author:${locale}:${slug}`],
-        revalidate: 300,
+        revalidate: 86400,
         bypassPublishedCacheInDev: true,
       }),
     });
@@ -125,7 +125,7 @@ const loadPostsByAuthor = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:blog", "datocms:posts", `author-posts:${authorId}`],
-        revalidate: 120,
+        revalidate: 86400,
       }),
     });
   },
@@ -149,7 +149,7 @@ const loadCategoryBySlug = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:blog", "datocms:categories", `category:${locale}:${slug}`],
-        revalidate: 300,
+        revalidate: 86400,
         bypassPublishedCacheInDev: true,
       }),
     });
@@ -173,7 +173,7 @@ const loadPostsByCategory = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:blog", "datocms:posts", `category-posts:${categoryId}`],
-        revalidate: 120,
+        revalidate: 86400,
       }),
     });
   },
@@ -193,7 +193,7 @@ const loadAllCategories = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: ["datocms:blog", "datocms:categories"],
-        revalidate: 300,
+        revalidate: 86400,
       }),
     });
   },

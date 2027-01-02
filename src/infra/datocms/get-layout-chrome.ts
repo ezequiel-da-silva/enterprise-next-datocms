@@ -48,7 +48,7 @@ const loadLayoutChrome = cache(
       ...cdaFetchCache({
         includeDrafts,
         tags: chromeTags(locale),
-        revalidate: 300,
+        revalidate: 86400,
       }),
     };
     const result = await datocmsFetch<LayoutChromeQueryResult>({
